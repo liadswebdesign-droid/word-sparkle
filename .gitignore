@@ -1,0 +1,10 @@
+node_modules/
+dist/
+src/gen/
+*.log
+.env
+.env.*
+.DS_Store
+.claude/
+.vscode/
+.idea/

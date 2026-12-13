@@ -1,0 +1,25 @@
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; }
+body {
+  background: #FFF4FA;
+  color: #4a3566;
+  font-family: 'Andika', system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+.screen {
+  min-height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+  padding: 24px;
+  background: radial-gradient(circle at 20% 15%, #ffe3f3 0, transparent 45%), radial-gradient(circle at 80% 85%, #e6d8fb 0, transparent 45%), #FFF4FA;
+}
+.title { font-family: 'Fredoka', 'Andika', sans-serif; font-weight: 600; font-size: clamp(48px, 9vw, 104px); margin: 0; color: #8d5fd0; text-align: center; }
+.reading { font-size: clamp(24px, 3.2vw, 40px); margin: 0; text-align: center; }
+.big-btn {
+  font-family: 'Fredoka', 'Andika', sans-serif; font-weight: 600; font-size: 36px;
+  min-width: 320px; min-height: 96px; padding: 0 48px;
+  border: 0; border-radius: 48px; color: #fff; background: #B98AE8; cursor: pointer;
+  box-shadow: 0 8px 0 #8d5fd0;
+}
+.big-btn:active { transform: translateY(4px); box-shadow: 0 4px 0 #8d5fd0; }
+.big-btn:focus-visible { outline: 4px solid #4a3566; outline-offset: 4px; }
