@@ -1,0 +1,172 @@
+/* The in-game phone (screens/Phone.jsx, components/phone/*). STYLE.md 5.4: 14px Lilac 300 bezel, plum outline,
+   Cloud screen with --r-xl, slides in from the right over the dimmed room. The phone's height is the screen's height
+   minus 48px (max 752px); its width follows. Everything inside is sized from the phone (container units), so it
+   holds at 1280 x 800 and 1024 x 768. Reading text is Andika at --fs-read-md (28px), the floor. */
+.phone-root { container-type: size; background: var(--c-petal-100) var(--room) center / cover no-repeat; }
+.phone-root::before { content: ''; position: absolute; inset: 0; background: rgb(74 43 94 / 0.3); }
+
+.phone {
+  --ph: min(752px, calc(100cqh - 48px));
+  position: absolute; right: var(--sp-5); top: 50%; translate: 0 -50%;
+  height: var(--ph); aspect-ratio: 460 / 752; container-type: size;
+  padding: 14px; background: var(--c-lilac-300); border: 4px solid var(--c-line); border-radius: 56px;
+  box-shadow: var(--sh-float);
+  animation: phone-in var(--dur-panel) var(--ease-drawer) both;
+}
+@keyframes phone-in { from { transform: translateX(40%); opacity: 0; } }
+.phone-screen {
+  height: 100%; display: flex; flex-direction: column; overflow: hidden; container-type: size;
+  background: var(--c-cloud); border: 3px solid var(--c-line); border-radius: var(--r-xl);
+}
+.phone-top { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4) var(--sp-2); flex: none; }
+.phone-back { width: var(--tap-min); height: var(--tap-min); flex: none; }
+.phone-title {
+  flex: 1; min-height: var(--tap-min); padding: 0; border: 0; background: none; cursor: pointer; text-align: start;
+  font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-ui-lg); color: var(--c-wand-deep);
+}
+.phone-title-space { flex: 1; }
+.sparkle-pill {
+  display: inline-flex; align-items: center; gap: var(--sp-2); height: 44px; padding: 0 var(--sp-4) 0 var(--sp-3);
+  border-radius: var(--r-pill); background: var(--c-lemon-100); border: 3px solid var(--c-lilac-200);
+  font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-ui-sm); color: var(--c-ink); font-variant-numeric: tabular-nums;
+}
+
+/* ---- Home grid -------------------------------------------------------------------------------------------- */
+.app-grid {
+  flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, min-content); justify-content: center;
+  align-content: center; gap: var(--sp-3) var(--sp-5); padding: var(--sp-2) var(--sp-4) var(--sp-4);
+}
+.app-grid > :last-child { grid-column: 1 / -1; justify-self: center; }
+.app-tile-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); padding: 0; border: 0; background: none; cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.app-tile-wrap:active { transform: scale(0.97); }
+.app-tile {
+  --tile: min(160px, 21cqh); position: relative; display: grid; place-items: center; width: var(--tile); height: var(--tile);
+  background: var(--tint); border: 3px solid var(--c-line); border-radius: var(--r-xl); box-shadow: 0 5px 0 rgb(74 43 94 / 0.22);
+}
+.app-icon { width: 58%; height: 58%; }
+.app-name { font-family: var(--font-ui); font-weight: 600; font-size: 22px; color: var(--c-ink); }
+
+.count-badge {
+  display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 14px;
+  background: var(--c-berry-deep); color: var(--c-on-action); font-family: var(--font-ui); font-weight: 600; font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.count-badge.corner { position: absolute; top: -8px; right: -8px; border: 3px solid var(--c-cloud); box-sizing: content-box; }
+.soon-bubble {
+  position: absolute; left: 50%; translate: -50% 0; white-space: nowrap; padding: var(--sp-2) var(--sp-4); z-index: 3;
+  border-radius: var(--r-pill); background: var(--c-cream); border: 3px solid var(--c-lilac-300); box-shadow: var(--sh-soft);
+  font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-ui-sm); color: var(--c-ink);
+  animation: pop var(--dur-ui) var(--ease-out) both;
+}
+.soon-above { top: -14px; }
+@keyframes pop { from { opacity: 0; transform: scale(0.95); } }
+
+/* ---- Bodies ----------------------------------------------------------------------------------------------- */
+.phone-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--sp-2) var(--sp-4) var(--sp-4); scrollbar-width: thin; }
+.speak-btn {
+  flex: none; display: inline-grid; place-items: center; width: var(--tap-min); height: var(--tap-min); padding: 0; cursor: pointer;
+  border-radius: 50%; border: 3px solid var(--c-lilac-200); background: var(--c-cloud); color: var(--c-wand);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.speak-btn:active { transform: scale(0.97); }
+.speak-btn.big { width: 72px; height: 72px; }
+
+.face {
+  flex: none; display: inline-block; width: var(--face); height: var(--face); border-radius: 50%;
+  background: var(--c-cloud) var(--art) 50% 14% / 230% auto no-repeat; border: 3px solid var(--c-line);
+}
+
+.thread-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
+.thread-row {
+  width: 100%; min-height: 96px; display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-3) var(--sp-4); cursor: pointer;
+  background: var(--c-mint-100); border: 3px solid var(--c-mint-300); border-radius: var(--r-lg); text-align: start;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.thread-row:active { transform: scale(0.97); }
+.thread-name { flex: 1; font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-ui-lg); color: var(--c-ink); }
+.phone-empty { display: grid; justify-items: center; gap: var(--sp-4); padding: var(--sp-7) var(--sp-4); text-align: center; }
+.phone-empty-line, .friends-line { margin: 0; font-family: var(--font-read); font-size: var(--fs-read-md); line-height: var(--lh-read); color: var(--c-ink); }
+
+/* ---- Chat ------------------------------------------------------------------------------------------------- */
+.chat-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--sp-2) var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-4); scrollbar-width: thin; }
+.chat-turn { display: flex; flex-direction: column; gap: var(--sp-3); }
+.bubble-row { display: flex; align-items: flex-end; gap: var(--sp-2); }
+.bubble-row.is-me { justify-content: flex-end; }
+.bubble {
+  display: flex; align-items: center; gap: var(--sp-2); max-width: calc(100% - 64px); padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);
+  border-radius: var(--r-lg); border: 3px solid var(--c-line); animation: bubble-in var(--dur-ui) var(--ease-out) both;
+}
+.bubble.friend { background: var(--c-mint-100); border-bottom-left-radius: var(--r-sm); }
+.bubble.me { background: var(--c-lilac-100); border-bottom-right-radius: var(--r-sm); padding: var(--sp-3) var(--sp-4); max-width: 85%; }
+.bubble-text { font-family: var(--font-read); font-size: var(--fs-read-md); line-height: var(--lh-read); word-spacing: var(--ws-read); color: var(--c-ink); overflow-wrap: anywhere; }
+.bubble.narrated { padding: var(--sp-3) var(--sp-5); cursor: pointer; color: var(--c-wand-deep); background: var(--c-sky-100); }
+.wave { display: inline-flex; align-items: center; gap: 5px; height: 36px; }
+.wave i { width: 6px; border-radius: 3px; background: var(--c-wand); height: 40%; }
+.wave i:nth-child(2) { height: 80%; } .wave i:nth-child(3) { height: 55%; } .wave i:nth-child(4) { height: 95%; }
+.bubble.cheer { padding: var(--sp-3) var(--sp-4); cursor: pointer; background: var(--c-lemon-100); animation: bubble-in var(--dur-ui) var(--ease-out) both, cheer-pop 520ms var(--ease-squish) 1; }
+.reward-chip {
+  display: inline-flex; align-items: center; gap: var(--sp-1); margin-inline-start: var(--sp-2); padding: 0 var(--sp-3); height: 36px;
+  border-radius: var(--r-pill); background: var(--c-cloud); border: 3px solid var(--c-gold-deep);
+  font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-ui-sm); color: var(--c-ink);
+}
+.bubble.hmm { background: var(--c-lilac-100); padding: var(--sp-3) var(--sp-5); animation: bubble-in var(--dur-ui) var(--ease-out) both, wobble 600ms var(--ease-out) 1; }
+@keyframes bubble-in { from { opacity: 0; transform: translateY(8px) scale(0.95); } }
+@keyframes cheer-pop { 50% { transform: scale(1.06); } }
+@keyframes wobble { 25% { transform: rotate(-5deg); } 60% { transform: rotate(5deg); } }
+
+.reply-tray {
+  flex: none; display: grid; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  background: var(--c-lilac-100); border-top: 3px solid var(--c-lilac-200);
+}
+.reply-btn {
+  min-height: 72px; padding: var(--sp-2) var(--sp-5); border-radius: var(--r-pill); cursor: pointer;
+  font-family: var(--font-read); font-weight: 700; font-size: var(--fs-read-md); line-height: 1.25; color: var(--c-on-action);
+  background: var(--c-wand); border: 0; box-shadow: var(--sh-lip-wand); margin-bottom: 8px;
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out);
+}
+.reply-btn:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--c-wand-deep); }
+.reply-btn.is-oops { animation: wobble 600ms var(--ease-out) 1; }
+
+/* ---- Quests ----------------------------------------------------------------------------------------------- */
+.quest-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
+.quest-card {
+  width: 100%; display: grid; grid-template-columns: 72px 1fr auto; grid-template-areas: 'pic title count' 'pic row row';
+  align-items: center; gap: var(--sp-1) var(--sp-3); padding: var(--sp-3) var(--sp-4); cursor: pointer; text-align: start;
+  background: var(--tint); border: 3px solid var(--c-lilac-200); border-radius: var(--r-lg);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.quest-card:active { transform: scale(0.97); }
+.quest-pic { grid-area: pic; display: grid; place-items: center; width: 72px; height: 72px; border-radius: var(--r-md); background: var(--c-cloud); }
+.quest-title { grid-area: title; font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-ui-md); color: var(--c-ink); }
+.quest-count { grid-area: count; font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-ui-md); color: var(--c-wand-deep); font-variant-numeric: tabular-nums; }
+.quest-row { grid-area: row; display: flex; flex-wrap: wrap; gap: 2px; }
+.twinkle.is-empty path { fill: var(--c-cloud); stroke: var(--c-lilac-300); }
+
+/* ---- Friends ---------------------------------------------------------------------------------------------- */
+.friends-card { display: grid; justify-items: center; gap: var(--sp-4); padding: var(--sp-6) var(--sp-4); text-align: center; background: var(--c-lilac-100); border-radius: var(--r-lg); }
+.friends-faces { display: flex; gap: var(--sp-3); }
+
+/* ---- The friend beside the phone ---------------------------------------------------------------------------- */
+.phone-friend {
+  position: absolute; left: 4cqw; bottom: 0; height: min(86cqh, 640px); width: calc(100cqw - 460px - 40px - 4cqw - 24px); max-width: 480px;
+  display: flex; align-items: flex-end; justify-content: center; pointer-events: none;
+}
+.phone-friend img { display: block; max-height: 100%; max-width: 100%; object-fit: contain; filter: drop-shadow(0 12px 14px rgb(74 43 94 / 0.25)); animation: friend-in var(--dur-panel) var(--ease-out) both; transform-origin: 50% 100%; }
+.phone-friend.is-yay img { animation: friend-hop var(--dur-hop) var(--ease-squish) 1; }
+.phone-friend.is-oops img { animation: wobble 1200ms var(--ease-out) 1; }
+@keyframes friend-in { from { opacity: 0; transform: translateY(16px); } }
+@keyframes friend-hop { 35% { transform: translateY(-6%) scaleY(1.03); } 60% { transform: translateY(0) scaleY(0.97); } }
+@media (max-width: 1000px) { .phone-friend { display: none; } }
+
+@media (hover: hover) and (pointer: fine) {
+  .app-tile-wrap:hover .app-tile, .thread-row:hover, .quest-card:hover { filter: brightness(0.97); }
+  .reply-btn:hover { background: var(--c-wand-deep); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .phone, .bubble, .phone-friend img, .soon-bubble { animation: none; }
+  .phone-friend.is-yay img, .phone-friend.is-oops img, .bubble.cheer, .bubble.hmm, .reply-btn.is-oops { animation: none; }
+  .bubble.cheer { box-shadow: 0 0 0 6px var(--c-gold-glow); }
+}
