@@ -78,7 +78,7 @@ export default function Hub() {
         {decorating ? (
           <>
             <RoundButton class={r.canUndo ? '' : 'is-quiet'} label="Undo" onClick={r.undo}><RoomIcon name="undo" /></RoundButton>
-            <RoundButton class="done-btn" label="Done" onClick={finish}><Icon name="check" size={36} /></RoundButton>
+            <RoundButton class="room-done" label="Done" onClick={finish}><Icon name="check" size={36} /></RoundButton>
           </>
         ) : (
           <>

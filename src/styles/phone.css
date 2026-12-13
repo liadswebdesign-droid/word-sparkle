@@ -59,10 +59,10 @@
   position: absolute; left: 50%; translate: -50% 0; white-space: nowrap; padding: var(--sp-2) var(--sp-4); z-index: 3;
   border-radius: var(--r-pill); background: var(--c-cream); border: 3px solid var(--c-lilac-300); box-shadow: var(--sh-soft);
   font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-ui-sm); color: var(--c-ink);
-  animation: pop var(--dur-ui) var(--ease-out) both;
+  animation: phone-pop var(--dur-ui) var(--ease-out) both;
 }
 .soon-above { top: -14px; }
-@keyframes pop { from { opacity: 0; transform: scale(0.95); } }
+@keyframes phone-pop { from { opacity: 0; transform: scale(0.95); } }
 
 /* ---- Bodies ----------------------------------------------------------------------------------------------- */
 .phone-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--sp-2) var(--sp-4) var(--sp-4); scrollbar-width: thin; }

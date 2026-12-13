@@ -1,0 +1,120 @@
+/* The closet (screens/Closet.jsx, STYLE.md 5.3). Sizes come from layout() in Closet.jsx as --stage-w, --av-size,
+   --fig-x, --tile-w and --tile-h; the column spacing below (8 / 88 / 16 / 24, panel padding 16, tile gap 16) must match it. */
+.closet-screen {
+  display: grid;
+  grid-template-columns: var(--stage-w) 88px minmax(0, 1fr);
+  background: var(--c-marshmallow);
+}
+
+/* ---- Stage: a soft dressing-room wall, the avatar on the sparkle pad ------------------------------------------ */
+.closet-stage {
+  position: relative; height: 100%;
+  border-radius: 0 var(--r-xl) var(--r-xl) 0;
+  background:
+    radial-gradient(ellipse 70% 45% at 58% 34%, rgb(255 255 255 / 0.75), transparent 70%),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.4) 0 22px, transparent 22px 44px),
+    linear-gradient(var(--c-lilac-100), var(--c-petal-100));
+  overflow: hidden;
+}
+.closet-stage::after { /* the floor */
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 13%;
+  background: linear-gradient(var(--c-petal-200), var(--c-petal-100));
+  box-shadow: 0 -2px 0 rgb(255 255 255 / 0.7);
+}
+.closet-figure {
+  position: absolute; z-index: 1; bottom: 40px;
+  left: var(--fig-x);
+  transform: translateX(-50%);
+  display: flex; justify-content: center;
+}
+.closet-hop { transform-origin: 50% 100%; display: flex; } /* no clip: the hat rises above the box */
+.sparkle-pad {
+  position: absolute; left: 50%; bottom: calc(var(--av-size) * -0.035); transform: translateX(-50%);
+  width: calc(var(--av-size) * 0.5); height: calc(var(--av-size) * 0.08); border-radius: 50%;
+  background: var(--c-lilac-200); box-shadow: inset 0 -4px 0 var(--c-lilac-300);
+}
+.sparkle-pad .twinkle { position: absolute; }
+.pad-t1 { left: 12%; top: -30%; }
+.pad-t2 { right: 2%; top: -14%; }
+.pad-t3 { right: 22%; bottom: -26%; }
+
+.closet-burst { position: absolute; z-index: 2; left: 50%; width: 0; height: 0; pointer-events: none; }
+.closet-burst .twinkle { position: absolute; left: -16px; top: -16px; opacity: 0; animation: closet-pop var(--dur-sparkle) var(--ease-out) both; }
+.closet-burst .b1 { --to: translate(-88px, -26px) rotate(45deg); }
+.closet-burst .b2 { --to: translate(84px, -40px) rotate(-45deg); animation-delay: 20ms; }
+.closet-burst .b3 { --to: translate(14px, -92px) rotate(45deg); animation-delay: 40ms; }
+@keyframes closet-pop {
+  0% { opacity: 1; transform: scale(0.6); }
+  45% { opacity: 1; transform: var(--to) scale(1); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: var(--to) scale(0); }
+}
+
+/* ---- Controls: back top left; redo, undo, ✓ in the left column (they never overlap her feet or hands) --------- */
+.closet-actions {
+  position: absolute; z-index: 5; left: var(--sp-5); bottom: var(--sp-5); width: var(--btn-done);
+  display: flex; flex-direction: column; align-items: center; gap: var(--sp-4);
+}
+.closet-actions .round-btn:disabled { opacity: 0.45; box-shadow: none; cursor: default; transform: none; }
+.closet-done {
+  width: var(--btn-done); height: var(--btn-done); border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+  display: grid; place-items: center; background: var(--c-leaf); color: var(--c-on-action);
+  box-shadow: var(--sh-lip-leaf);
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out);
+}
+.closet-done .icon { stroke-width: 5; }
+.closet-done:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--c-leaf-deep); }
+
+/* ---- Category rail: icons only; the name is spoken on tap ---------------------------------------------------- */
+.closet-rail {
+  align-self: start; max-height: calc(100% - 2 * var(--sp-5));
+  margin: var(--sp-5) 0 var(--sp-5) var(--sp-2); padding: var(--sp-3);
+  display: flex; flex-direction: column; gap: var(--sp-2); overflow-y: auto;
+  background: var(--c-cloud); border-radius: var(--r-lg); box-shadow: var(--sh-soft);
+}
+.rail-btn {
+  flex: none; width: 64px; height: 64px; border-radius: var(--r-md); border: 0; padding: 0; cursor: pointer;
+  display: grid; place-items: center; background: transparent; color: var(--c-ink-soft);
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.rail-btn:active { transform: scale(0.95); }
+.rail-btn.is-active { background: var(--c-wand-100); color: var(--c-wand); }
+
+/* ---- Item grid --------------------------------------------------------------------------------------------- */
+.closet-panel {
+  margin: var(--sp-5) var(--sp-5) var(--sp-5) var(--sp-4); padding: var(--sp-4);
+  background: var(--c-petal-100); border-radius: var(--r-lg);
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+.closet-grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, var(--tile-w)); gap: 16px;
+  animation: closet-grid-in var(--dur-fast) var(--ease-out);
+}
+.closet-tile {
+  position: relative; display: grid; place-items: center;
+  width: var(--tile-w); height: var(--tile-h); padding: 0; border: 0; cursor: pointer;
+  background: var(--c-cloud); border-radius: var(--r-lg); box-shadow: var(--sh-soft);
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.closet-tile:active { transform: scale(0.97); }
+.closet-tile.is-selected { background: var(--c-wand-100); box-shadow: inset 0 0 0 4px var(--c-wand), var(--sh-soft); }
+.tile-twinkle { position: absolute; z-index: 2; top: 6px; right: 6px; }
+.tile-pic { position: absolute; inset: 4px; overflow: hidden; border-radius: calc(var(--r-lg) - 4px); }
+.tile-pic-at { position: absolute; margin: -4px 0 0 -4px; } /* offsets are measured from the tile edge */
+.tile-swatch {
+  width: 66%; height: 66%; border-radius: 50%;
+  border: 3px solid var(--c-line); box-shadow: inset 0 -6px 0 rgb(74 43 94 / 0.12);
+}
+@keyframes closet-grid-in { from { opacity: 0; transform: translateY(8px); } }
+
+@media (hover: hover) and (pointer: fine) {
+  .rail-btn:not(.is-active):hover { background: var(--c-lilac-100); }
+  .closet-tile:not(.is-selected):hover { background: var(--c-lilac-100); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .closet-grid { animation: none; }
+  .closet-burst .twinkle { animation-name: closet-pop-still; }
+  @keyframes closet-pop-still { 0%, 60% { opacity: 1; transform: var(--to) scale(0.8); } 100% { opacity: 0; transform: var(--to) scale(0.8); } }
+}

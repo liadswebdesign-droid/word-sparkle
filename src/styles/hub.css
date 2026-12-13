@@ -65,7 +65,7 @@
 .drawer-tile:active { transform: scale(0.97); }
 .drawer-tile img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; }
 @keyframes drawer-in { from { transform: translateY(40%); opacity: 0; } }
-.done-btn { background: var(--c-wand); color: var(--c-on-action); border-color: var(--c-wand-deep); box-shadow: var(--sh-lip-wand); }
+.room-done { background: var(--c-wand); color: var(--c-on-action); border-color: var(--c-wand-deep); box-shadow: var(--sh-lip-wand); }
 .round-btn.is-quiet { opacity: 0.45; }
 @media (prefers-reduced-motion: reduce) {
   .room-me, .room-pet { transition-duration: 1ms; }

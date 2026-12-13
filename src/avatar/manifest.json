@@ -648,6 +648,12 @@
   },
   {
    "id": "wavy",
+   "kind": "hair-back",
+   "colour": "unicorn",
+   "file": "avatar/hair-wavy-back-unicorn.webp"
+  },
+  {
+   "id": "wavy",
    "kind": "hair-front",
    "colour": "licorice",
    "file": "avatar/hair-wavy-front-licorice.webp"
@@ -711,6 +717,12 @@
    "kind": "hair-front",
    "colour": "sorbet",
    "file": "avatar/hair-wavy-front-sorbet.webp"
+  },
+  {
+   "id": "wavy",
+   "kind": "hair-front",
+   "colour": "unicorn",
+   "file": "avatar/hair-wavy-front-unicorn.webp"
   },
   {
    "id": "buns",
@@ -777,6 +789,12 @@
    "kind": "hair-front",
    "colour": "sorbet",
    "file": "avatar/hair-buns-front-sorbet.webp"
+  },
+  {
+   "id": "buns",
+   "kind": "hair-front",
+   "colour": "unicorn",
+   "file": "avatar/hair-buns-front-unicorn.webp"
   },
   {
    "id": "bob",
@@ -846,6 +864,12 @@
   },
   {
    "id": "bob",
+   "kind": "hair-back",
+   "colour": "unicorn",
+   "file": "avatar/hair-bob-back-unicorn.webp"
+  },
+  {
+   "id": "bob",
    "kind": "hair-front",
    "colour": "licorice",
    "file": "avatar/hair-bob-front-licorice.webp"
@@ -909,6 +933,12 @@
    "kind": "hair-front",
    "colour": "sorbet",
    "file": "avatar/hair-bob-front-sorbet.webp"
+  },
+  {
+   "id": "bob",
+   "kind": "hair-front",
+   "colour": "unicorn",
+   "file": "avatar/hair-bob-front-unicorn.webp"
   },
   {
    "id": "ponytail",
@@ -978,6 +1008,12 @@
   },
   {
    "id": "ponytail",
+   "kind": "hair-back",
+   "colour": "unicorn",
+   "file": "avatar/hair-ponytail-back-unicorn.webp"
+  },
+  {
+   "id": "ponytail",
    "kind": "hair-front",
    "colour": "licorice",
    "file": "avatar/hair-ponytail-front-licorice.webp"
@@ -1041,6 +1077,12 @@
    "kind": "hair-front",
    "colour": "sorbet",
    "file": "avatar/hair-ponytail-front-sorbet.webp"
+  },
+  {
+   "id": "ponytail",
+   "kind": "hair-front",
+   "colour": "unicorn",
+   "file": "avatar/hair-ponytail-front-unicorn.webp"
   },
   {
    "id": "braids",
@@ -1110,6 +1152,12 @@
   },
   {
    "id": "braids",
+   "kind": "hair-back",
+   "colour": "unicorn",
+   "file": "avatar/hair-braids-back-unicorn.webp"
+  },
+  {
+   "id": "braids",
    "kind": "hair-front",
    "colour": "licorice",
    "file": "avatar/hair-braids-front-licorice.webp"
@@ -1173,6 +1221,12 @@
    "kind": "hair-front",
    "colour": "sorbet",
    "file": "avatar/hair-braids-front-sorbet.webp"
+  },
+  {
+   "id": "braids",
+   "kind": "hair-front",
+   "colour": "unicorn",
+   "file": "avatar/hair-braids-front-unicorn.webp"
   }
  ]
 }

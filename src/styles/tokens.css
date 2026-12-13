@@ -60,6 +60,9 @@
   --hair-mint: #9FE3C9;
   --hair-sky: #9CCBF5;
   --hair-sorbet: #FFB89A;
+  /* Two-tone "unicorn swirl": crown to tips along the hair's length. build_avatar.py reads both stops AND their
+     positions (share of the hair's height) from this line; the closet swatch paints it as is. */
+  --hair-unicorn: linear-gradient(180deg in oklab, #F7A8CF 22%, #9CCBF5 82%);
 
   /* Eye colours */
   --eye-brown: #6B3E2A;
