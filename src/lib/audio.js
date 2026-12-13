@@ -23,3 +23,19 @@ export function beep() {
   osc.start(t);
   osc.stop(t + 0.32);
 }
+
+// Narration. Shortcut: the device voice (American English) until the clip pipeline (PLAN T3.4) exists; then this
+// plays the pre-made clip for the same text and keeps the device voice for missing clips.
+export function say(text) {
+  try {
+    const synth = window.speechSynthesis;
+    if (!synth || !text) return;
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 0.9;
+    synth.speak(u);
+  } catch {
+    /* no voice on this device */
+  }
+}

@@ -1,0 +1,39 @@
+// DEV ONLY (loaded from main.jsx under import.meta.env.DEV, never in the build). Prepares state for QA:
+//   ?seed=2            wipe ws:* and add 2 players (0..4); the first wears the witch outfit (hat headroom check)
+//   &pin=0             leave the PIN unset (first-launch setup); default sets PIN 1234
+//   &screen=hub        open this screen id (default profiles); &player=2 picks the player (1-based)
+//   &over=1            that player's time is used up today
+//   &unlock=1          open a needsParent screen without the PIN pad; &sparkles=N sets her sparkles
+import { store, profileStore } from './store.js';
+import { addProfile, setRecipe } from './profiles.js';
+import { setPin } from './pin.js';
+import { dailyLimitMin } from './settings.js';
+import { israelDay } from '../engine/timer.js';
+
+const LOOKS = [
+  { skin: 'cocoa', hair: 'braids', hairColor: 'licorice', outfit: 'witch' },
+  { skin: 'pearl', hair: 'buns', hairColor: 'bubblegum', outfit: 'unicorn' },
+  { skin: 'golden', hair: 'ponytail', hairColor: 'ginger', outfit: 'popstar' },
+  { skin: 'almond', hair: 'bob', hairColor: 'lilac', outfit: 'ballet' },
+];
+const NAMES = ['Juno', 'Pip', 'Wren', 'Tilly'];
+
+export async function devStart(q) {
+  for (const k of store.keys()) store.remove(k);
+  store.migrate();
+  if (q.get('pin') !== '0') await setPin('1234');
+  const n = Math.max(0, Math.min(4, Number(q.get('seed')) || 0));
+  const ids = [];
+  for (let i = 0; i < n; i++) {
+    const p = addProfile(NAMES[i]);
+    setRecipe(p.id, { v: 2, face: 'happy', ...LOOKS[i] });
+    ids.push(p.id);
+  }
+  const profileId = ids[(Number(q.get('player')) || 1) - 1] ?? null;
+  if (profileId && q.get('over') === '1') {
+    profileStore(profileId).set('time', { day: israelDay(Date.now()), usedMs: dailyLimitMin() * 60000, extraMin: 0, warnedFor: dailyLimitMin(), limitedFor: dailyLimitMin() });
+  }
+  if (profileId && q.get('sparkles')) profileStore(profileId).set('sparkles', Number(q.get('sparkles')));
+  const screen = q.get('screen') || 'profiles';
+  return { stack: [{ id: screen, params: {} }], profileId, parentUnlocked: q.get('unlock') === '1' };
+}

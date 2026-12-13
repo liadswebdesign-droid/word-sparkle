@@ -1,0 +1,27 @@
+/* Hub (screens/Hub.jsx): the bedroom art cover-fits the screen; she stands on the floor strip. */
+.hub-screen { background-size: cover; background-position: center bottom; background-color: var(--c-petal-100); }
+.hub-avatar {
+  position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%);
+  display: flex; justify-content: center; /* no overflow clipping: the witch hat rises above the box */
+}
+.hub-avatar .avatar-img { position: relative; }
+.contact-shadow {
+  position: absolute; left: 50%; bottom: calc(var(--av-size) * -0.025); transform: translateX(-50%);
+  width: calc(var(--av-size) * 0.5); height: calc(var(--av-size) * 0.07); border-radius: 50%;
+  background: var(--sh-contact);
+}
+.hub-top { display: flex; align-items: center; gap: var(--sp-4); }
+.sparkle-count {
+  display: inline-flex; align-items: center; gap: var(--sp-2); height: var(--btn-icon); padding: 0 var(--sp-5) 0 var(--sp-4);
+  border-radius: var(--r-pill); background: var(--c-cloud); border: 3px solid var(--c-lilac-200);
+  font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-ui-lg); color: var(--c-ink);
+  font-variant-numeric: tabular-nums;
+}
+.phone-btn {
+  position: relative; display: block; width: 72px; height: 104px; padding: 0; border: 0; background: none; cursor: pointer;
+  filter: drop-shadow(0 8px 12px rgb(74 43 94 / 0.22));
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.phone-btn:active { transform: scale(0.96); }
+.phone-btn svg { display: block; }
+.phone-charm { position: absolute; top: -12px; right: -12px; }

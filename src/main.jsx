@@ -4,8 +4,19 @@ import '@fontsource/fredoka/latin-600.css';
 import './styles/app.css';
 import { App } from './App.jsx';
 import { initServiceWorker } from './lib/swUpdate.js';
+import { migrate, requestPersist } from './lib/store.js';
 
-render(<App />, document.getElementById('app'));
+migrate();
+requestPersist();
+
+const mount = (initial) => render(<App initial={initial} />, document.getElementById('app'));
+
+// Dev only: ?seed=... prepares state and opens a screen directly (QA screenshots); see lib/devSeed.js.
+if (import.meta.env.DEV && new URLSearchParams(location.search).has('seed')) {
+  import('./lib/devSeed.js').then((m) => m.devStart(new URLSearchParams(location.search))).then(mount);
+} else {
+  mount();
+}
 
 // Service worker (vite-plugin-pwa, generateSW). Production only. Update flow: lib/swUpdate.js.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

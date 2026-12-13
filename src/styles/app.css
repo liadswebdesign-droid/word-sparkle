@@ -26,3 +26,91 @@ body {
 }
 .big-btn:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--c-wand-deep); }
 .big-btn:focus-visible { outline: 4px solid var(--c-ink); outline-offset: 4px; }
+.big-btn:disabled { opacity: 0.45; box-shadow: none; cursor: default; }
+
+/* ---- Shared chrome (STYLE.md 5) ------------------------------------------------------------------------------ */
+.screen-fill { position: relative; height: 100%; width: 100%; overflow: hidden; }
+.ui-title { font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-ui-title); line-height: 1.15; color: var(--c-wand-deep); margin: 0; }
+button { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible { outline: 4px solid var(--c-ink); outline-offset: 4px; }
+
+.corner-tl { position: absolute; top: var(--sp-5); left: var(--sp-5); z-index: 5; }
+.corner-tr { position: absolute; top: var(--sp-5); right: var(--sp-5); z-index: 5; }
+.corner-br { position: absolute; right: var(--sp-5); bottom: var(--sp-5); z-index: 5; }
+
+/* Round icon button: 64 px, Cloud, Lilac ring, jelly lip; press moves down by lip-2 and shrinks the lip. */
+.round-btn {
+  width: var(--btn-icon); height: var(--btn-icon); border-radius: 50%;
+  display: inline-grid; place-items: center; padding: 0; cursor: pointer;
+  background: var(--c-cloud); color: var(--c-wand); border: 3px solid var(--c-lilac-200);
+  box-shadow: var(--sh-lip-lilac);
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out);
+}
+.round-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--c-lilac-300); }
+
+/* The small adults' button: deliberately quiet so it does not invite a child's tap. */
+.grownups-btn {
+  display: inline-flex; align-items: center; gap: var(--sp-2);
+  min-height: var(--tap-min); padding: 0 var(--sp-5); border-radius: var(--r-pill); cursor: pointer;
+  font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-ui-sm);
+  background: rgb(255 255 255 / 0.85); color: var(--c-ink-soft); border: 3px solid var(--c-lilac-200);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.grownups-btn:active { transform: scale(0.97); }
+
+.panel { background: var(--c-cream); border-radius: var(--r-lg); box-shadow: var(--sh-soft); padding: var(--sp-5) var(--sp-6); }
+
+.link-btn {
+  background: none; border: 0; padding: var(--sp-3) 0; min-height: var(--tap-min); cursor: pointer;
+  font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-ui-sm); color: var(--c-wand-deep);
+  text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px;
+}
+
+.pill-btn {
+  min-height: var(--tap-min); padding: 0 var(--sp-5); border-radius: var(--r-pill); cursor: pointer;
+  font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-ui-sm);
+  background: var(--c-cloud); color: var(--c-wand-deep); border: 3px solid var(--c-lilac-200);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.pill-btn:active { transform: scale(0.97); }
+.pill-btn.primary { background: var(--c-wand); color: var(--c-on-action); border-color: var(--c-wand); }
+.pill-btn.danger { background: var(--c-berry); color: var(--c-on-action); border-color: var(--c-berry); }
+
+@media (hover: hover) and (pointer: fine) {
+  .round-btn:hover, .pill-btn:hover, .grownups-btn:hover { border-color: var(--c-lilac-300); }
+  .pill-btn.primary:hover { background: var(--c-wand-deep); }
+}
+
+/* ---- Companion heads-up (components/CompanionNote.jsx) ------------------------------------------------------- */
+.companion-note {
+  position: fixed; left: var(--sp-5); bottom: var(--sp-4); z-index: 50;
+  display: flex; align-items: flex-end; gap: var(--sp-3);
+  background: none; border: 0; padding: 0; cursor: pointer; text-align: left;
+  animation: note-in 520ms var(--ease-squish) both;
+}
+.companion-note.is-leaving { animation: note-out var(--dur-panel) var(--ease-out) forwards; }
+.companion-note img { width: 160px; height: auto; filter: drop-shadow(0 8px 10px rgb(74 43 94 / 0.18)); }
+.companion-bubble {
+  margin-bottom: 120px; max-width: 360px; padding: var(--sp-4) var(--sp-5);
+  background: var(--c-cream); color: var(--c-ink); border-radius: var(--r-md); box-shadow: var(--sh-float);
+  font-size: var(--fs-read-lg); line-height: 1.35; text-align: left;
+}
+@keyframes note-in { from { transform: translateX(-120%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes note-out { to { transform: translateX(-120%); opacity: 0; } }
+
+/* ---- "Coming soon" bubble ------------------------------------------------------------------------------------ */
+.soon-anchor { position: relative; display: inline-block; }
+.soon-bubble {
+  position: absolute; white-space: nowrap; padding: var(--sp-2) var(--sp-4);
+  background: var(--c-cream); color: var(--c-ink); border-radius: var(--r-md); box-shadow: var(--sh-soft);
+  font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-ui-sm);
+  animation: soon-in var(--dur-ui) var(--ease-out) both;
+}
+.soon-below { top: calc(100% + var(--sp-3)); right: 0; }
+.soon-left { right: calc(100% + var(--sp-3)); bottom: var(--sp-5); }
+@keyframes soon-in { from { opacity: 0; transform: translateY(6px) scale(0.95); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .companion-note, .companion-note.is-leaving { animation-duration: 1ms; }
+  .soon-bubble { animation: none; }
+}

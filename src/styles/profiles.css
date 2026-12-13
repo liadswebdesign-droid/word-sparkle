@@ -1,0 +1,38 @@
+/* Profiles (screens/Profiles.jsx). --av-size is the avatar height; the hat rises up to ~10 % of it above the box, so
+   every tile keeps 14 % headroom above the avatar and nothing here clips (no overflow:hidden on a tile). */
+.profiles-screen {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-6);
+  padding: var(--sp-7) var(--sp-5);
+  background: radial-gradient(circle at 18% 12%, var(--c-petal-100) 0, transparent 42%),
+    radial-gradient(circle at 85% 90%, var(--c-lilac-100) 0, transparent 45%), var(--c-marshmallow);
+}
+.profiles-title { text-align: center; }
+.profile-row { list-style: none; margin: 0; padding: 0; display: flex; gap: clamp(16px, 2.4vw, 32px); justify-content: center; }
+.profile-tile {
+  --tile-w: calc(var(--av-size) * 0.8);
+  width: var(--tile-w); display: flex; flex-direction: column; align-items: center; gap: var(--sp-3);
+  padding: calc(var(--av-size) * 0.14) var(--sp-4) var(--sp-5);
+  background: var(--c-cloud); border: 0; border-radius: var(--r-lg); box-shadow: var(--sh-soft); cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.profile-tile:active { transform: scale(0.97); }
+.profile-stage { position: relative; display: flex; justify-content: center; align-items: flex-end; height: var(--av-size); width: 100%; }
+.sparkle-pad {
+  position: absolute; bottom: calc(var(--av-size) * -0.03); left: 50%; transform: translateX(-50%);
+  width: 78%; height: calc(var(--av-size) * 0.09); border-radius: 50%; background: var(--c-lilac-200);
+}
+.profile-stage .avatar-img { position: relative; }
+.profile-name {
+  font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-ui-lg); color: var(--c-ink);
+  max-width: 100%; overflow-wrap: anywhere; line-height: 1.15;
+}
+.profile-add { background: rgb(255 255 255 / 0.6); box-shadow: none; border: 3px solid var(--c-lilac-200); }
+.profile-add .profile-stage { align-items: center; }
+.add-circle {
+  width: 112px; height: 112px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--c-wand-100); color: var(--c-wand);
+}
+.profile-add .profile-name { color: var(--c-ink-soft); font-size: var(--fs-ui-md); }
+@media (hover: hover) and (pointer: fine) {
+  .profile-tile:hover { box-shadow: var(--sh-float); }
+}

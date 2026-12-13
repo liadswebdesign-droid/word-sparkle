@@ -1,0 +1,40 @@
+/* Rest (screens/Rest.jsx): a soft night version of the app's pastels; slow twinkles, no motion near the text. */
+.rest-screen {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: var(--sp-5);
+  padding-bottom: 6vh;
+  background: linear-gradient(180deg, #CDB8F2 0%, var(--c-lilac-200) 38%, var(--c-petal-100) 100%);
+}
+.rest-title { color: var(--c-ink); font-size: clamp(48px, 6vw, 72px); text-align: center; z-index: 1; }
+.rest-moon { position: absolute; top: 9%; right: 14%; color: var(--c-gold); }
+.rest-moon .icon { fill: var(--c-lemon-100); stroke: var(--c-gold-deep); stroke-width: 2.5; }
+.rest-star { position: absolute; animation: rest-twinkle 4.2s ease-in-out infinite; }
+@keyframes rest-twinkle { 50% { opacity: 0.45; transform: scale(0.9); } }
+
+.rest-scene { display: flex; align-items: flex-end; gap: clamp(24px, 4vw, 64px); z-index: 1; }
+.rest-girl { padding-top: calc(var(--av-size) * 0.14); } /* witch-hat headroom */
+.rest-girl .avatar-img { position: relative; }
+.rest-unicorn { position: relative; display: flex; flex-direction: column; align-items: center; }
+.rest-unicorn img {
+  position: relative; z-index: 1; height: auto;
+  transform-origin: 50% 100%; animation: rest-breathe 5s ease-in-out infinite;
+  filter: saturate(0.9);
+}
+.rest-cushion {
+  margin-top: -36px; width: 115%; height: 64px; border-radius: 50%;
+  background: var(--c-petal-200); box-shadow: inset 0 -8px 0 rgb(74 43 94 / 0.08);
+}
+@keyframes rest-breathe { 50% { transform: scale(1.015, 0.985) rotate(-1deg); } }
+.rest-zzz {
+  position: absolute; top: 2%; right: -6%; z-index: 2; display: flex; gap: 2px;
+  font-family: var(--font-ui); font-weight: 600; color: var(--c-wand-deep);
+}
+.rest-zzz i { font-style: normal; animation: rest-z 3.6s ease-in-out infinite; opacity: 0; }
+.rest-zzz i:nth-child(1) { font-size: 28px; }
+.rest-zzz i:nth-child(2) { font-size: 36px; transform: translateY(-18px); animation-delay: 0.6s; }
+.rest-zzz i:nth-child(3) { font-size: 46px; transform: translateY(-40px); animation-delay: 1.2s; }
+@keyframes rest-z { 0%, 100% { opacity: 0; } 30%, 70% { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rest-star, .rest-unicorn img { animation: none; }
+  .rest-zzz i { animation: none; opacity: 1; }
+}
