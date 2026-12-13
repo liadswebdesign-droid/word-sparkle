@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { createLearner } from '/Users/liad/Documents/Avatar Reader/app/src/engine/learner.js';
-import stagesJson from '/Users/liad/Documents/Avatar Reader/app/content/stages.json';
-import content from '/Users/liad/Documents/Avatar Reader/app/src/gen/content.json';
+import { createLearner } from './learner.js';
+import stagesJson from '../../content/stages.json';
+import content from '../gen/content.json';
 const mem = () => { const m = new Map(); return { get: (k) => m.get(k), set: (k, v) => m.set(k, v) }; };
 describe('new items start at her stage', () => {
   it('stage-3 girl gets stage-3 items, games vary', () => {
