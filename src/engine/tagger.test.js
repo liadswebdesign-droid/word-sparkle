@@ -30,8 +30,14 @@ describe('tagger: capitals and punctuation', () => {
   it('contractions read by their parts; \'s reads with -s', () => {
     expect(stage("it's")).toBe(1);
     expect(stage("Sam's")).toBe(1);
-    expect(stage('can’t')).toBe(10); // curly apostrophe too
+    expect(stage("won’t")).toBe(10); // curly apostrophe too
+    expect(stage("isn't")).toBe(10); // every other contraction reads by its parts, n't at stage 10
     expect(stageOf("don't").via).toBe('heart');
+  });
+  it("dialogue contractions are heart words from stage 3 (planner decision 2026-12-13); it's and let's stay at 1", () => {
+    for (const w of ["I'm", "don't", "can’t", "you're", "I'll"]) expect([w, stageOf(w)]).toMatchObject([w, { stage: 3, via: 'heart' }]);
+    expect([stage("it's"), stage("let's")]).toEqual([1, 1]);
+    expect(stageOfText("I'm here, and I'll help.").stage).toBe(3);
   });
 });
 

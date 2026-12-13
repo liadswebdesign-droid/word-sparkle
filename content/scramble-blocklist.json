@@ -1,0 +1,35 @@
+{
+  "_comment": [
+    "Strings a Scramble Tiles order may never spell (PLAN T3.5, notes §5 scramble hygiene). scripts/content-lib.mjs scrambleOrder() reads this file.",
+    "rude: matched anywhere inside the scrambled letters (rude, scary, body-shaming or religious strings, kept mild on purpose: this repo is public).",
+    "real: matched as the whole scrambled spelling. The content build also adds every real word used anywhere in content/, so this list only needs common words that are not in the content yet (anagram families like stop/tops/pots/spot/post)."
+  ],
+  "rude": ["ass", "sex", "fuk", "fuc", "shit", "sht", "tit", "piss", "poo", "pee", "butt", "fat", "ugly", "dumb", "dum", "stupid", "die", "dead", "kil", "gun", "hate", "god", "evil", "devil", "hell", "nazi", "cum", "fag", "wtf", "omg", "puke", "barf", "snot", "burp", "fart", "bum", "bowel"],
+  "real": [
+    "act", "add", "ago", "aid", "aim", "air", "ale", "ant", "ape", "apt", "arc", "are", "arm", "art", "ash", "ask", "ate",
+    "bad", "bag", "ban", "bat", "bed", "bet", "bib", "bid", "big", "bin", "bit", "bob", "bog", "bud", "bug", "bun", "bus", "but", "buy",
+    "cab", "can", "cap", "cat", "cob", "cod", "cog", "cot", "cub", "cud", "cup", "cut",
+    "dab", "dad", "dam", "den", "dew", "did", "dig", "dim", "din", "dip", "doe", "dog", "don", "dot", "dub", "dug",
+    "ear", "eat", "ebb", "elf", "elm", "emu", "end", "era", "eve", "ewe",
+    "fan", "fed", "fen", "fib", "fig", "fin", "fit", "fix", "fog", "fox", "fun", "fur",
+    "gab", "gag", "gap", "gas", "gel", "gem", "get", "gin", "got", "gum", "gut",
+    "had", "ham", "has", "hat", "hen", "hid", "him", "hip", "his", "hit", "hog", "hop", "hot", "hub", "hug", "hum", "hut",
+    "ice", "ink", "inn", "its",
+    "jab", "jam", "jet", "jig", "job", "jog", "jot", "jug",
+    "keg", "kid", "kin", "kit",
+    "lab", "lad", "lag", "lap", "led", "leg", "let", "lid", "lip", "lit", "log", "lot", "low",
+    "mad", "man", "map", "mat", "men", "met", "mix", "mob", "mom", "mop", "mud", "mug", "mum",
+    "nab", "nag", "nap", "net", "nib", "nip", "nit", "nod", "not", "now", "nub", "nun", "nut",
+    "oak", "oat", "odd", "off", "oil", "old", "one", "opt", "orb", "ore", "our", "out", "owl", "own",
+    "pad", "pal", "pan", "pat", "peg", "pen", "pep", "pet", "pig", "pin", "pit", "pod", "pop", "pot", "pub", "pug", "pun", "pup", "put",
+    "rag", "ram", "ran", "rap", "rat", "red", "rib", "rid", "rig", "rim", "rip", "rob", "rod", "rot", "rub", "rug", "rum", "run", "rut",
+    "sad", "sag", "sap", "sat", "set", "sip", "sit", "six", "sob", "sod", "son", "sop", "sow", "sub", "sum", "sun", "sup",
+    "tab", "tad", "tag", "tan", "tap", "tar", "tax", "tea", "ten", "tic", "tin", "tip", "top", "tot", "tub", "tug", "tun", "two",
+    "urn", "use", "van", "vat", "vet", "wag", "wax", "web", "wed", "wet", "wig", "win", "wit", "won", "yak", "yam", "yap", "yes", "yet", "zap", "zip",
+    "opts", "pots", "post", "spot", "stop", "tops", "arts", "rats", "star", "tsar", "team", "meat", "mate", "tame", "tale", "late", "teal",
+    "seal", "sale", "pals", "laps", "slap", "slip", "lips", "pins", "spin", "snip", "nips", "pans", "snap", "naps", "span", "tins", "nits",
+    "stun", "nuts", "tuns", "stab", "bats", "tabs", "pets", "step", "pest", "sept", "tips", "pits", "spit", "skip", "kips", "dust", "stud",
+    "mast", "mats", "tams", "lamp", "palm", "gums", "mugs", "smug", "tubs", "bust", "buts", "stub", "dots", "dost", "pond", "drum", "flag",
+    "golf", "flog", "frog", "crab", "carb", "melon", "lemon", "night", "thing", "listen", "silent", "inlets", "below", "elbow"
+  ]
+}

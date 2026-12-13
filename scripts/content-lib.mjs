@@ -1,11 +1,19 @@
-// Content step of the build: read every reading item under content/, tag it with the decodability tagger, and refuse
-// any item whose stage is above its zone's stage (PLAN §4 rule 6). Item schema: content/README.md.
+// Content step of the build: read every reading item under content/, validate it against its game's contract, tag it
+// with the decodability tagger, and refuse any item whose stage is above its zone's stage (PLAN §4 rule 6).
+// Item schema and the per-game contract: content/README.md.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createTagger, UndecodableWordError } from './tagger.mjs';
 
 export const KINDS = ['real', 'nonsense', 'heart', 'meaning']; // same set as src/engine/learner.js
-const DATA_FILES = new Set(['stages.json', 'word-overrides.json', 'names.json']);
+export const GAMES = ['read-pick', 'hear-pick', 'trap', 'chain', 'scramble', 'hink-pink', 'joke', 'riddle', 'silly',
+  'message', 'quest'];
+export const SENDERS = ['friend-1', 'friend-2', 'friend-3', 'unicorn', 'muddler'];
+const DATA_FILES = new Set(['stages.json', 'word-overrides.json', 'names.json', 'scramble-blocklist.json']);
+const SRC = /^(new|bank-[A-L]-[a-z0-9-]+)$/;
+const GAP = '___';
+const REAL_CONTENT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../content');
 
 function itemFiles(dir) {
   const out = [];
@@ -17,18 +25,246 @@ function itemFiles(dir) {
   return out;
 }
 
+// ---- field checks ----
+const str = (v) => typeof v === 'string' && v.trim().length > 0;
+const strList = (v, min, max = Infinity) => Array.isArray(v) && v.length >= min && v.length <= max && v.every(str);
+const distinct = (v) => new Set(v).size === v.length;
+/** An emoji field holds pictures only: no letters or digits, at least one pictographic character. */
+export const isEmoji = (v) => str(v) && (/^[0-9#*]\uFE0F?\u20E3$/u.test(v) || // keycap: 6️⃣
+  (!/[A-Za-z0-9]/.test(v) && /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(v)));
+const plainWord = (w) => w.toLowerCase().replace(/[^a-z' -]/g, '');
+
+/** Shape rules per game (README "Game items"). Each pushes human-readable problems onto bad. */
+const SHAPE = {
+  'read-pick'(it, bad) {
+    if (!str(it.text)) bad.push('text must be a non-empty string');
+    // a passage may ask several picture questions instead of one: questions: [{ say (narrated), pictures, picture }]
+    if (it.questions !== undefined) {
+      if (!(Array.isArray(it.questions) && it.questions.length > 0)) bad.push('questions, when given, must be a non-empty list');
+      else it.questions.forEach((q, i) => {
+        if (!str(q?.say)) bad.push(`questions[${i}].say (narrated) must be a non-empty string`);
+        pictureSet(q ?? {}, bad, `questions[${i}].`);
+      });
+    } else pictureSet(it, bad, '');
+  },
+  'hear-pick'(it, bad) {
+    if (!str(it.say)) bad.push('say (narrated) must be a non-empty string');
+    choicesWithAnswer(it, bad);
+  },
+  trap(it, bad) {
+    if (!str(it.text) || it.text.split(GAP).length !== 2) bad.push(`text must hold exactly one ${GAP} gap`);
+    if (!choicesWithAnswer(it, bad)) return;
+    const wrong = it.choices.filter((c) => c !== it.answer);
+    if (!(it.oops && typeof it.oops === 'object' && wrong.every((c) => str(it.oops[c])))) {
+      bad.push('oops (narrated) must give a line for every wrong choice: { "<choice>": "<what happens>" }');
+    }
+  },
+  chain(it, bad) {
+    if (!(strList(it.words, 3, 6) && distinct(it.words))) bad.push('words must be 3-6 distinct words');
+    if (it.pictures !== undefined && !(Array.isArray(it.pictures) && it.pictures.length === it.words?.length && it.pictures.every(isEmoji))) {
+      bad.push('pictures, when given, must be one emoji per word');
+    }
+  },
+  scramble(it, bad) {
+    if (!str(it.answer) || /\s/.test(it.answer.trim())) bad.push('answer must be one word');
+    if (!isEmoji(it.picture)) bad.push('picture must be an emoji');
+    if (!str(it.chain)) bad.push('chain must be the id of a chain item');
+  },
+  'hink-pink'(it, bad) {
+    if (!str(it.say)) bad.push('say (narrated clue) must be a non-empty string');
+    if (!choicesWithAnswer(it, bad)) return;
+    const pair = it.answer.trim().split(/\s+/);
+    if (pair.length !== 2 || rime(pair[0]) !== rime(pair[1])) bad.push(`answer "${it.answer}" must be two rhyming words`);
+  },
+  joke(it, bad) {
+    if (!str(it.text)) bad.push('text must be a non-empty string');
+    if (!str(it.answer)) bad.push('answer (the pun word) must be a non-empty string');
+    else if (str(it.text) && !plainWord(it.text).includes(plainWord(it.answer))) bad.push('answer (the pun word) must appear in text');
+    if (!(strList(it.meanings, 2, 2))) bad.push('meanings (narrated) must be two strings');
+    if (!(Array.isArray(it.pictures) && it.pictures.length === 2 && it.pictures.every(isEmoji) && distinct(it.pictures))) {
+      bad.push('pictures must be two distinct emoji, one per meaning');
+    }
+  },
+  riddle(it, bad) {
+    if (!str(it.text)) bad.push('text must be a non-empty string');
+    choicesWithAnswer(it, bad);
+    if (it.explain !== undefined && !str(it.explain)) bad.push('explain (narrated), when given, must be a non-empty string');
+  },
+  silly(it, bad) {
+    if (!strList(it.sentences, 2, 3)) bad.push('sentences must be 2-3 strings');
+    else if (!(Number.isInteger(it.silly) && it.silly >= 0 && it.silly < it.sentences.length)) bad.push('silly must be the index of one of sentences');
+    if (!str(it.explain)) bad.push('explain (narrated) must be a non-empty string');
+  },
+  message(it, bad) {
+    if (!SENDERS.includes(it.from)) bad.push(`from must be ${SENDERS.join('|')}`);
+    if (!str(it.text)) bad.push('text must be a non-empty string');
+    if (it.reply !== undefined) {
+      if (!(it.reply && strList(it.reply.choices, 2) && distinct(it.reply.choices))) bad.push('reply.choices must be 2+ distinct strings');
+      else if (!it.reply.choices.includes(it.reply.answer)) bad.push('reply.answer must be one of reply.choices');
+    }
+    if (it.reward !== undefined && !(Number.isInteger(it.reward) && it.reward > 0)) bad.push('reward must be a positive whole number of sparkles');
+  },
+  quest(it, bad) {
+    if (!str(it.title)) bad.push('title must be a non-empty string');
+    if (!(strList(it.steps, 1) && distinct(it.steps))) bad.push('steps must be a list of distinct item ids');
+    if (it.reward !== undefined && !(Number.isInteger(it.reward) && it.reward > 0)) bad.push('reward must be a positive whole number of sparkles');
+  },
+};
+
+function pictureSet(it, bad, at) {
+  if (!(Array.isArray(it.pictures) && it.pictures.length >= 2 && it.pictures.length <= 4 && it.pictures.every(isEmoji) && distinct(it.pictures))) {
+    bad.push(`${at}pictures must be 2-4 distinct emoji`);
+  } else if (!it.pictures.includes(it.picture)) bad.push(`${at}picture must be one of pictures`);
+}
+
+function choicesWithAnswer(it, bad) {
+  if (!(strList(it.choices, 2) && distinct(it.choices))) {
+    bad.push('choices must be 2+ distinct non-empty strings');
+    return false;
+  }
+  if (!it.choices.includes(it.answer)) {
+    bad.push('answer must be one of choices');
+    return false;
+  }
+  return true;
+}
+
+// shortcut: spelling rime (from the first vowel on), so "moon tune" would fail; fine for the CVC-to-VCe hink pinks
+// of zones 1-3. Upgrade to a sound-based rime if a later zone needs spelling-different rhymes.
+const rime = (w) => {
+  const s = w.toLowerCase().replace(/[^a-z]/g, '');
+  const i = s.slice(1).search(/[aeiouy]/);
+  return i < 0 ? s : s.slice(i + 1);
+};
+
+/** Every string the child reads, per game. Narrated fields (say, meanings, explain, oops) and emoji are not here. */
+function readingFields(it) {
+  const out = [];
+  const add = (field, text) => str(text) && out.push({ field, text });
+  add('text', it.text);
+  add('title', it.title);
+  (Array.isArray(it.choices) ? it.choices : []).forEach((c, i) => add(`choices[${i}]`, c));
+  if (it.game === 'scramble') add('answer', it.answer);
+  if (it.game === 'chain') (it.words ?? []).forEach((w, i) => add(`words[${i}]`, w));
+  if (it.game === 'silly') (it.sentences ?? []).forEach((s, i) => add(`sentences[${i}]`, s));
+  if (it.game === 'message') (it.reply?.choices ?? []).forEach((c, i) => add(`reply.choices[${i}]`, c));
+  return out;
+}
+
+/** Number of positions where two grapheme lists differ, or Infinity when their lengths differ. */
+export function graphemeDistance(a, b) {
+  if (a.length !== b.length) return Infinity;
+  return a.reduce((n, g, i) => n + (g === b[i] ? 0 : 1), 0);
+}
+
+// ---- scramble order ----
 /**
- * buildContent({ contentDir }) -> { items, errors }. items carry { ...item, stage, words, graphemes?, tricky? };
- * errors is a list of human-readable lines; any error means the build must fail.
+ * spellingTiles("cake", ["c","a_e","k"]) -> ["c","a","k","e"]: the tiles a word is built from, in spelling order. A
+ * digraph keeps one tile (sh, ck, ng); a split digraph gives its vowel tile plus a final "e" tile (the magic e); an
+ * affix loses its marker ("-ing" -> "ing"). Falls back to single letters if the graphemes do not spell the word.
+ */
+export function spellingTiles(word, graphemes) {
+  const tiles = [];
+  let magicE = false;
+  for (const g of graphemes) {
+    if (/^[aeiou]_e$/.test(g)) { tiles.push(g[0]); magicE = true; } else tiles.push(g.replace(/^-|-$/g, ''));
+  }
+  if (magicE) tiles.push('e');
+  const w = word.toLowerCase();
+  return tiles.join('') === w ? tiles : [...w];
+}
+
+let defaultBlocklist;
+const loadBlocklist = (dir) => {
+  const f = path.join(dir, 'scramble-blocklist.json');
+  const j = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
+  return { rude: (j.rude ?? []).map((w) => w.toLowerCase()), real: (j.real ?? []).map((w) => w.toLowerCase()) };
+};
+
+const hashSeed = (seed) => {
+  if (Number.isInteger(seed)) return seed >>> 0;
+  let h = 2166136261; // FNV-1a over the seed's text
+  for (const ch of String(seed)) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
+  return h >>> 0;
+};
+function rng(seed) { // mulberry32
+  let a = hashSeed(seed);
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function orders(tiles, next) {
+  if (tiles.length <= 7) { // every distinct order
+    const out = new Map();
+    const walk = (left, acc) => {
+      if (!left.length) return out.set(acc.join('\u0000'), acc);
+      left.forEach((t, i) => walk([...left.slice(0, i), ...left.slice(i + 1)], [...acc, t]));
+    };
+    walk(tiles, []);
+    return [...out.values()];
+  }
+  // shortcut: words of 8+ tiles sample 5000 shuffles instead of 40320+ orders; no such scramble exists in zones 0-5
+  return Array.from({ length: 5000 }, () => {
+    const a = [...tiles];
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  });
+}
+
+/**
+ * scrambleOrder(graphemes, seed, { avoid, rude }?) -> the graphemes in a shuffled order (one tile per grapheme).
+ * Never returns the original spelling, a word in `avoid` (default: the blocklist's real words) or anything containing
+ * a `rude` string (default: the blocklist's rude list). Prefers orders that leave the fewest tiles in their own place.
+ * Deterministic for a given seed (number or string). Throws when no order qualifies.
+ */
+export function scrambleOrder(graphemes, seed = 0, opts = {}) {
+  if (!Array.isArray(graphemes) || graphemes.length < 2) throw new Error('scrambleOrder: need at least two graphemes');
+  defaultBlocklist ??= loadBlocklist(REAL_CONTENT);
+  const avoid = new Set([...(opts.avoid ?? defaultBlocklist.real)].map((w) => w.toLowerCase()));
+  const rude = opts.rude ?? defaultBlocklist.rude;
+  const original = graphemes.join('').toLowerCase();
+  const next = rng(seed);
+  const ok = orders(graphemes, next).filter((o) => {
+    const s = o.join('').toLowerCase();
+    return s !== original && !avoid.has(s) && !rude.some((r) => s.includes(r));
+  });
+  if (!ok.length) throw new Error(`scrambleOrder: no safe order for "${graphemes.join('')}"`);
+  const fixed = (o) => o.reduce((n, t, i) => n + (t === graphemes[i] ? 1 : 0), 0);
+  const least = Math.min(...ok.map(fixed));
+  const best = ok.filter((o) => fixed(o) === least).sort((a, b) => a.join('').localeCompare(b.join('')));
+  return [...best[Math.floor(next() * best.length)]];
+}
+
+/**
+ * buildContent({ contentDir }) -> { items, errors }. items carry { ...item, stage, words, graphemes?, tricky? } (chain
+ * items keep their `words` strings and get `wordGraphemes`; scramble items get `tiles`, spellingTiles() in scrambled order). errors is a list of
+ * human-readable lines; any error means the build must fail.
  */
 export function buildContent({ contentDir }) {
   const read = (f) => JSON.parse(fs.readFileSync(path.join(contentDir, f), 'utf8'));
   const stages = read('stages.json').stages;
   const tagger = createTagger({ stages, overrides: read('word-overrides.json').overrides, names: read('names.json').names });
+  const blocklist = loadBlocklist(contentDir);
   const files = itemFiles(contentDir).filter((p) => !(path.dirname(p) === contentDir && DATA_FILES.has(path.basename(p))));
   const items = [];
   const errors = [];
   const seen = new Map();
+  const vocab = new Set(blocklist.real); // every real word in the content: a scramble may not spell any of them
+
+  // one reading string -> tagger result; single letters are letter-sound tiles in hear-pick (zone 0 sweep)
+  const tagText = (text, { nonsense, letters }) => {
+    const t = text.trim();
+    if (letters && /^[a-z]$/.test(t)) {
+      const stage = tagger.unitStage(t);
+      if (stage === undefined) throw new UndecodableWordError(`"${t}" is not a taught letter`, [{ word: t, reason: 'letter' }]);
+      return { stage, words: [{ word: t, stage, via: 'letter', graphemes: [t] }] };
+    }
+    return tagger.stageOfText(text, { nonsense });
+  };
 
   for (const file of files.sort()) {
     const rel = path.relative(contentDir, file);
@@ -50,13 +286,9 @@ export function buildContent({ contentDir }) {
       else if (seen.has(item.id)) bad.push(`id also used in ${seen.get(item.id)}`);
       if (!Number.isInteger(item?.zone) || item.zone < 0 || item.zone >= stages.length) bad.push(`zone must be 0-${stages.length - 1}`);
       if (!KINDS.includes(item?.kind)) bad.push(`kind must be ${KINDS.join('|')}`);
-      if (typeof item?.text !== 'string' || !item.text.trim()) bad.push('text must be a non-empty string');
-      if (item?.choices !== undefined && !(Array.isArray(item.choices) && item.choices.every((c) => typeof c === 'string' && c.trim()))) {
-        bad.push('choices must be an array of non-empty strings');
-      }
-      if (item?.answer !== undefined && Array.isArray(item.choices) && !item.choices.includes(item.answer)) {
-        bad.push('answer must be one of choices');
-      }
+      if (!GAMES.includes(item?.game)) bad.push(`game must be ${GAMES.join('|')}`);
+      else SHAPE[item.game](item, bad);
+      if (item?.src !== undefined && !SRC.test(item.src)) bad.push('src, when given, must be "new" or "bank-<A-L>-<n>"');
       if (item?.pattern !== undefined && typeof item.pattern !== 'string') bad.push('pattern must be a string');
       if (bad.length) {
         errors.push(`${where}: ${bad.join('; ')}`);
@@ -64,11 +296,12 @@ export function buildContent({ contentDir }) {
       }
       seen.set(item.id, rel);
 
-      // everything shown as reading: the text and each choice (answer is one of the choices)
-      const texts = [{ text: item.text, nonsense: item.kind === 'nonsense' }, ...(item.choices ?? []).map((c) => ({ text: c, nonsense: false }))];
+      const nonsense = item.kind === 'nonsense';
+      const letters = item.game === 'hear-pick';
+      const fields = readingFields(item);
       let tagged;
       try {
-        tagged = texts.map(({ text, nonsense }) => tagger.stageOfText(text, { nonsense }));
+        tagged = fields.map((f) => ({ ...f, ...tagText(f.text, { nonsense, letters }) }));
       } catch (e) {
         if (!(e instanceof UndecodableWordError)) throw e;
         errors.push(`${where}: ${e.message}`);
@@ -78,14 +311,74 @@ export function buildContent({ contentDir }) {
       if (stage > item.zone) {
         const above = tagged.flatMap((t) => t.words).filter((w) => w.stage > item.zone);
         errors.push(`${where} (zone ${item.zone}) reads at stage ${stage}; above the zone: ` +
-          above.map((w) => `"${w.word}" (${w.stage}, ${w.via})`).join(', '));
+          [...new Map(above.map((w) => [w.word, w])).values()].map((w) => `"${w.word}" (${w.stage}, ${w.via})`).join(', '));
         continue;
       }
-      const words = tagged[0].words.map((w) => ({ ...w, tricky: tagger.trickyOf(w) }));
+      if (!nonsense) for (const t of tagged) for (const w of t.words) vocab.add(w.word.toLowerCase().replace(/[^a-z]/g, ''));
+      const byField = new Map(tagged.map((t) => [t.field, t]));
+      const graphemesOf = (field) => byField.get(field).words.flatMap((w) => w.graphemes);
+
+      // grapheme rules that need the tagger
+      // heart words are not decoded by graphemes, so their look-alike distractors are exempt (placement heart probes)
+      if (item.game === 'hear-pick' && item.kind !== 'heart') {
+        const ans = graphemesOf(`choices[${item.choices.indexOf(item.answer)}]`);
+        const far = item.choices.filter((c, i) => c !== item.answer && graphemeDistance(graphemesOf(`choices[${i}]`), ans) !== 1);
+        if (far.length) bad.push(`choices must differ from the answer by exactly one grapheme: ${far.map((c) => `"${c}"`).join(', ')}`);
+      }
+      let wordGraphemes;
+      if (item.game === 'chain') {
+        wordGraphemes = item.words.map((_, i) => graphemesOf(`words[${i}]`));
+        for (let i = 1; i < wordGraphemes.length; i++) {
+          if (graphemeDistance(wordGraphemes[i - 1], wordGraphemes[i]) !== 1) {
+            bad.push(`"${item.words[i - 1]}" -> "${item.words[i]}" must change exactly one grapheme ` +
+              `(${wordGraphemes[i - 1].join('-')} vs ${wordGraphemes[i].join('-')})`);
+          }
+        }
+      }
+      if (bad.length) {
+        errors.push(`${where}: ${bad.join('; ')}`);
+        continue;
+      }
+
+      // the field whose words describe the item (hint ladder, graphemes); chain and silly use all their words
+      const answerField = `choices[${item.choices?.indexOf(item.answer)}]`;
+      const primary = { 'hear-pick': answerField, 'hink-pink': answerField, scramble: 'answer', quest: 'title', chain: null, silly: null };
+      const field = item.game in primary ? primary[item.game] : 'text';
+      const words = (field ? byField.get(field).words : tagged.flatMap((t) => t.words)).map((w) => ({ ...w, tricky: tagger.trickyOf(w) }));
       const out = { ...item, stage, words };
       if (words.length === 1) Object.assign(out, { graphemes: words[0].graphemes, tricky: words[0].tricky });
+      if (item.game === 'chain') Object.assign(out, { words: item.words, wordGraphemes });
       items.push(out);
     }
   }
-  return { items, errors };
+
+  // cross-item rules
+  const byId = new Map(items.map((it) => [it.id, it]));
+  const failed = new Set();
+  for (const it of items) {
+    const bad = [];
+    if (it.game === 'scramble') {
+      const ch = byId.get(it.chain);
+      if (!ch || ch.game !== 'chain') bad.push(`chain "${it.chain}" is not a chain item`);
+      else if (ch.words[0] !== it.answer) bad.push(`chain "${it.chain}" must start with the scramble's answer "${it.answer}"`);
+      try {
+        it.tiles = scrambleOrder(spellingTiles(it.answer, it.graphemes), it.id, { avoid: vocab, rude: blocklist.rude });
+      } catch (e) {
+        bad.push(e.message);
+      }
+    }
+    if (it.game === 'quest') {
+      for (const id of it.steps) {
+        const step = byId.get(id);
+        if (!step) bad.push(`step "${id}" is not an item`);
+        else if (step.game === 'quest') bad.push(`step "${id}" is a quest`);
+        else if (step.zone > it.zone) bad.push(`step "${id}" is zone ${step.zone}, above the quest's zone ${it.zone}`);
+      }
+    }
+    if (bad.length) {
+      errors.push(`${seen.get(it.id)}: ${it.id}: ${bad.join('; ')}`);
+      failed.add(it.id);
+    }
+  }
+  return { items: items.filter((it) => !failed.has(it.id)), errors };
 }

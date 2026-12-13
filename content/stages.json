@@ -48,10 +48,10 @@
       "ufli": [42, 53],
       "graphemes": ["ff", "ll", "ss", "zz", "ck", "sh", "th", "ch", "wh", "ph", "ng", "nk"],
       "features": [],
-      "heart": ["their", "where"],
+      "heart": ["their", "where", "I'm", "don't", "can't", "you're", "I'll"],
       "flash": ["this", "that", "them", "then", "with", "when", "which", "will", "well", "all", "call", "fall", "think", "thank", "sing", "long", "much"],
       "wcpm": null,
-      "source": "Notes §2 table row 3 (line 99), UFLI 42-53 (FLSZ, -all/-oll/-ull, ck, sh, th, ch, wh, ph, ng, nk; line 64). -all/-oll/-ull are read as vowel + ll."
+      "source": "Notes §2 table row 3 (line 99), UFLI 42-53 (FLSZ, -all/-oll/-ull, ck, sh, th, ch, wh, ph, ng, nk; line 64). -all/-oll/-ull are read as vowel + ll. Contraction heart words I'm, don't, can't, you're, I'll: planner decision 2026-12-13: dialogue (it's and let's already decode at stage 1 as it/let + 's, so they are not listed: a heart entry would raise them to 3)."
     },
     {
       "stage": 4,
@@ -125,10 +125,10 @@
       "ufli": [99, 110],
       "graphemes": ["-er", "-est", "-ly", "-less", "-ful", "un-", "pre-", "re-", "dis-", "n't", "'m", "'ll", "'re", "'ve", "'d"],
       "features": ["doubling", "drop-e", "y-to-i"],
-      "heart": ["does", "goes", "been", "buy", "many", "any", "once", "again", "always", "because", "every", "don't", "won't"],
+      "heart": ["does", "goes", "been", "buy", "many", "any", "once", "again", "always", "because", "every", "won't"],
       "flash": ["very"],
       "wcpm": 100,
-      "source": "Notes §2 table row 10 (line 106), UFLI 99-110 (-s/-es, -er/-est, -ly, -less/-ful, un- pre- re- dis-, doubling, drop-e, y-to-i; lines 73-74). Contractions: Report BP-A zone 10 word-play (line 259). don't and won't (irregular vowel) added as heart words. wcpm: Notes line 111 (about 100 leaving stage 10)."
+      "source": "Notes §2 table row 10 (line 106), UFLI 99-110 (-s/-es, -er/-est, -ly, -less/-ful, un- pre- re- dis-, doubling, drop-e, y-to-i; lines 73-74). Contractions: Report BP-A zone 10 word-play (line 259). won't (irregular vowel) added as a heart word; don't moved to stage 3 (planner decision 2026-12-13: dialogue). wcpm: Notes line 111 (about 100 leaving stage 10)."
     },
     {
       "stage": 11,

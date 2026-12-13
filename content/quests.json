@@ -1,0 +1,17 @@
+{
+  "_comment": "Quests for zones 0-5 (PLAN T3.7): each is a short run of items (steps, in order) that follows content/story.md.",
+  "items": [
+    {"id":"quest-z0-lanterns","zone":0,"kind":"real","game":"quest","src":"new","title":"Tap, tap, tap!","steps":["z0-hp-a","z0-hp-m","z0-hp-s","z0-hp-t","z0-rp-map"],"reward":3},
+    {"id":"quest-z0-the-map","zone":0,"kind":"real","game":"quest","src":"new","title":"The map","steps":["z0-hp-p","z0-hp-f","z0-hp-i","z0-hp-n","z0-rp-it-is-a-map","z0-ch-sat"],"reward":3},
+    {"id":"quest-z1-bun-hut","zone":1,"kind":"real","game":"quest","src":"new","title":"Fix the bun hut","steps":["z1-rp-a-hot-cup","z1-rp-yum-yum","z1-sc-hat","z1-ch-hat","z1-tr-mug-gum","z1-jk-fit"],"reward":3},
+    {"id":"quest-z1-pet-den","zone":1,"kind":"real","game":"quest","src":"new","title":"The pet den","steps":["z1-rp-dog","z1-hp-dog","z1-sc-pig","z1-ch-pig","z1-rd-dog","z1-hk-wet-pet"],"reward":3},
+    {"id":"quest-z2-gift-stand","zone":2,"kind":"real","game":"quest","src":"new","title":"Help at the gift stand","steps":["z2-rp-what-is-in-the","z2-sc-gift","z2-ch-gift","z2-rp-get-in-the-cab","z2-hk-crab-cab","z2-tr-stop-red"],"reward":3},
+    {"id":"quest-z2-lost-drum","zone":2,"kind":"real","game":"quest","src":"new","title":"The lost drum","steps":["z2-rp-drum","z2-rp-who-has-the-drum","z2-sc-flag","z2-ch-flag","z2-jk-drum","z2-rd-frog"],"reward":3},
+    {"id":"quest-z3-song","zone":3,"kind":"real","game":"quest","src":"new","title":"Fix the song","steps":["z3-hp-ring","z3-sc-ring","z3-ch-ring","z3-rp-let-s-sing-i","z3-tr-youre-best","z3-jk-rock"],"reward":3},
+    {"id":"quest-z3-dress-shop","zone":3,"kind":"real","game":"quest","src":"new","title":"The dress shop mess","steps":["z3-rp-dress","z3-rp-which-one-is-my","z3-sl-socks","z3-tr-their-hats","z3-sc-shell","z3-ch-shell"],"reward":3},
+    {"id":"quest-z4-kites","zone":4,"kind":"real","game":"quest","src":"new","title":"Kite time","steps":["z4-rp-zap-the-kit-is","z4-hp-kite","z4-sc-kite","z4-ch-kite","z4-tr-kite-up","z4-rp-my-kite-went-up"],"reward":3},
+    {"id":"quest-z4-cake","zone":4,"kind":"real","game":"quest","src":"new","title":"Save the cake","steps":["z4-rp-cake","z4-sc-cake","z4-ch-cake","z4-tr-whole-cake","z4-sl-rake-cake","z4-rp-it-is-time-for"],"reward":3},
+    {"id":"quest-z5-picnic","zone":5,"kind":"real","game":"quest","src":"new","title":"The picnic","steps":["z5-rp-we-went-on-a","z5-tr-its-picnic","z5-sc-fishing","z5-ch-fishing","z5-jk-hip-hop","z5-sl-hot-mittens"],"reward":4},
+    {"id":"quest-z5-muddler-gift","zone":5,"kind":"real","game":"quest","src":"new","title":"A gift for the Muddler","steps":["z5-rp-what-is-on-my","z5-sc-jacket","z5-ch-jacket","z5-rd-cupcake","z5-tr-your-jacket","z5-rp-the-lemon-cupcake-is"],"reward":4}
+  ]
+}
