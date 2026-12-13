@@ -11,6 +11,7 @@
 .reading-text.reading-xl { font-size: var(--fs-read-xl); }
 .reading-text.reading-lg { font-size: var(--fs-read-lg); }
 .reading-text.reading-md { font-size: var(--fs-read-md); }
+.reading-tok { white-space: nowrap; } /* a word and its punctuation never break apart ("you" / "!") */
 .reading-word {
   position: relative; display: inline-block; border: 0; margin: 0; padding: 0 3px; background: transparent;
   font: inherit; color: inherit; line-height: inherit; border-radius: var(--r-word); cursor: pointer;

@@ -50,7 +50,8 @@ export function inbox(profileId, stage, now = Date.now(), messages = allMessages
     const next = messages
       .map((m, i) => ({ m, i }))
       .filter(({ m }) => !have.has(m.id) && stageOfMessage(m) <= stage)
-      .sort((a, b) => a.m.zone - b.m.zone || a.i - b.i)
+      // planner 2026-12-13: messages near her stage first (zone >= stage-1), in story order; easier ones after
+      .sort((a, b) => (a.m.zone < stage - 1) - (b.m.zone < stage - 1) || a.m.zone - b.m.zone || a.i - b.i)
       .slice(0, slots);
     if (next.length) {
       st.delivered = [...st.delivered, ...next.map(({ m }) => ({ id: m.id, day: today }))];
@@ -80,16 +81,16 @@ export function markRead(profileId, id) {
 
 /**
  * She taps one preset reply. A wrong one changes nothing (she tries again); the right one is recorded once as a
- * 'real' learner result (firstTry = opts.firstTry, no hints) and grants the message's `reward` sparkles once.
+ * 'real' learner result (firstTry = opts.firstTry, no hints, tappedWords/totalWords = the words she tapped for help) and grants the message's `reward` sparkles once.
  */
-export function replyTo(profileId, msg, choice, { firstTry = true, learner, history, now = Date.now } = {}) {
+export function replyTo(profileId, msg, choice, { firstTry = true, tappedWords = 0, totalWords = 0, learner, history, now = Date.now } = {}) {
   if (!msg.reply) throw new TypeError(`replyTo: ${msg.id} has no reply`);
   const st = load(profileId);
   if (st.replied[msg.id]) return { correct: true, reward: 0, already: true };
   if (choice !== msg.reply.answer) return { correct: false, reward: 0 };
   const ps = profileStore(profileId);
   const evt = (learner || createLearner({ storage: ps, stages: stagesJson.stages, now })).record(msg.id, {
-    correct: true, firstTry, hintsUsed: 0, kind: 'real', pattern: msg.pattern,
+    correct: true, firstTry, hintsUsed: 0, tappedWords, totalWords, kind: 'real', pattern: msg.pattern,
   });
   (history || createHistory({ storage: ps, now })).onRecord(evt);
   st.replied[msg.id] = choice;

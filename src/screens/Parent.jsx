@@ -9,14 +9,15 @@ import { PinFlow } from './ParentGate.jsx';
 import { LIMIT_OPTIONS, getSettings, saveSettings } from '../lib/settings.js';
 import { NAME_MAX, canAddProfile, deleteProfile, getRecipe, listProfiles, renameProfile } from '../lib/profiles.js';
 import { extendToday, timeToday } from '../lib/useDailyTimer.js';
+import { resetPlacement } from './Placement.jsx';
 import '../styles/parent.css';
 
 export const meta = { id: 'parent', needsParent: true };
 
 const EXTRA = [10, 15];
 
-function PlayerRow({ p, focus, onChange }) {
-  const [mode, setMode] = useState('view'); // view | rename | confirm
+function PlayerRow({ p, focus, onChange, onRedo }) {
+  const [mode, setMode] = useState('view'); // view | rename | confirm | redo
   const [name, setName] = useState(p.name);
   const t = timeToday(p.id);
   const used = Math.round(t.usedMin);
@@ -48,6 +49,14 @@ function PlayerRow({ p, focus, onChange }) {
             <button type="button" class="pill-btn danger" onClick={() => { deleteProfile(p.id); onChange(); }}>Delete</button>
           </div>
         </div>
+      ) : mode === 'redo' ? (
+        <div class="player-main">
+          <p class="confirm-text">Run the Muddler’s test again for {p.name}? It sets her starting stage again. Her words and progress stay.</p>
+          <div class="row-actions">
+            <button type="button" class="pill-btn" onClick={() => setMode('view')}>Cancel</button>
+            <button type="button" class="pill-btn primary" onClick={() => onRedo(p.id)}>Start the test</button>
+          </div>
+        </div>
       ) : (
         <div class="player-main">
           <p class="player-name">{p.name}</p>
@@ -57,6 +66,7 @@ function PlayerRow({ p, focus, onChange }) {
               <button key={m} type="button" class="pill-btn primary" aria-label={`Add ${m} minutes today for ${p.name}`} onClick={() => { extendToday(p.id, m); onChange(); }}>+{m} min</button>
             ))}
             <button type="button" class="pill-btn" onClick={() => setMode('rename')}>Rename</button>
+            <button type="button" class="pill-btn" onClick={() => setMode('redo')}>Redo the Muddler’s test</button>
             <button type="button" class="pill-btn" onClick={() => setMode('confirm')}>Delete</button>
           </div>
         </div>
@@ -73,6 +83,11 @@ export default function Parent() {
   const [pinDone, setPinDone] = useState(false);
   const { dailyLimitMin } = getSettings();
   const players = listProfiles();
+  // Forgets only the placement result (not her learner history); Placement sets her stage again, then Play starts.
+  const redoTest = (id) => {
+    resetPlacement(id);
+    nav.navigate('placement', { profileId: id });
+  };
 
   if (changingPin) {
     return <PinFlow start="set" heading="Change the PIN" onDone={() => { setChangingPin(false); setPinDone(true); }} onCancel={() => setChangingPin(false)} />;
@@ -87,7 +102,7 @@ export default function Parent() {
           <h2 class="panel-title">Players and today’s play time</h2>
           {players.length ? (
             <ul class="player-list" role="list">
-              {players.map((p) => <PlayerRow key={p.id} p={p} focus={p.id === nav.profileId} onChange={refresh} />)}
+              {players.map((p) => <PlayerRow key={p.id} p={p} focus={p.id === nav.profileId} onChange={refresh} onRedo={redoTest} />)}
             </ul>
           ) : (
             <p class="panel-note">No players yet.</p>

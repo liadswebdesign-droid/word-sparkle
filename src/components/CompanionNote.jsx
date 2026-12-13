@@ -8,7 +8,7 @@ const BASE = import.meta.env.BASE_URL;
 const LINE = 'One more quest, then we rest!';
 const SHOW_MS = 7000;
 
-export function CompanionNote() {
+export function CompanionNote({ onDone }) {
   const [leaving, setLeaving] = useState(false);
   const [gone, setGone] = useState(false);
   useEffect(() => {
@@ -22,7 +22,7 @@ export function CompanionNote() {
       type="button"
       class={`companion-note ${leaving ? 'is-leaving' : ''}`}
       onClick={() => setLeaving(true)}
-      onAnimationEnd={(e) => e.animationName === 'note-out' && setGone(true)}
+      onAnimationEnd={(e) => e.animationName === 'note-out' && (setGone(true), onDone?.())}
     >
       <img src={`${BASE}art/char-unicorn.webp`} alt="" width="160" height="215" draggable={false} />
       <span class="companion-bubble reading">{LINE}</span>

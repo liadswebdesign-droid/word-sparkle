@@ -95,6 +95,10 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--c-ink); out
   background: var(--c-cream); color: var(--c-ink); border-radius: var(--r-md); box-shadow: var(--sh-float);
   font-size: var(--fs-read-lg); line-height: 1.35; text-align: left;
 }
+/* In the games the unicorn is already on screen: only her line shows, in the free space beside her (no second unicorn). */
+.game-play ~ .companion-note { left: 300px; bottom: var(--sp-5); }
+.game-play ~ .companion-note img { display: none; }
+.game-play ~ .companion-note .companion-bubble { margin-bottom: 0; }
 @keyframes note-in { from { transform: translateX(-120%); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes note-out { to { transform: translateX(-120%); opacity: 0; } }
 

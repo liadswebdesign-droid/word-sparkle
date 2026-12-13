@@ -128,7 +128,7 @@ export function ReadingText({
         const litIdx = new Set(litSpan?.idx ?? []);
         return (
           <Fragment key={k}>
-            {t.pre}
+            <span class="reading-tok">{t.pre}
             <Word
               type={still ? undefined : 'button'}
               class={`reading-word ${goldSet.has(t.wi) ? 'is-gold' : ''} ${litSpan ? 'is-sounding' : ''}`}
@@ -140,7 +140,7 @@ export function ReadingText({
                 <span key={i} class={`reading-l ${glowing.has(i) ? 'is-glow' : ''} ${litIdx.has(i) ? 'is-lit' : ''}`}>{ch}</span>
               ))}
             </Word>
-            {t.post}{sep}
+            {t.post}</span>{sep}
           </Fragment>
         );
       })}

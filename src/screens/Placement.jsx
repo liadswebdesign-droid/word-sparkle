@@ -125,7 +125,9 @@ export default function Placement() {
   };
   const onward = () => {
     hush();
-    nav.reset(nav.hasScreen('play') ? 'play' : 'hub', { profileId: id });
+    // Hub first, then Play on top of it: Back from Play must reach her room (a bare reset to Play left no way out).
+    nav.reset('hub', { profileId: id });
+    if (nav.hasScreen('play')) nav.navigate('play');
   };
 
   return (

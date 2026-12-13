@@ -162,7 +162,15 @@ export function createLearner({ storage, stages, now = Date.now }) {
     if (!choice && !easing) choice = pick(weak(), 'weak');
     if (!choice) {
       const fresh = notLast.filter((x) => !stat(x));
-      fresh.sort((a, b) => (a.stage ?? 0) - (b.stage ?? 0));
+      // Planner 2026-12-13: new items come from the top of the pool (her own stage), not stage 0 first: a girl placed
+      // at stage 3 must not wade through 200 stage-0..2 items. Within a stage, rotate games: the game she has seen
+      // least comes next, never the same game twice in a row when another is available.
+      const lastGame = pool.find((x) => x.id === state.lastId)?.game;
+      const seenOf = {};
+      for (const x of pool) if (stat(x)) seenOf[x.game] = (seenOf[x.game] ?? 0) + 1;
+      fresh.sort((a, b) => (b.stage ?? 0) - (a.stage ?? 0)
+        || (a.game === lastGame) - (b.game === lastGame)
+        || (seenOf[a.game] ?? 0) - (seenOf[b.game] ?? 0));
       choice = pick(fresh, 'new');
     }
     if (!choice && easing) choice = pick(weak(), 'weak');

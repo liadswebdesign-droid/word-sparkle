@@ -1,11 +1,11 @@
 // Messages: the thread list, then one friend's chat (STYLE.md 5.4). One speaker per bubble (Elephant & Piggie style);
 // her answer is 2-3 big preset buttons, never a keyboard. A right answer gets a cheerful reaction from the friend
 // (narrated, varied); a wrong one a short silly "hmm?" and the same buttons again, never a mark against her.
-// TODO(ReadingText): message text is plain Andika until src/components/reading/ReadingText.jsx (tap-a-word help) lands.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { say } from '../../lib/audio.js';
 import { CHARACTERS, markRead, replyTo } from '../../lib/messages.js';
 import { Twinkle } from '../Icon.jsx';
+import { ReadingText } from '../reading/ReadingText.jsx';
 import { Face } from './Face.jsx';
 import { Speaker, Thinking } from './PhoneIcons.jsx';
 
@@ -57,7 +57,7 @@ export function ThreadList({ msgs, onOpen }) {
   );
 }
 
-function FriendBubble({ m, onSpeak }) {
+function FriendBubble({ m, onSpeak, onTap }) {
   if (m.narrated) {
     // Above her stage: never shown as reading. A big speaker plays it to her instead.
     return (
@@ -69,7 +69,9 @@ function FriendBubble({ m, onSpeak }) {
   }
   return (
     <div class="bubble friend">
-      <span class="bubble-text">{m.text}</span>
+      <span class="bubble-text">
+        <ReadingText text={m.text} words={m.words} stage={m.stage} onTap={onTap} />
+      </span>
       <button type="button" class="speak-btn" aria-label="Hear it" onClick={onSpeak}><Speaker /></button>
     </div>
   );
@@ -81,6 +83,7 @@ export function Chat({ profileId, from, msgs, learner, onChange, onActor }) {
   const tries = useRef({}); // id -> wrong tries, so firstTry is honest
   const endRef = useRef(null);
   const cheerN = useRef(0);
+  const tapped = useRef({}); // id -> Set of word indexes she tapped for help
 
   // Show the thread up to and including the first unanswered reply-able message; the rest wait their turn.
   const mine = msgs.filter((m) => m.from === from);
@@ -99,7 +102,10 @@ export function Chat({ profileId, from, msgs, learner, onChange, onActor }) {
   const choose = (choice) => {
     say(choice);
     const m = pending;
-    const res = replyTo(profileId, m, choice, { firstTry: !tries.current[m.id], learner });
+    const res = replyTo(profileId, m, choice, {
+      firstTry: !tries.current[m.id], learner,
+      tappedWords: tapped.current[m.id]?.size || 0, totalWords: m.words?.length || 0,
+    });
     if (res.correct) {
       setOops(null);
       setCheer((c) => ({ ...c, [m.id]: res.reward }));
@@ -123,7 +129,11 @@ export function Chat({ profileId, from, msgs, learner, onChange, onActor }) {
           <div key={m.id} class="chat-turn">
             <div class="bubble-row">
               <Face from={m.from} size={56} />
-              <FriendBubble m={m} onSpeak={() => say(m.text)} />
+              <FriendBubble
+                m={m}
+                onSpeak={() => say(m.text)}
+                onTap={(wi) => { (tapped.current[m.id] ||= new Set()).add(wi); }}
+              />
             </div>
             {m.replied && (
               <div class="bubble-row is-me">

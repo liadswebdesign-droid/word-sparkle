@@ -59,6 +59,7 @@ export default function Play({ items = content.items }) {
     if (evt.firstTry) setSparkles(Number(store.get('sparkles', 0)) || 0);
   };
 
+  if (import.meta.env.DEV) window.__playItem = cur?.item ?? null; // QA: the walk-through reads the item, never the child
   const Game = cur?.item ? GAMES[cur.item.game] : null;
   return (
     <main class="screen-fill game-play">

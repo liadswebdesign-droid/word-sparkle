@@ -6,7 +6,7 @@
 //   - timed screens run her daily timer; the companion warns at limit-5 and Rest opens at the limit once the item in
 //     progress ends (lib/useDailyTimer.js).
 //   - a waiting app update reloads only on a safeForUpdate screen (lib/swUpdate.js).
-import { useEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks';
 import { NavContext, navReducer } from './lib/nav.js';
 import { SCREENS, hasScreen } from './lib/screens.js';
 import { getProfile } from './lib/profiles.js';
@@ -50,12 +50,18 @@ export function App({ initial }) {
 
   // On every screen change: no item survives a screen change (a pending Rest opens now), the parent unlock ends when
   // the parent leaves the grown-up screens, and the update guard learns whether a reload is safe here.
+  // endItem must be a LAYOUT effect: it has to run before the new screen's own (passive) effect begins its first item.
+  // As a passive effect it ran after Play's mount effect and wiped the item Play had just begun, so a limit reached
+  // mid-item opened Rest at once instead of after the item.
   const lastTop = useRef(top);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (lastTop.current !== top) timer.endItem();
     lastTop.current = top;
+  }, [top]);
+  useEffect(() => {
     if (!screen.needsParent) setParentUnlocked(false);
     setSafeToReload(screen.safeForUpdate);
+    if (!screen.timed) setWarnKey(0); // the heads-up belongs to the play it warned about; it never comes back on the next screen
   }, [top, screen]);
 
   const Screen = screen.Component;
@@ -67,7 +73,7 @@ export function App({ initial }) {
       ) : (
         <Screen key={`${screen.id}:${state.stack.length}`} params={top.params} />
       )}
-      {warnKey > 0 && screen.timed && <CompanionNote key={warnKey} />}
+      {warnKey > 0 && screen.timed && <CompanionNote key={warnKey} onDone={() => setWarnKey(0)} />}
     </NavContext.Provider>
   );
 }

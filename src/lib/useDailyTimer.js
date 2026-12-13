@@ -9,6 +9,7 @@
 // So a reading item is never cut off: at the limit, Rest opens at once only when no item is in progress.
 import { useEffect, useMemo, useRef } from 'preact/hooks';
 import { createTimer } from '../engine/timer.js';
+import { createHistory } from '../engine/history.js';
 import { profileStore } from './store.js';
 import { dailyLimitMin } from './settings.js';
 
@@ -39,7 +40,12 @@ export function useDailyTimer(profileId, handlers) {
   useEffect(() => {
     item.current = { active: false, restPending: false };
     if (!profileId) return undefined;
-    const timer = timerFor(profileId);
+    // The live timer also feeds her daily record (minutes for the parent charts), the same stretch it counts for the limit.
+    const storage = profileStore(profileId);
+    const timer = createTimer({
+      limitMin: dailyLimitMin, storage,
+      onActive: (ms, t) => createHistory({ storage, now: () => t }).addMinutes(ms / 60000),
+    });
     const off = timer.onEvent(({ type }) => {
       if (type === 'warn25') h.current.onWarn?.();
       if (type === 'limit') {

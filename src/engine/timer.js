@@ -28,8 +28,10 @@ export const israelDay = (ms) => dayFormat.format(new Date(ms));
  * @param {() => number} [o.now=Date.now] the clock used when a method gets no time
  * @param {{get(key: string, fallback?: any): any, set(key: string, value: any): void}} o.storage e.g. profileStore(id)
  * @param {string} [o.key='time']
+ * @param {(ms: number, t: number) => void} [o.onActive] gets every stretch of active play at the moment it is stored,
+ *   so a consumer (the daily history) counts exactly what usedMs counts, once
  */
-export function createTimer({ limitMin = 30, now = Date.now, storage, key = 'time' }) {
+export function createTimer({ limitMin = 30, now = Date.now, storage, key = 'time', onActive }) {
   if (!storage) throw new Error('createTimer needs a storage');
   const limitOf = () => Number(typeof limitMin === 'function' ? limitMin() : limitMin) || 0;
   const listeners = new Set();
@@ -90,6 +92,7 @@ export function createTimer({ limitMin = 30, now = Date.now, storage, key = 'tim
     s.usedMs += counted;
     const events = crossings(s);
     storage.set(key, s);
+    if (counted > 0) onActive?.(counted, t);
     emit(events, s);
   }
 

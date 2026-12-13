@@ -10,7 +10,12 @@ const dayKey = (date) => `history:day:${date}`;
 const HARDEST = 5;
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const PUBLIC = ['date', 'stage', 'wordsMastered', 'minutes', 'items', 'firstTry', 'hints', 'realAcc', 'nonsenseAcc', 'hardest'];
-const publicView = (rec) => (rec ? Object.fromEntries(PUBLIC.map((k) => [k, clone(rec[k] ?? null)])) : null);
+const publicView = (rec) => {
+  if (!rec) return null;
+  const out = Object.fromEntries(PUBLIC.map((k) => [k, clone(rec[k] ?? null)]));
+  out.minutes = Math.round((rec.minutes || 0) * 100) / 100; // stored raw: the timer adds a second at a time
+  return out;
+};
 
 /** createHistory({ storage, now }) -> history for one girl. */
 export function createHistory({ storage, now = Date.now }) {
@@ -70,7 +75,7 @@ export function createHistory({ storage, now = Date.now }) {
   function addMinutes(n) {
     if (!Number.isFinite(n) || n < 0) throw new RangeError('addMinutes: n must be a number >= 0');
     const rec = current();
-    rec.minutes = Math.round((rec.minutes + n) * 100) / 100;
+    rec.minutes += n;
     write(rec);
     return publicView(rec);
   }
