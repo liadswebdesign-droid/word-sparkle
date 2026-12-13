@@ -1,0 +1,145 @@
+{
+  "_comment": [
+    "Stages 0-11 of the reading ladder (BP-A zones). scripts/tagger.mjs reads every token below; a token the tagger does not know, or a tagger unit missing here, stops the tagger at load.",
+    "graphemes: tokens introduced at that stage, in UFLI order. Letters and letter teams as spelled; 'a_e' = split digraph (VCe); '-ed' = suffix; 'un-' = prefix; '-le' / '-tion' = final-syllable units; 'ce'..'ze' = word-final silent-e units; 'ild' etc. = long-VCC rimes; 'y-vowel' = y as /ī/ or /ē/; ''s', 'n't' etc. = contraction clitics.",
+    "features: syllable shapes that unlock at that stage: clusters (blends), multisyllable, open-syllable, doubling, drop-e, y-to-i, soft-c.",
+    "heart: temporarily irregular words (Flash/Heart model), each listed once at the stage it is introduced. The tagger gives a heart word this stage, never its spelling-only decode (which would read e.g. 'two' as /twɒ/).",
+    "flash: regular high-frequency words the notes place at that stage; not used by the tagger, kept for content writers and the tagger's own check.",
+    "wcpm: exit target in words correct per minute at 95%+ accuracy; null where the notes give no number.",
+    "Notes = research_notes/Early reading adventure game research/reading_levels_phonics.md; Report = reports/Early reading adventure game research.md."
+  ],
+  "stages": [
+    {
+      "stage": 0,
+      "name": "Letter Land",
+      "ufli": [1, 11],
+      "graphemes": ["a", "m", "s", "t", "p", "f", "i", "n"],
+      "features": [],
+      "heart": ["the", "a", "I", "to", "and", "is", "you", "of", "was", "for"],
+      "flash": [],
+      "wcpm": null,
+      "source": "Notes §2 master stage table row 0 (line 96) and UFLI order line 62 (lessons 1-11: a m s t VC/CVC p f i n, nasalized a); pre-reading heart set from Notes §3 line 139 and Report condensed stage table row 0 (line 67) and BP-A zone 0 (line 249)."
+    },
+    {
+      "stage": 1,
+      "name": "CVC Cove",
+      "ufli": [12, 34],
+      "graphemes": ["o", "d", "c", "u", "g", "b", "e", "-s", "'s", "k", "h", "r", "l", "w", "j", "y", "x", "qu", "v", "z"],
+      "features": [],
+      "heart": ["said", "my", "go", "no", "he", "we", "me", "she", "be", "see", "look", "come", "here", "do", "has", "his", "as", "says"],
+      "flash": ["can", "not", "did", "it", "in", "up", "at", "am", "an", "had", "him", "get", "red", "run", "big", "yes", "but", "us"],
+      "wcpm": null,
+      "source": "Notes §2 table row 1 (line 97) and UFLI order line 62 (lessons 12-34; -s /s/ /z/ at 20-21, so 's counts with -s). UFLI 25 and 27 preview r- and l-blends; this ladder keeps all blends at stage 2 per the table (frog = stage 2). Heart words from row 1; has/his/as/says added per Notes §3 line 137 (s = /z/, said family)."
+    },
+    {
+      "stage": 2,
+      "name": "Blend Bridge",
+      "ufli": [35, 41],
+      "graphemes": [],
+      "features": ["clusters"],
+      "heart": ["are", "they", "there", "what", "who", "want", "put", "two", "one", "from", "your"],
+      "flash": ["jump", "help", "went", "must", "stop", "best", "just", "fast", "ask"],
+      "wcpm": null,
+      "source": "Notes §2 table row 2 (line 98), UFLI 35-41 (CCVC, CVCC, CCVCC, CCCVC; line 63). from and your (Dolch, irregular vowel) added as heart words by the engine worker."
+    },
+    {
+      "stage": 3,
+      "name": "Digraph Den",
+      "ufli": [42, 53],
+      "graphemes": ["ff", "ll", "ss", "zz", "ck", "sh", "th", "ch", "wh", "ph", "ng", "nk"],
+      "features": [],
+      "heart": ["their", "where"],
+      "flash": ["this", "that", "them", "then", "with", "when", "which", "will", "well", "all", "call", "fall", "think", "thank", "sing", "long", "much"],
+      "wcpm": null,
+      "source": "Notes §2 table row 3 (line 99), UFLI 42-53 (FLSZ, -all/-oll/-ull, ck, sh, th, ch, wh, ph, ng, nk; line 64). -all/-oll/-ull are read as vowel + ll."
+    },
+    {
+      "stage": 4,
+      "name": "Magic-E Mountain",
+      "ufli": [54, 62],
+      "graphemes": ["a_e", "i_e", "o_e", "e_e", "u_e", "ce", "ge", "se", "ve", "ze"],
+      "features": [],
+      "heart": ["have", "give", "live", "done", "some"],
+      "flash": ["make", "made", "ride", "take", "like", "came", "white", "five", "these", "those", "use", "gave", "here"],
+      "wcpm": 30,
+      "source": "Notes §2 table row 4 (line 100), UFLI 54-62 (a_e i_e o_e e_e u_e, _ce /s/, _ge /j/, VCe exceptions; line 65). Word-final se/ve/ze (house, have, sneeze) are the engine worker's extension of the VCe-exception lesson. come and one are heart words from stages 1-2 already. wcpm: Notes line 111 (about 30 leaving stage 4)."
+    },
+    {
+      "stage": 5,
+      "name": "Ending Island",
+      "ufli": [63, 68],
+      "graphemes": ["-es", "-ed", "-ing"],
+      "features": ["multisyllable", "open-syllable"],
+      "heart": [],
+      "flash": ["going", "jumped", "into", "open", "over", "upon", "before"],
+      "wcpm": null,
+      "source": "Notes §2 table row 5 (line 101), UFLI 63-68 (-es, -ed, -ing, closed and open syllables, closed/closed, open/closed; line 66). Endings here attach to an unchanged base; doubling and drop-e are stage 10 (UFLI 107-110)."
+    },
+    {
+      "stage": 6,
+      "name": "Twisty Tails",
+      "ufli": [69, 76],
+      "graphemes": ["tch", "dge", "ild", "ind", "old", "olt", "y-vowel", "-le"],
+      "features": [],
+      "heart": ["both"],
+      "flash": ["old", "cold", "find", "kind", "by", "my", "why", "fly", "try", "very", "funny", "pretty", "little"],
+      "wcpm": 60,
+      "source": "Notes §2 table row 6 (line 102), UFLI 69-76 (tch, dge, long VCC -ild -old -ind -olt -ost, y /ī/, y /ē/, -le; line 67). -ost is ambiguous (most vs lost): long -ost words are in word-overrides.json. both added as a heart word by the engine worker. wcpm: Notes line 111 (about 60 leaving stage 6)."
+    },
+    {
+      "stage": 7,
+      "name": "Robot-R Ridge",
+      "ufli": [77, 83],
+      "graphemes": ["ar", "or", "ore", "er", "ir", "ur", "ire", "ure"],
+      "features": [],
+      "heart": ["four", "were"],
+      "flash": ["for", "or", "more", "her", "first", "after", "were", "work", "word", "start", "girl", "turn"],
+      "wcpm": null,
+      "source": "Notes §2 table row 7 (line 103), UFLI 77-83 (ar; or, ore; er; ir, ur; w+or; line 68). ire/ure (fire, cure) are the engine worker's extension. four stays a heart word (Report BP-A zone 7, line 256); were is marked re-check in the notes and kept as a heart word here."
+    },
+    {
+      "stage": 8,
+      "name": "Team-Up Tower",
+      "ufli": [84, 88],
+      "graphemes": ["ai", "ay", "ee", "ea", "ey", "oa", "ow", "oe", "ie", "igh"],
+      "features": [],
+      "heart": [],
+      "flash": ["may", "play", "say", "away", "way", "green", "sleep", "read", "eat", "please", "three", "own", "grow", "show", "right", "night"],
+      "wcpm": null,
+      "source": "Notes §2 table row 8 (line 104), UFLI 84-88 (ai, ay; ee, ea, ey; oa, ow, oe; ie, igh; line 69). ow is /ō/ here; ow /ou/ words are stage 9 in word-overrides.json."
+    },
+    {
+      "stage": 9,
+      "name": "Owl's Hollow",
+      "ufli": [89, 98],
+      "graphemes": ["oo", "ew", "ui", "ue", "au", "aw", "augh", "oi", "oy", "ou", "our", "kn", "wr", "mb"],
+      "features": [],
+      "heart": ["could", "would", "should", "walk", "talk"],
+      "flash": ["good", "look", "took", "soon", "new", "knew", "saw", "out", "now", "how", "down", "round", "found", "about", "around", "know", "write"],
+      "wcpm": 85,
+      "source": "Notes §2 table row 9 (line 105), UFLI 89-98 (oo both, u /ŏŏ/, ew ui ue, au aw augh, ea /ĕ/, a /ŏ/, oi oy, ou ow, kn wr mb; lines 70-72). ea /ĕ/, a /ŏ/ and ow /ou/ share spellings with earlier units, so those words are listed in word-overrides.json. walk/talk (silent l) added as heart words by the engine worker. our (sour, flour) is the engine worker's ou + r unit. wcpm: Notes line 111 (about 85 leaving stage 9)."
+    },
+    {
+      "stage": 10,
+      "name": "Suffix Summit",
+      "ufli": [99, 110],
+      "graphemes": ["-er", "-est", "-ly", "-less", "-ful", "un-", "pre-", "re-", "dis-", "n't", "'m", "'ll", "'re", "'ve", "'d"],
+      "features": ["doubling", "drop-e", "y-to-i"],
+      "heart": ["does", "goes", "been", "buy", "many", "any", "once", "again", "always", "because", "every", "don't", "won't"],
+      "flash": ["very"],
+      "wcpm": 100,
+      "source": "Notes §2 table row 10 (line 106), UFLI 99-110 (-s/-es, -er/-est, -ly, -less/-ful, un- pre- re- dis-, doubling, drop-e, y-to-i; lines 73-74). Contractions: Report BP-A zone 10 word-play (line 259). don't and won't (irregular vowel) added as heart words. wcpm: Notes line 111 (about 100 leaving stage 10)."
+    },
+    {
+      "stage": 11,
+      "name": "Explorer's Edge",
+      "ufli": [111, 128],
+      "graphemes": ["air", "are", "ear", "eer", "eigh", "ei", "ough", "gn", "gh", "-tion", "-sion", "-ture", "-or", "-ist", "-ish", "-y", "-ness", "-ment", "-able", "-ible", "uni-", "bi-", "tri-"],
+      "features": ["soft-c"],
+      "heart": ["thought", "through", "laugh", "enough", "eight", "whose"],
+      "flash": [],
+      "wcpm": null,
+      "source": "Notes §2 table row 11 (line 107), UFLI 111-128 (ar/or as /er/; air, are, ear; ear /ear/; ei ey eigh aigh ea /ā/; alternate long u; ough; soft c and g; ch /sh/ /k/; gn; gh; silent t; -sion/-tion, -ture, -er/-or/-ist, -ish, -y, -ness, -ment, -able/-ible, uni- bi- tri-; lines 75-76). Soft g, ch /k/ /sh/ and silent t words are in word-overrides.json (spelling cannot tell them apart). eer (deer) is filed with ear /ear/ by the engine worker."
+    }
+  ]
+}

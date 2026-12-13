@@ -1,0 +1,209 @@
+// Learner model (PLAN T3.3, BP-D): first-try tracking, mastery, spaced review, item choice, level signal, hint ladder.
+// Pure: all state goes through the injected storage ({ get(key), set(key, value) }), all time through now().
+import { israelDate, addDays } from './days.js';
+
+export const KINDS = ['real', 'nonsense', 'heart', 'meaning'];
+export const REVIEW_OFFSETS = [1, 3, 7]; // days after the item was learned (BP-D: next day, ~3 days, ~1 week)
+export const ROLLING = 20; // first-try rate is measured over the last 20 items
+export const CONFIDENCE_BELOW = 0.75; // below this: prefer items she already knows
+export const ADVANCE_AT = 0.95; // at or above this over a full window: signal 'up'
+export const WEAK_BELOW = 0.8; // a pattern under 80% first-try is weak (the 80-90% target band starts here)
+export const TAP_DOWN_RATIO = 1 / 3; // more than a third of a passage tapped -> 'down'
+// shortcut: a "passage" is any record with 3+ words; switch to an explicit kind if content needs 2-word passages.
+export const PASSAGE_MIN_WORDS = 3;
+const REQUEUE_GAP = 2; // a re-queued item comes back after at least this many other items
+const KEY = 'learner';
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const fresh = () => ({ v: 1, stage: 0, count: 0, lastId: null, items: {}, patterns: {}, recent: [], lastPassage: null, requeue: [] });
+const pushDay = (days, d) => (days.includes(d) ? days : [...days, d].slice(-7));
+
+/**
+ * createLearner({ storage, stages, now }) -> learner. One learner per girl (pass that girl's profile storage).
+ * stages: the stages array from content/stages.json (used for the stage bounds).
+ */
+export function createLearner({ storage, stages, now = Date.now }) {
+  if (!storage || typeof storage.get !== 'function' || typeof storage.set !== 'function') {
+    throw new TypeError('createLearner: storage must have get(key) and set(key, value)');
+  }
+  if (!Array.isArray(stages) || stages.length === 0) throw new TypeError('createLearner: stages must be a non-empty array');
+  const maxStage = stages.length - 1;
+  const stored = storage.get(KEY);
+  let state = stored && stored.v === 1 ? clone(stored) : fresh();
+  const save = () => storage.set(KEY, clone(state));
+  const today = () => israelDate(now());
+
+  const rolling = () => (state.recent.length ? state.recent.filter(Boolean).length / state.recent.length : null);
+  const wordsMastered = () =>
+    Object.values(state.items).filter((it) => it.mastered && (it.kind === 'real' || it.kind === 'heart')).length;
+
+  /**
+   * record(itemId, { correct, firstTry, hintsUsed, tappedWords, totalWords, kind, pattern }) -> event for history.onRecord.
+   * A first-try success = correct && firstTry && no hints. Anything else is a miss for mastery and review.
+   */
+  function record(itemId, result) {
+    if (typeof itemId !== 'string' || !itemId) throw new TypeError('record: itemId must be a non-empty string');
+    const r = result ?? {};
+    if (!KINDS.includes(r.kind)) throw new TypeError(`record: kind must be one of ${KINDS.join('|')}, got ${r.kind}`);
+    const hintsUsed = Math.max(0, r.hintsUsed | 0);
+    const ok = !!r.correct && !!r.firstTry && hintsUsed === 0;
+    const date = today();
+    const newlyMastered = [];
+    state.requeue = state.requeue.filter((q) => q.date === date); // "this session" = today; tomorrow comes via due
+
+    const it = (state.items[itemId] ??= {
+      kind: r.kind, pattern: r.pattern ?? null, seen: 0, ok: 0, okDays: [], mastered: false, learnedOn: null, step: 0, due: null, lastAt: -1,
+    });
+    it.kind = r.kind;
+    if (r.pattern) it.pattern = r.pattern;
+    it.seen++;
+    it.lastAt = state.count;
+    if (ok) {
+      it.ok++;
+      it.okDays = pushDay(it.okDays, date);
+      if (!it.mastered && it.okDays.length >= 2) it.mastered = true;
+      if (it.learnedOn === null) {
+        it.learnedOn = date;
+        it.step = 0;
+        it.due = addDays(date, REVIEW_OFFSETS[0]);
+      } else if (it.due && date >= it.due) {
+        it.step++;
+        if (it.step >= REVIEW_OFFSETS.length) it.due = null; // graduated after the +7 review
+        else {
+          const planned = addDays(it.learnedOn, REVIEW_OFFSETS[it.step]);
+          const tomorrow = addDays(date, 1);
+          it.due = planned > tomorrow ? planned : tomorrow;
+        }
+      }
+      state.requeue = state.requeue.filter((q) => q.id !== itemId);
+    } else {
+      // a miss restarts the review ladder from today: back tomorrow, then +3, +7
+      it.learnedOn = date;
+      it.step = 0;
+      it.due = addDays(date, REVIEW_OFFSETS[0]);
+      state.requeue = state.requeue.filter((q) => q.id !== itemId);
+      // the companion had to read it (hint 3) or it was never read: once more later this session (BP-D)
+      if (!r.correct || hintsUsed >= 3) state.requeue.push({ id: itemId, date, after: state.count + REQUEUE_GAP });
+    }
+
+    if (r.pattern) {
+      const p = (state.patterns[r.pattern] ??= { okDays: [], mastered: false, masteredOn: null, last: [] });
+      p.last = [...p.last, ok].slice(-10);
+      if (ok) p.okDays = pushDay(p.okDays, date);
+      if (!p.mastered && p.okDays.length >= 2) {
+        p.mastered = true;
+        p.masteredOn = date;
+        newlyMastered.push(r.pattern);
+      }
+    }
+
+    state.recent = [...state.recent, ok].slice(-ROLLING);
+    const total = r.totalWords | 0;
+    if (total >= PASSAGE_MIN_WORDS) state.lastPassage = { itemId, tapped: Math.max(0, r.tappedWords | 0), total, date };
+    state.lastId = itemId;
+    state.count++;
+    save();
+    return {
+      itemId, date, kind: r.kind, pattern: r.pattern ?? null, correct: !!r.correct, firstTry: ok, hintsUsed,
+      stage: state.stage, wordsMastered: wordsMastered(), newlyMastered,
+    };
+  }
+
+  /** A pattern is mastered after first-try successes on two separate Israel-local days. */
+  const isMastered = (pattern) => !!state.patterns[pattern]?.mastered;
+
+  /** 'down' | 'stay' | 'up'. down: the last passage had more than a third of its words tapped. up: 95%+ over 20 items. */
+  function levelSignal() {
+    const lp = state.lastPassage;
+    if (lp && lp.tapped / lp.total > TAP_DOWN_RATIO) return 'down';
+    const rate = rolling();
+    if (state.recent.length >= ROLLING && rate >= ADVANCE_AT && state.stage < maxStage) return 'up';
+    return 'stay';
+  }
+
+  /**
+   * nextItem(pool) -> { item, reason, advance } | null. pool: [{ id, kind, pattern?, stage? }] at her stage.
+   * Order: re-queued misses (later this session) -> confidence items when the rolling rate is under 75% ->
+   * due reviews -> weak patterns -> new items -> least recently seen. Never repeats the last item if another exists.
+   */
+  function nextItem(pool) {
+    if (!Array.isArray(pool) || pool.length === 0) return null;
+    const date = today();
+    const advance = levelSignal() === 'up';
+    const pick = (cands, reason) => (cands.length ? { item: cands[0], reason, advance } : null);
+    const notLast = pool.length > 1 ? pool.filter((x) => x.id !== state.lastId) : pool;
+    const stat = (x) => state.items[x.id];
+    const byRecency = (a, b) => (stat(a)?.lastAt ?? -1) - (stat(b)?.lastAt ?? -1);
+    const rate = rolling();
+
+    const queued = state.requeue.filter((q) => q.date === date && q.after <= state.count).map((q) => q.id);
+    const fromQueue = notLast.filter((x) => queued.includes(x.id));
+    fromQueue.sort((a, b) => queued.indexOf(a.id) - queued.indexOf(b.id));
+    let choice = pick(fromQueue, 'requeue');
+
+    if (!choice && state.recent.length >= 5 && rate < CONFIDENCE_BELOW) {
+      const known = notLast.filter((x) => stat(x)?.ok > 0 || (x.pattern && isMastered(x.pattern)));
+      choice = pick(known.sort(byRecency), 'confidence');
+    }
+    if (!choice) {
+      const due = notLast.filter((x) => stat(x)?.due && stat(x).due <= date);
+      due.sort((a, b) => (stat(a).due < stat(b).due ? -1 : stat(a).due > stat(b).due ? 1 : byRecency(a, b)));
+      choice = pick(due, 'review');
+    }
+    const patRate = (p) => {
+      const last = state.patterns[p]?.last ?? [];
+      return last.length >= 2 ? last.filter(Boolean).length / last.length : null;
+    };
+    const weak = () => {
+      const w = notLast.filter((x) => x.pattern && !isMastered(x.pattern) && patRate(x.pattern) !== null && patRate(x.pattern) < WEAK_BELOW);
+      return w.sort((a, b) => patRate(a.pattern) - patRate(b.pattern) || byRecency(a, b));
+    };
+    // in the 75-80% zone, give new items before more weak-pattern work, to climb back into the 80-90% band
+    const easing = rate !== null && rate < WEAK_BELOW;
+    if (!choice && !easing) choice = pick(weak(), 'weak');
+    if (!choice) {
+      const fresh = notLast.filter((x) => !stat(x));
+      fresh.sort((a, b) => (a.stage ?? 0) - (b.stage ?? 0));
+      choice = pick(fresh, 'new');
+    }
+    if (!choice && easing) choice = pick(weak(), 'weak');
+    if (!choice) choice = pick([...notLast].sort(byRecency), 'practice');
+    return choice;
+  }
+
+  /**
+   * hintLadder(item, attempt) -> what to show after wrong try number `attempt` (BP-D). Pure; record() does the re-queue.
+   * item: { kind, text?, graphemes?, tricky?, pattern? } (graphemes / tricky come from the content build).
+   */
+  function hintLadder(item, attempt) {
+    if (!Number.isInteger(attempt) || attempt < 1) throw new RangeError('hintLadder: attempt is 1, 2 or 3');
+    const glow = item?.tricky ?? item?.pattern ?? null;
+    if (attempt === 1) {
+      // meaning items first show the literal consequence of the wrong pick (goggles in the sea), then look again
+      return { step: 1, action: 'look-again', say: "Hmm, let's look again", glow, consequence: item?.kind === 'meaning' };
+    }
+    if (attempt === 2) return { step: 2, action: 'sound-out', graphemes: item?.graphemes ?? null, say: null };
+    return { step: 3, action: 'model', say: null, childRepeats: true, requeue: true };
+  }
+
+  return {
+    record,
+    nextItem,
+    isMastered,
+    levelSignal,
+    hintLadder,
+    /** The Israel-local date the item is next due for review, or null (not seen yet, or graduated). */
+    dueDate: (itemId) => state.items[itemId]?.due ?? null,
+    getStage: () => state.stage,
+    /** Set by placement (T3.2) or when the UI acts on levelSignal(); clears the passage that caused a 'down'. */
+    setStage(stage) {
+      if (!Number.isInteger(stage) || stage < 0 || stage > maxStage) throw new RangeError(`setStage: 0..${maxStage}`);
+      state.stage = stage;
+      state.lastPassage = null;
+      state.recent = [];
+      save();
+    },
+    wordsMastered,
+    /** First-try rate over the last 20 items (null before any). */
+    rollingRate: rolling,
+  };
+}

@@ -1,0 +1,710 @@
+{
+  "_comment": "Words whose spelling-only decode gives the wrong stage, or that no segmentation fits. Each entry: word (lower case), stage, comment (why). scripts/tagger.mjs uses the stage as is (via: \"override\"). A word may not also be a heart word.",
+  "overrides": [
+    {
+      "word": "cow",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "now",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "how",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "down",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "town",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "brown",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "clown",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "crown",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "gown",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "frown",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "owl",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "howl",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "growl",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "crowd",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "flower",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "power",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "tower",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "shower",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "wow",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "plow",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "vowel",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "towel",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "allow",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "drown",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "scowl",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "powder",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "head",
+      "stage": 9,
+      "comment": "ea = /ĕ/ (UFLI 93); spelling-only decode would read ea /ē/ at stage 8"
+    },
+    {
+      "word": "bread",
+      "stage": 9,
+      "comment": "ea = /ĕ/ (UFLI 93); spelling-only decode would read ea /ē/ at stage 8"
+    },
+    {
+      "word": "dead",
+      "stage": 9,
+      "comment": "ea = /ĕ/ (UFLI 93); spelling-only decode would read ea /ē/ at stage 8"
+    },
+    {
+      "word": "ready",
+      "stage": 9,
+      "comment": "ea = /ĕ/ (UFLI 93); spelling-only decode would read ea /ē/ at stage 8"
+    },
+    {
+      "word": "heavy",
+      "stage": 9,
+      "comment": "ea = /ĕ/ (UFLI 93); spelling-only decode would read ea /ē/ at stage 8"
+    },
+    {
+      "word": "weather",
+      "stage": 9,
+      "comment": "ea = /ĕ/ (UFLI 93); spelling-only decode would read ea /ē/ at stage 8"
+    },
+    {
+      "word": "feather",
+      "stage": 9,
+      "comment": "ea = /ĕ/ (UFLI 93); spelling-only decode would read ea /ē/ at stage 8"
+    },
+    {
+      "word": "breakfast",
+      "stage": 9,
+      "comment": "ea = /ĕ/ (UFLI 93); spelling-only decode would read ea /ē/ at stage 8"
+    },
+    {
+      "word": "instead",
+      "stage": 9,
+      "comment": "ea = /ĕ/ (UFLI 93); spelling-only decode would read ea /ē/ at stage 8"
+    },
+    {
+      "word": "sweater",
+      "stage": 9,
+      "comment": "ea = /ĕ/ (UFLI 93); spelling-only decode would read ea /ē/ at stage 8"
+    },
+    {
+      "word": "thread",
+      "stage": 9,
+      "comment": "ea = /ĕ/ (UFLI 93); spelling-only decode would read ea /ē/ at stage 8"
+    },
+    {
+      "word": "spread",
+      "stage": 9,
+      "comment": "ea = /ĕ/ (UFLI 93); spelling-only decode would read ea /ē/ at stage 8"
+    },
+    {
+      "word": "health",
+      "stage": 9,
+      "comment": "ea = /ĕ/ (UFLI 93); spelling-only decode would read ea /ē/ at stage 8"
+    },
+    {
+      "word": "meant",
+      "stage": 9,
+      "comment": "ea = /ĕ/ (UFLI 93); spelling-only decode would read ea /ē/ at stage 8"
+    },
+    {
+      "word": "breath",
+      "stage": 9,
+      "comment": "ea = /ĕ/ (UFLI 93); spelling-only decode would read ea /ē/ at stage 8"
+    },
+    {
+      "word": "heaven",
+      "stage": 9,
+      "comment": "ea = /ĕ/ (UFLI 93); spelling-only decode would read ea /ē/ at stage 8"
+    },
+    {
+      "word": "leather",
+      "stage": 9,
+      "comment": "ea = /ĕ/ (UFLI 93); spelling-only decode would read ea /ē/ at stage 8"
+    },
+    {
+      "word": "wash",
+      "stage": 9,
+      "comment": "a = /ŏ/ after w or qu (UFLI 94); spelling-only decode would read short a"
+    },
+    {
+      "word": "watch",
+      "stage": 9,
+      "comment": "a = /ŏ/ after w or qu (UFLI 94); spelling-only decode would read short a"
+    },
+    {
+      "word": "water",
+      "stage": 9,
+      "comment": "a = /ŏ/ after w or qu (UFLI 94); spelling-only decode would read short a"
+    },
+    {
+      "word": "wand",
+      "stage": 9,
+      "comment": "a = /ŏ/ after w or qu (UFLI 94); spelling-only decode would read short a"
+    },
+    {
+      "word": "wasp",
+      "stage": 9,
+      "comment": "a = /ŏ/ after w or qu (UFLI 94); spelling-only decode would read short a"
+    },
+    {
+      "word": "swap",
+      "stage": 9,
+      "comment": "a = /ŏ/ after w or qu (UFLI 94); spelling-only decode would read short a"
+    },
+    {
+      "word": "swan",
+      "stage": 9,
+      "comment": "a = /ŏ/ after w or qu (UFLI 94); spelling-only decode would read short a"
+    },
+    {
+      "word": "squash",
+      "stage": 9,
+      "comment": "a = /ŏ/ after w or qu (UFLI 94); spelling-only decode would read short a"
+    },
+    {
+      "word": "squad",
+      "stage": 9,
+      "comment": "a = /ŏ/ after w or qu (UFLI 94); spelling-only decode would read short a"
+    },
+    {
+      "word": "wallet",
+      "stage": 9,
+      "comment": "a = /ŏ/ after w or qu (UFLI 94); spelling-only decode would read short a"
+    },
+    {
+      "word": "wander",
+      "stage": 9,
+      "comment": "a = /ŏ/ after w or qu (UFLI 94); spelling-only decode would read short a"
+    },
+    {
+      "word": "swamp",
+      "stage": 9,
+      "comment": "a = /ŏ/ after w or qu (UFLI 94); spelling-only decode would read short a"
+    },
+    {
+      "word": "pull",
+      "stage": 9,
+      "comment": "u = /ŏŏ/ (UFLI 89, oo and u); -ull at stage 3 is the /ŭl/ of dull and gull"
+    },
+    {
+      "word": "full",
+      "stage": 9,
+      "comment": "u = /ŏŏ/ (UFLI 89, oo and u); -ull at stage 3 is the /ŭl/ of dull and gull"
+    },
+    {
+      "word": "bull",
+      "stage": 9,
+      "comment": "u = /ŏŏ/ (UFLI 89, oo and u); -ull at stage 3 is the /ŭl/ of dull and gull"
+    },
+    {
+      "word": "push",
+      "stage": 9,
+      "comment": "u = /ŏŏ/ (UFLI 89, oo and u); -ull at stage 3 is the /ŭl/ of dull and gull"
+    },
+    {
+      "word": "bush",
+      "stage": 9,
+      "comment": "u = /ŏŏ/ (UFLI 89, oo and u); -ull at stage 3 is the /ŭl/ of dull and gull"
+    },
+    {
+      "word": "most",
+      "stage": 6,
+      "comment": "long -ost (UFLI 69-76 long VCC); short -ost (lost, cost) decodes at stage 2"
+    },
+    {
+      "word": "post",
+      "stage": 6,
+      "comment": "long -ost (UFLI 69-76 long VCC); short -ost (lost, cost) decodes at stage 2"
+    },
+    {
+      "word": "host",
+      "stage": 6,
+      "comment": "long -ost (UFLI 69-76 long VCC); short -ost (lost, cost) decodes at stage 2"
+    },
+    {
+      "word": "almost",
+      "stage": 6,
+      "comment": "long -ost (UFLI 69-76 long VCC); short -ost (lost, cost) decodes at stage 2"
+    },
+    {
+      "word": "gem",
+      "stage": 11,
+      "comment": "soft g (UFLI 117); the tagger reads g before e/i/y as hard"
+    },
+    {
+      "word": "giant",
+      "stage": 11,
+      "comment": "soft g (UFLI 117); the tagger reads g before e/i/y as hard"
+    },
+    {
+      "word": "giraffe",
+      "stage": 11,
+      "comment": "soft g (UFLI 117); the tagger reads g before e/i/y as hard"
+    },
+    {
+      "word": "gym",
+      "stage": 11,
+      "comment": "soft g (UFLI 117); the tagger reads g before e/i/y as hard"
+    },
+    {
+      "word": "magic",
+      "stage": 11,
+      "comment": "soft g (UFLI 117); the tagger reads g before e/i/y as hard"
+    },
+    {
+      "word": "germ",
+      "stage": 11,
+      "comment": "soft g (UFLI 117); the tagger reads g before e/i/y as hard"
+    },
+    {
+      "word": "ginger",
+      "stage": 11,
+      "comment": "soft g (UFLI 117); the tagger reads g before e/i/y as hard"
+    },
+    {
+      "word": "engine",
+      "stage": 11,
+      "comment": "soft g (UFLI 117); the tagger reads g before e/i/y as hard"
+    },
+    {
+      "word": "gentle",
+      "stage": 11,
+      "comment": "soft g (UFLI 117); the tagger reads g before e/i/y as hard"
+    },
+    {
+      "word": "energy",
+      "stage": 11,
+      "comment": "soft g (UFLI 117); the tagger reads g before e/i/y as hard"
+    },
+    {
+      "word": "danger",
+      "stage": 11,
+      "comment": "soft g (UFLI 117); the tagger reads g before e/i/y as hard"
+    },
+    {
+      "word": "stranger",
+      "stage": 11,
+      "comment": "soft g (UFLI 117); the tagger reads g before e/i/y as hard"
+    },
+    {
+      "word": "gel",
+      "stage": 11,
+      "comment": "soft g (UFLI 117); the tagger reads g before e/i/y as hard"
+    },
+    {
+      "word": "imagine",
+      "stage": 11,
+      "comment": "soft g (UFLI 117); the tagger reads g before e/i/y as hard"
+    },
+    {
+      "word": "school",
+      "stage": 11,
+      "comment": "ch = /k/ or /sh/ (UFLI 118)"
+    },
+    {
+      "word": "chef",
+      "stage": 11,
+      "comment": "ch = /k/ or /sh/ (UFLI 118)"
+    },
+    {
+      "word": "chorus",
+      "stage": 11,
+      "comment": "ch = /k/ or /sh/ (UFLI 118)"
+    },
+    {
+      "word": "echo",
+      "stage": 11,
+      "comment": "ch = /k/ or /sh/ (UFLI 118)"
+    },
+    {
+      "word": "stomach",
+      "stage": 11,
+      "comment": "ch = /k/ or /sh/ (UFLI 118)"
+    },
+    {
+      "word": "chemist",
+      "stage": 11,
+      "comment": "ch = /k/ or /sh/ (UFLI 118)"
+    },
+    {
+      "word": "machine",
+      "stage": 11,
+      "comment": "ch = /k/ or /sh/ (UFLI 118)"
+    },
+    {
+      "word": "ache",
+      "stage": 11,
+      "comment": "ch = /k/ or /sh/ (UFLI 118)"
+    },
+    {
+      "word": "anchor",
+      "stage": 11,
+      "comment": "ch = /k/ or /sh/ (UFLI 118)"
+    },
+    {
+      "word": "character",
+      "stage": 11,
+      "comment": "ch = /k/ or /sh/ (UFLI 118)"
+    },
+    {
+      "word": "chrome",
+      "stage": 11,
+      "comment": "ch = /k/ or /sh/ (UFLI 118)"
+    },
+    {
+      "word": "chaos",
+      "stage": 11,
+      "comment": "ch = /k/ or /sh/ (UFLI 118)"
+    },
+    {
+      "word": "listen",
+      "stage": 11,
+      "comment": "silent t or h (UFLI 118)"
+    },
+    {
+      "word": "castle",
+      "stage": 11,
+      "comment": "silent t or h (UFLI 118)"
+    },
+    {
+      "word": "whistle",
+      "stage": 11,
+      "comment": "silent t or h (UFLI 118)"
+    },
+    {
+      "word": "often",
+      "stage": 11,
+      "comment": "silent t or h (UFLI 118)"
+    },
+    {
+      "word": "fasten",
+      "stage": 11,
+      "comment": "silent t or h (UFLI 118)"
+    },
+    {
+      "word": "hour",
+      "stage": 11,
+      "comment": "silent t or h (UFLI 118)"
+    },
+    {
+      "word": "honest",
+      "stage": 11,
+      "comment": "silent t or h (UFLI 118)"
+    },
+    {
+      "word": "great",
+      "stage": 11,
+      "comment": "ea = /ā/ or ear = /ar/ (UFLI 113-114, alternate spellings)"
+    },
+    {
+      "word": "break",
+      "stage": 11,
+      "comment": "ea = /ā/ or ear = /ar/ (UFLI 113-114, alternate spellings)"
+    },
+    {
+      "word": "steak",
+      "stage": 11,
+      "comment": "ea = /ā/ or ear = /ar/ (UFLI 113-114, alternate spellings)"
+    },
+    {
+      "word": "heart",
+      "stage": 11,
+      "comment": "ea = /ā/ or ear = /ar/ (UFLI 113-114, alternate spellings)"
+    },
+    {
+      "word": "ocean",
+      "stage": 11,
+      "comment": "other rare spellings (UFLI 111-118): ce /sh/, s /sh/"
+    },
+    {
+      "word": "sure",
+      "stage": 11,
+      "comment": "other rare spellings (UFLI 111-118): ce /sh/, s /sh/"
+    },
+    {
+      "word": "mother",
+      "stage": 10,
+      "comment": "o = /ŭ/ (mother, love): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "brother",
+      "stage": 10,
+      "comment": "o = /ŭ/ (mother, love): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "other",
+      "stage": 10,
+      "comment": "o = /ŭ/ (mother, love): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "another",
+      "stage": 10,
+      "comment": "o = /ŭ/ (mother, love): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "nothing",
+      "stage": 10,
+      "comment": "o = /ŭ/ (mother, love): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "month",
+      "stage": 10,
+      "comment": "o = /ŭ/ (mother, love): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "money",
+      "stage": 10,
+      "comment": "o = /ŭ/ (mother, love): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "honey",
+      "stage": 10,
+      "comment": "o = /ŭ/ (mother, love): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "son",
+      "stage": 10,
+      "comment": "o = /ŭ/ (mother, love): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "won",
+      "stage": 10,
+      "comment": "o = /ŭ/ (mother, love): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "front",
+      "stage": 10,
+      "comment": "o = /ŭ/ (mother, love): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "wonder",
+      "stage": 10,
+      "comment": "o = /ŭ/ (mother, love): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "love",
+      "stage": 10,
+      "comment": "o = /ŭ/ (mother, love): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "glove",
+      "stage": 10,
+      "comment": "o = /ŭ/ (mother, love): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "none",
+      "stage": 10,
+      "comment": "o = /ŭ/ (mother, love): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "gone",
+      "stage": 10,
+      "comment": "o = /ŭ/ (mother, love): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "friend",
+      "stage": 10,
+      "comment": "irregular vowel spelling, placed with the stage-10 heart words"
+    },
+    {
+      "word": "people",
+      "stage": 10,
+      "comment": "irregular vowel spelling, placed with the stage-10 heart words"
+    },
+    {
+      "word": "busy",
+      "stage": 10,
+      "comment": "irregular vowel spelling, placed with the stage-10 heart words"
+    },
+    {
+      "word": "eye",
+      "stage": 10,
+      "comment": "irregular vowel spelling, placed with the stage-10 heart words"
+    },
+    {
+      "word": "shoe",
+      "stage": 10,
+      "comment": "irregular vowel spelling, placed with the stage-10 heart words"
+    },
+    {
+      "word": "move",
+      "stage": 10,
+      "comment": "irregular vowel spelling, placed with the stage-10 heart words"
+    },
+    {
+      "word": "lose",
+      "stage": 10,
+      "comment": "irregular vowel spelling, placed with the stage-10 heart words"
+    },
+    {
+      "word": "prove",
+      "stage": 10,
+      "comment": "irregular vowel spelling, placed with the stage-10 heart words"
+    },
+    {
+      "word": "anything",
+      "stage": 10,
+      "comment": "compound whose first part is the stage-10 heart word any or every"
+    },
+    {
+      "word": "anyone",
+      "stage": 10,
+      "comment": "compound whose first part is the stage-10 heart word any or every"
+    },
+    {
+      "word": "anyway",
+      "stage": 10,
+      "comment": "compound whose first part is the stage-10 heart word any or every"
+    },
+    {
+      "word": "anybody",
+      "stage": 10,
+      "comment": "compound whose first part is the stage-10 heart word any or every"
+    },
+    {
+      "word": "everyone",
+      "stage": 10,
+      "comment": "compound whose first part is the stage-10 heart word any or every"
+    },
+    {
+      "word": "everything",
+      "stage": 10,
+      "comment": "compound whose first part is the stage-10 heart word any or every"
+    },
+    {
+      "word": "everybody",
+      "stage": 10,
+      "comment": "compound whose first part is the stage-10 heart word any or every"
+    },
+    {
+      "word": "everywhere",
+      "stage": 10,
+      "comment": "compound whose first part is the stage-10 heart word any or every"
+    },
+    {
+      "word": "someone",
+      "stage": 5,
+      "comment": "some (heart, stage 4) + one (heart, stage 2), two syllables (stage 5)"
+    },
+    {
+      "word": "bye",
+      "stage": 6,
+      "comment": "bye: by (y /ī/, stage 6) with a silent e; by/bye is the stage-6 word-play pair (BP-A zone 6)"
+    },
+    {
+      "word": "egg",
+      "stage": 3,
+      "comment": "doubled final consonant outside ff/ll/ss/zz (FLSZ, UFLI 42)"
+    },
+    {
+      "word": "add",
+      "stage": 3,
+      "comment": "doubled final consonant outside ff/ll/ss/zz (FLSZ, UFLI 42)"
+    },
+    {
+      "word": "odd",
+      "stage": 3,
+      "comment": "doubled final consonant outside ff/ll/ss/zz (FLSZ, UFLI 42)"
+    },
+    {
+      "word": "hundred",
+      "stage": 5,
+      "comment": "two closed syllables (hun-dred); the tagger never reads a final -ed as a syllable, so no segmentation fits"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "_comment": "Story names the reader is told (narrated with audio, never decoded). The tagger gives them stage 0. A capitalised word in the middle of a sentence that is not listed here fails the content build. Placeholder names until the girls choose (PLAN D5).",
+  "names": ["Muddler"]
+}
