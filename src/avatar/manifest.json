@@ -1,0 +1,1178 @@
+{
+ "canvas": {
+  "width": 512,
+  "height": 768
+ },
+ "order": [
+  "hair-back",
+  "base",
+  "outfit-skin",
+  "outfit",
+  "face",
+  "hair-front",
+  "hat"
+ ],
+ "parts": [
+  {
+   "id": "caramel",
+   "kind": "base",
+   "file": "avatar/base-caramel.webp"
+  },
+  {
+   "id": "pearl",
+   "kind": "base",
+   "file": "avatar/base-pearl.webp"
+  },
+  {
+   "id": "espresso",
+   "kind": "base",
+   "file": "avatar/base-espresso.webp"
+  },
+  {
+   "id": "golden",
+   "kind": "base",
+   "file": "avatar/base-golden.webp"
+  },
+  {
+   "id": "rose",
+   "kind": "base",
+   "file": "avatar/base-rose.webp"
+  },
+  {
+   "id": "cocoa",
+   "kind": "base",
+   "file": "avatar/base-cocoa.webp"
+  },
+  {
+   "id": "almond",
+   "kind": "base",
+   "file": "avatar/base-almond.webp"
+  },
+  {
+   "id": "peach",
+   "kind": "base",
+   "file": "avatar/base-peach.webp"
+  },
+  {
+   "id": "cinnamon",
+   "kind": "base",
+   "file": "avatar/base-cinnamon.webp"
+  },
+  {
+   "id": "honey",
+   "kind": "base",
+   "file": "avatar/base-honey.webp"
+  },
+  {
+   "id": "happy",
+   "kind": "face",
+   "colour": "caramel",
+   "file": "avatar/face-happy-caramel.webp"
+  },
+  {
+   "id": "happy",
+   "kind": "face",
+   "colour": "pearl",
+   "file": "avatar/face-happy-pearl.webp"
+  },
+  {
+   "id": "happy",
+   "kind": "face",
+   "colour": "espresso",
+   "file": "avatar/face-happy-espresso.webp"
+  },
+  {
+   "id": "happy",
+   "kind": "face",
+   "colour": "golden",
+   "file": "avatar/face-happy-golden.webp"
+  },
+  {
+   "id": "happy",
+   "kind": "face",
+   "colour": "rose",
+   "file": "avatar/face-happy-rose.webp"
+  },
+  {
+   "id": "happy",
+   "kind": "face",
+   "colour": "cocoa",
+   "file": "avatar/face-happy-cocoa.webp"
+  },
+  {
+   "id": "happy",
+   "kind": "face",
+   "colour": "almond",
+   "file": "avatar/face-happy-almond.webp"
+  },
+  {
+   "id": "happy",
+   "kind": "face",
+   "colour": "peach",
+   "file": "avatar/face-happy-peach.webp"
+  },
+  {
+   "id": "happy",
+   "kind": "face",
+   "colour": "cinnamon",
+   "file": "avatar/face-happy-cinnamon.webp"
+  },
+  {
+   "id": "happy",
+   "kind": "face",
+   "colour": "honey",
+   "file": "avatar/face-happy-honey.webp"
+  },
+  {
+   "id": "oops",
+   "kind": "face",
+   "colour": "caramel",
+   "file": "avatar/face-oops-caramel.webp"
+  },
+  {
+   "id": "oops",
+   "kind": "face",
+   "colour": "pearl",
+   "file": "avatar/face-oops-pearl.webp"
+  },
+  {
+   "id": "oops",
+   "kind": "face",
+   "colour": "espresso",
+   "file": "avatar/face-oops-espresso.webp"
+  },
+  {
+   "id": "oops",
+   "kind": "face",
+   "colour": "golden",
+   "file": "avatar/face-oops-golden.webp"
+  },
+  {
+   "id": "oops",
+   "kind": "face",
+   "colour": "rose",
+   "file": "avatar/face-oops-rose.webp"
+  },
+  {
+   "id": "oops",
+   "kind": "face",
+   "colour": "cocoa",
+   "file": "avatar/face-oops-cocoa.webp"
+  },
+  {
+   "id": "oops",
+   "kind": "face",
+   "colour": "almond",
+   "file": "avatar/face-oops-almond.webp"
+  },
+  {
+   "id": "oops",
+   "kind": "face",
+   "colour": "peach",
+   "file": "avatar/face-oops-peach.webp"
+  },
+  {
+   "id": "oops",
+   "kind": "face",
+   "colour": "cinnamon",
+   "file": "avatar/face-oops-cinnamon.webp"
+  },
+  {
+   "id": "oops",
+   "kind": "face",
+   "colour": "honey",
+   "file": "avatar/face-oops-honey.webp"
+  },
+  {
+   "id": "giggle",
+   "kind": "face",
+   "colour": "caramel",
+   "file": "avatar/face-giggle-caramel.webp"
+  },
+  {
+   "id": "giggle",
+   "kind": "face",
+   "colour": "pearl",
+   "file": "avatar/face-giggle-pearl.webp"
+  },
+  {
+   "id": "giggle",
+   "kind": "face",
+   "colour": "espresso",
+   "file": "avatar/face-giggle-espresso.webp"
+  },
+  {
+   "id": "giggle",
+   "kind": "face",
+   "colour": "golden",
+   "file": "avatar/face-giggle-golden.webp"
+  },
+  {
+   "id": "giggle",
+   "kind": "face",
+   "colour": "rose",
+   "file": "avatar/face-giggle-rose.webp"
+  },
+  {
+   "id": "giggle",
+   "kind": "face",
+   "colour": "cocoa",
+   "file": "avatar/face-giggle-cocoa.webp"
+  },
+  {
+   "id": "giggle",
+   "kind": "face",
+   "colour": "almond",
+   "file": "avatar/face-giggle-almond.webp"
+  },
+  {
+   "id": "giggle",
+   "kind": "face",
+   "colour": "peach",
+   "file": "avatar/face-giggle-peach.webp"
+  },
+  {
+   "id": "giggle",
+   "kind": "face",
+   "colour": "cinnamon",
+   "file": "avatar/face-giggle-cinnamon.webp"
+  },
+  {
+   "id": "giggle",
+   "kind": "face",
+   "colour": "honey",
+   "file": "avatar/face-giggle-honey.webp"
+  },
+  {
+   "id": "popstar",
+   "kind": "outfit",
+   "file": "avatar/outfit-popstar.webp"
+  },
+  {
+   "id": "popstar",
+   "kind": "outfit-skin",
+   "colour": "caramel",
+   "file": "avatar/outfit-popstar-skin-caramel.webp"
+  },
+  {
+   "id": "popstar",
+   "kind": "outfit-skin",
+   "colour": "pearl",
+   "file": "avatar/outfit-popstar-skin-pearl.webp"
+  },
+  {
+   "id": "popstar",
+   "kind": "outfit-skin",
+   "colour": "espresso",
+   "file": "avatar/outfit-popstar-skin-espresso.webp"
+  },
+  {
+   "id": "popstar",
+   "kind": "outfit-skin",
+   "colour": "golden",
+   "file": "avatar/outfit-popstar-skin-golden.webp"
+  },
+  {
+   "id": "popstar",
+   "kind": "outfit-skin",
+   "colour": "rose",
+   "file": "avatar/outfit-popstar-skin-rose.webp"
+  },
+  {
+   "id": "popstar",
+   "kind": "outfit-skin",
+   "colour": "cocoa",
+   "file": "avatar/outfit-popstar-skin-cocoa.webp"
+  },
+  {
+   "id": "popstar",
+   "kind": "outfit-skin",
+   "colour": "almond",
+   "file": "avatar/outfit-popstar-skin-almond.webp"
+  },
+  {
+   "id": "popstar",
+   "kind": "outfit-skin",
+   "colour": "peach",
+   "file": "avatar/outfit-popstar-skin-peach.webp"
+  },
+  {
+   "id": "popstar",
+   "kind": "outfit-skin",
+   "colour": "cinnamon",
+   "file": "avatar/outfit-popstar-skin-cinnamon.webp"
+  },
+  {
+   "id": "popstar",
+   "kind": "outfit-skin",
+   "colour": "honey",
+   "file": "avatar/outfit-popstar-skin-honey.webp"
+  },
+  {
+   "id": "hoodie",
+   "kind": "outfit",
+   "file": "avatar/outfit-hoodie.webp"
+  },
+  {
+   "id": "unicorn",
+   "kind": "outfit",
+   "file": "avatar/outfit-unicorn.webp"
+  },
+  {
+   "id": "unicorn",
+   "kind": "outfit-skin",
+   "colour": "caramel",
+   "file": "avatar/outfit-unicorn-skin-caramel.webp"
+  },
+  {
+   "id": "unicorn",
+   "kind": "outfit-skin",
+   "colour": "pearl",
+   "file": "avatar/outfit-unicorn-skin-pearl.webp"
+  },
+  {
+   "id": "unicorn",
+   "kind": "outfit-skin",
+   "colour": "espresso",
+   "file": "avatar/outfit-unicorn-skin-espresso.webp"
+  },
+  {
+   "id": "unicorn",
+   "kind": "outfit-skin",
+   "colour": "golden",
+   "file": "avatar/outfit-unicorn-skin-golden.webp"
+  },
+  {
+   "id": "unicorn",
+   "kind": "outfit-skin",
+   "colour": "rose",
+   "file": "avatar/outfit-unicorn-skin-rose.webp"
+  },
+  {
+   "id": "unicorn",
+   "kind": "outfit-skin",
+   "colour": "cocoa",
+   "file": "avatar/outfit-unicorn-skin-cocoa.webp"
+  },
+  {
+   "id": "unicorn",
+   "kind": "outfit-skin",
+   "colour": "almond",
+   "file": "avatar/outfit-unicorn-skin-almond.webp"
+  },
+  {
+   "id": "unicorn",
+   "kind": "outfit-skin",
+   "colour": "peach",
+   "file": "avatar/outfit-unicorn-skin-peach.webp"
+  },
+  {
+   "id": "unicorn",
+   "kind": "outfit-skin",
+   "colour": "cinnamon",
+   "file": "avatar/outfit-unicorn-skin-cinnamon.webp"
+  },
+  {
+   "id": "unicorn",
+   "kind": "outfit-skin",
+   "colour": "honey",
+   "file": "avatar/outfit-unicorn-skin-honey.webp"
+  },
+  {
+   "id": "pyjamas",
+   "kind": "outfit",
+   "file": "avatar/outfit-pyjamas.webp"
+  },
+  {
+   "id": "pyjamas",
+   "kind": "outfit-skin",
+   "colour": "caramel",
+   "file": "avatar/outfit-pyjamas-skin-caramel.webp"
+  },
+  {
+   "id": "pyjamas",
+   "kind": "outfit-skin",
+   "colour": "pearl",
+   "file": "avatar/outfit-pyjamas-skin-pearl.webp"
+  },
+  {
+   "id": "pyjamas",
+   "kind": "outfit-skin",
+   "colour": "espresso",
+   "file": "avatar/outfit-pyjamas-skin-espresso.webp"
+  },
+  {
+   "id": "pyjamas",
+   "kind": "outfit-skin",
+   "colour": "golden",
+   "file": "avatar/outfit-pyjamas-skin-golden.webp"
+  },
+  {
+   "id": "pyjamas",
+   "kind": "outfit-skin",
+   "colour": "rose",
+   "file": "avatar/outfit-pyjamas-skin-rose.webp"
+  },
+  {
+   "id": "pyjamas",
+   "kind": "outfit-skin",
+   "colour": "cocoa",
+   "file": "avatar/outfit-pyjamas-skin-cocoa.webp"
+  },
+  {
+   "id": "pyjamas",
+   "kind": "outfit-skin",
+   "colour": "almond",
+   "file": "avatar/outfit-pyjamas-skin-almond.webp"
+  },
+  {
+   "id": "pyjamas",
+   "kind": "outfit-skin",
+   "colour": "peach",
+   "file": "avatar/outfit-pyjamas-skin-peach.webp"
+  },
+  {
+   "id": "pyjamas",
+   "kind": "outfit-skin",
+   "colour": "cinnamon",
+   "file": "avatar/outfit-pyjamas-skin-cinnamon.webp"
+  },
+  {
+   "id": "pyjamas",
+   "kind": "outfit-skin",
+   "colour": "honey",
+   "file": "avatar/outfit-pyjamas-skin-honey.webp"
+  },
+  {
+   "id": "witch",
+   "kind": "outfit",
+   "file": "avatar/outfit-witch.webp"
+  },
+  {
+   "id": "witch",
+   "kind": "hat",
+   "top": -80,
+   "height": 848,
+   "file": "avatar/hat-witch.webp"
+  },
+  {
+   "id": "witch",
+   "kind": "outfit-skin",
+   "colour": "caramel",
+   "file": "avatar/outfit-witch-skin-caramel.webp"
+  },
+  {
+   "id": "witch",
+   "kind": "outfit-skin",
+   "colour": "pearl",
+   "file": "avatar/outfit-witch-skin-pearl.webp"
+  },
+  {
+   "id": "witch",
+   "kind": "outfit-skin",
+   "colour": "espresso",
+   "file": "avatar/outfit-witch-skin-espresso.webp"
+  },
+  {
+   "id": "witch",
+   "kind": "outfit-skin",
+   "colour": "golden",
+   "file": "avatar/outfit-witch-skin-golden.webp"
+  },
+  {
+   "id": "witch",
+   "kind": "outfit-skin",
+   "colour": "rose",
+   "file": "avatar/outfit-witch-skin-rose.webp"
+  },
+  {
+   "id": "witch",
+   "kind": "outfit-skin",
+   "colour": "cocoa",
+   "file": "avatar/outfit-witch-skin-cocoa.webp"
+  },
+  {
+   "id": "witch",
+   "kind": "outfit-skin",
+   "colour": "almond",
+   "file": "avatar/outfit-witch-skin-almond.webp"
+  },
+  {
+   "id": "witch",
+   "kind": "outfit-skin",
+   "colour": "peach",
+   "file": "avatar/outfit-witch-skin-peach.webp"
+  },
+  {
+   "id": "witch",
+   "kind": "outfit-skin",
+   "colour": "cinnamon",
+   "file": "avatar/outfit-witch-skin-cinnamon.webp"
+  },
+  {
+   "id": "witch",
+   "kind": "outfit-skin",
+   "colour": "honey",
+   "file": "avatar/outfit-witch-skin-honey.webp"
+  },
+  {
+   "id": "ballet",
+   "kind": "outfit",
+   "file": "avatar/outfit-ballet.webp"
+  },
+  {
+   "id": "ballet",
+   "kind": "outfit-skin",
+   "colour": "caramel",
+   "file": "avatar/outfit-ballet-skin-caramel.webp"
+  },
+  {
+   "id": "ballet",
+   "kind": "outfit-skin",
+   "colour": "pearl",
+   "file": "avatar/outfit-ballet-skin-pearl.webp"
+  },
+  {
+   "id": "ballet",
+   "kind": "outfit-skin",
+   "colour": "espresso",
+   "file": "avatar/outfit-ballet-skin-espresso.webp"
+  },
+  {
+   "id": "ballet",
+   "kind": "outfit-skin",
+   "colour": "golden",
+   "file": "avatar/outfit-ballet-skin-golden.webp"
+  },
+  {
+   "id": "ballet",
+   "kind": "outfit-skin",
+   "colour": "rose",
+   "file": "avatar/outfit-ballet-skin-rose.webp"
+  },
+  {
+   "id": "ballet",
+   "kind": "outfit-skin",
+   "colour": "cocoa",
+   "file": "avatar/outfit-ballet-skin-cocoa.webp"
+  },
+  {
+   "id": "ballet",
+   "kind": "outfit-skin",
+   "colour": "almond",
+   "file": "avatar/outfit-ballet-skin-almond.webp"
+  },
+  {
+   "id": "ballet",
+   "kind": "outfit-skin",
+   "colour": "peach",
+   "file": "avatar/outfit-ballet-skin-peach.webp"
+  },
+  {
+   "id": "ballet",
+   "kind": "outfit-skin",
+   "colour": "cinnamon",
+   "file": "avatar/outfit-ballet-skin-cinnamon.webp"
+  },
+  {
+   "id": "ballet",
+   "kind": "outfit-skin",
+   "colour": "honey",
+   "file": "avatar/outfit-ballet-skin-honey.webp"
+  },
+  {
+   "id": "wavy",
+   "kind": "hair-back",
+   "colour": "licorice",
+   "file": "avatar/hair-wavy-back-licorice.webp"
+  },
+  {
+   "id": "wavy",
+   "kind": "hair-back",
+   "colour": "chocolate",
+   "file": "avatar/hair-wavy-back-chocolate.webp"
+  },
+  {
+   "id": "wavy",
+   "kind": "hair-back",
+   "colour": "chestnut",
+   "file": "avatar/hair-wavy-back-chestnut.webp"
+  },
+  {
+   "id": "wavy",
+   "kind": "hair-back",
+   "colour": "ginger",
+   "file": "avatar/hair-wavy-back-ginger.webp"
+  },
+  {
+   "id": "wavy",
+   "kind": "hair-back",
+   "colour": "butter",
+   "file": "avatar/hair-wavy-back-butter.webp"
+  },
+  {
+   "id": "wavy",
+   "kind": "hair-back",
+   "colour": "platinum",
+   "file": "avatar/hair-wavy-back-platinum.webp"
+  },
+  {
+   "id": "wavy",
+   "kind": "hair-back",
+   "colour": "bubblegum",
+   "file": "avatar/hair-wavy-back-bubblegum.webp"
+  },
+  {
+   "id": "wavy",
+   "kind": "hair-back",
+   "colour": "lilac",
+   "file": "avatar/hair-wavy-back-lilac.webp"
+  },
+  {
+   "id": "wavy",
+   "kind": "hair-back",
+   "colour": "mint",
+   "file": "avatar/hair-wavy-back-mint.webp"
+  },
+  {
+   "id": "wavy",
+   "kind": "hair-back",
+   "colour": "sky",
+   "file": "avatar/hair-wavy-back-sky.webp"
+  },
+  {
+   "id": "wavy",
+   "kind": "hair-back",
+   "colour": "sorbet",
+   "file": "avatar/hair-wavy-back-sorbet.webp"
+  },
+  {
+   "id": "wavy",
+   "kind": "hair-front",
+   "colour": "licorice",
+   "file": "avatar/hair-wavy-front-licorice.webp"
+  },
+  {
+   "id": "wavy",
+   "kind": "hair-front",
+   "colour": "chocolate",
+   "file": "avatar/hair-wavy-front-chocolate.webp"
+  },
+  {
+   "id": "wavy",
+   "kind": "hair-front",
+   "colour": "chestnut",
+   "file": "avatar/hair-wavy-front-chestnut.webp"
+  },
+  {
+   "id": "wavy",
+   "kind": "hair-front",
+   "colour": "ginger",
+   "file": "avatar/hair-wavy-front-ginger.webp"
+  },
+  {
+   "id": "wavy",
+   "kind": "hair-front",
+   "colour": "butter",
+   "file": "avatar/hair-wavy-front-butter.webp"
+  },
+  {
+   "id": "wavy",
+   "kind": "hair-front",
+   "colour": "platinum",
+   "file": "avatar/hair-wavy-front-platinum.webp"
+  },
+  {
+   "id": "wavy",
+   "kind": "hair-front",
+   "colour": "bubblegum",
+   "file": "avatar/hair-wavy-front-bubblegum.webp"
+  },
+  {
+   "id": "wavy",
+   "kind": "hair-front",
+   "colour": "lilac",
+   "file": "avatar/hair-wavy-front-lilac.webp"
+  },
+  {
+   "id": "wavy",
+   "kind": "hair-front",
+   "colour": "mint",
+   "file": "avatar/hair-wavy-front-mint.webp"
+  },
+  {
+   "id": "wavy",
+   "kind": "hair-front",
+   "colour": "sky",
+   "file": "avatar/hair-wavy-front-sky.webp"
+  },
+  {
+   "id": "wavy",
+   "kind": "hair-front",
+   "colour": "sorbet",
+   "file": "avatar/hair-wavy-front-sorbet.webp"
+  },
+  {
+   "id": "buns",
+   "kind": "hair-front",
+   "colour": "licorice",
+   "file": "avatar/hair-buns-front-licorice.webp"
+  },
+  {
+   "id": "buns",
+   "kind": "hair-front",
+   "colour": "chocolate",
+   "file": "avatar/hair-buns-front-chocolate.webp"
+  },
+  {
+   "id": "buns",
+   "kind": "hair-front",
+   "colour": "chestnut",
+   "file": "avatar/hair-buns-front-chestnut.webp"
+  },
+  {
+   "id": "buns",
+   "kind": "hair-front",
+   "colour": "ginger",
+   "file": "avatar/hair-buns-front-ginger.webp"
+  },
+  {
+   "id": "buns",
+   "kind": "hair-front",
+   "colour": "butter",
+   "file": "avatar/hair-buns-front-butter.webp"
+  },
+  {
+   "id": "buns",
+   "kind": "hair-front",
+   "colour": "platinum",
+   "file": "avatar/hair-buns-front-platinum.webp"
+  },
+  {
+   "id": "buns",
+   "kind": "hair-front",
+   "colour": "bubblegum",
+   "file": "avatar/hair-buns-front-bubblegum.webp"
+  },
+  {
+   "id": "buns",
+   "kind": "hair-front",
+   "colour": "lilac",
+   "file": "avatar/hair-buns-front-lilac.webp"
+  },
+  {
+   "id": "buns",
+   "kind": "hair-front",
+   "colour": "mint",
+   "file": "avatar/hair-buns-front-mint.webp"
+  },
+  {
+   "id": "buns",
+   "kind": "hair-front",
+   "colour": "sky",
+   "file": "avatar/hair-buns-front-sky.webp"
+  },
+  {
+   "id": "buns",
+   "kind": "hair-front",
+   "colour": "sorbet",
+   "file": "avatar/hair-buns-front-sorbet.webp"
+  },
+  {
+   "id": "bob",
+   "kind": "hair-back",
+   "colour": "licorice",
+   "file": "avatar/hair-bob-back-licorice.webp"
+  },
+  {
+   "id": "bob",
+   "kind": "hair-back",
+   "colour": "chocolate",
+   "file": "avatar/hair-bob-back-chocolate.webp"
+  },
+  {
+   "id": "bob",
+   "kind": "hair-back",
+   "colour": "chestnut",
+   "file": "avatar/hair-bob-back-chestnut.webp"
+  },
+  {
+   "id": "bob",
+   "kind": "hair-back",
+   "colour": "ginger",
+   "file": "avatar/hair-bob-back-ginger.webp"
+  },
+  {
+   "id": "bob",
+   "kind": "hair-back",
+   "colour": "butter",
+   "file": "avatar/hair-bob-back-butter.webp"
+  },
+  {
+   "id": "bob",
+   "kind": "hair-back",
+   "colour": "platinum",
+   "file": "avatar/hair-bob-back-platinum.webp"
+  },
+  {
+   "id": "bob",
+   "kind": "hair-back",
+   "colour": "bubblegum",
+   "file": "avatar/hair-bob-back-bubblegum.webp"
+  },
+  {
+   "id": "bob",
+   "kind": "hair-back",
+   "colour": "lilac",
+   "file": "avatar/hair-bob-back-lilac.webp"
+  },
+  {
+   "id": "bob",
+   "kind": "hair-back",
+   "colour": "mint",
+   "file": "avatar/hair-bob-back-mint.webp"
+  },
+  {
+   "id": "bob",
+   "kind": "hair-back",
+   "colour": "sky",
+   "file": "avatar/hair-bob-back-sky.webp"
+  },
+  {
+   "id": "bob",
+   "kind": "hair-back",
+   "colour": "sorbet",
+   "file": "avatar/hair-bob-back-sorbet.webp"
+  },
+  {
+   "id": "bob",
+   "kind": "hair-front",
+   "colour": "licorice",
+   "file": "avatar/hair-bob-front-licorice.webp"
+  },
+  {
+   "id": "bob",
+   "kind": "hair-front",
+   "colour": "chocolate",
+   "file": "avatar/hair-bob-front-chocolate.webp"
+  },
+  {
+   "id": "bob",
+   "kind": "hair-front",
+   "colour": "chestnut",
+   "file": "avatar/hair-bob-front-chestnut.webp"
+  },
+  {
+   "id": "bob",
+   "kind": "hair-front",
+   "colour": "ginger",
+   "file": "avatar/hair-bob-front-ginger.webp"
+  },
+  {
+   "id": "bob",
+   "kind": "hair-front",
+   "colour": "butter",
+   "file": "avatar/hair-bob-front-butter.webp"
+  },
+  {
+   "id": "bob",
+   "kind": "hair-front",
+   "colour": "platinum",
+   "file": "avatar/hair-bob-front-platinum.webp"
+  },
+  {
+   "id": "bob",
+   "kind": "hair-front",
+   "colour": "bubblegum",
+   "file": "avatar/hair-bob-front-bubblegum.webp"
+  },
+  {
+   "id": "bob",
+   "kind": "hair-front",
+   "colour": "lilac",
+   "file": "avatar/hair-bob-front-lilac.webp"
+  },
+  {
+   "id": "bob",
+   "kind": "hair-front",
+   "colour": "mint",
+   "file": "avatar/hair-bob-front-mint.webp"
+  },
+  {
+   "id": "bob",
+   "kind": "hair-front",
+   "colour": "sky",
+   "file": "avatar/hair-bob-front-sky.webp"
+  },
+  {
+   "id": "bob",
+   "kind": "hair-front",
+   "colour": "sorbet",
+   "file": "avatar/hair-bob-front-sorbet.webp"
+  },
+  {
+   "id": "ponytail",
+   "kind": "hair-back",
+   "colour": "licorice",
+   "file": "avatar/hair-ponytail-back-licorice.webp"
+  },
+  {
+   "id": "ponytail",
+   "kind": "hair-back",
+   "colour": "chocolate",
+   "file": "avatar/hair-ponytail-back-chocolate.webp"
+  },
+  {
+   "id": "ponytail",
+   "kind": "hair-back",
+   "colour": "chestnut",
+   "file": "avatar/hair-ponytail-back-chestnut.webp"
+  },
+  {
+   "id": "ponytail",
+   "kind": "hair-back",
+   "colour": "ginger",
+   "file": "avatar/hair-ponytail-back-ginger.webp"
+  },
+  {
+   "id": "ponytail",
+   "kind": "hair-back",
+   "colour": "butter",
+   "file": "avatar/hair-ponytail-back-butter.webp"
+  },
+  {
+   "id": "ponytail",
+   "kind": "hair-back",
+   "colour": "platinum",
+   "file": "avatar/hair-ponytail-back-platinum.webp"
+  },
+  {
+   "id": "ponytail",
+   "kind": "hair-back",
+   "colour": "bubblegum",
+   "file": "avatar/hair-ponytail-back-bubblegum.webp"
+  },
+  {
+   "id": "ponytail",
+   "kind": "hair-back",
+   "colour": "lilac",
+   "file": "avatar/hair-ponytail-back-lilac.webp"
+  },
+  {
+   "id": "ponytail",
+   "kind": "hair-back",
+   "colour": "mint",
+   "file": "avatar/hair-ponytail-back-mint.webp"
+  },
+  {
+   "id": "ponytail",
+   "kind": "hair-back",
+   "colour": "sky",
+   "file": "avatar/hair-ponytail-back-sky.webp"
+  },
+  {
+   "id": "ponytail",
+   "kind": "hair-back",
+   "colour": "sorbet",
+   "file": "avatar/hair-ponytail-back-sorbet.webp"
+  },
+  {
+   "id": "ponytail",
+   "kind": "hair-front",
+   "colour": "licorice",
+   "file": "avatar/hair-ponytail-front-licorice.webp"
+  },
+  {
+   "id": "ponytail",
+   "kind": "hair-front",
+   "colour": "chocolate",
+   "file": "avatar/hair-ponytail-front-chocolate.webp"
+  },
+  {
+   "id": "ponytail",
+   "kind": "hair-front",
+   "colour": "chestnut",
+   "file": "avatar/hair-ponytail-front-chestnut.webp"
+  },
+  {
+   "id": "ponytail",
+   "kind": "hair-front",
+   "colour": "ginger",
+   "file": "avatar/hair-ponytail-front-ginger.webp"
+  },
+  {
+   "id": "ponytail",
+   "kind": "hair-front",
+   "colour": "butter",
+   "file": "avatar/hair-ponytail-front-butter.webp"
+  },
+  {
+   "id": "ponytail",
+   "kind": "hair-front",
+   "colour": "platinum",
+   "file": "avatar/hair-ponytail-front-platinum.webp"
+  },
+  {
+   "id": "ponytail",
+   "kind": "hair-front",
+   "colour": "bubblegum",
+   "file": "avatar/hair-ponytail-front-bubblegum.webp"
+  },
+  {
+   "id": "ponytail",
+   "kind": "hair-front",
+   "colour": "lilac",
+   "file": "avatar/hair-ponytail-front-lilac.webp"
+  },
+  {
+   "id": "ponytail",
+   "kind": "hair-front",
+   "colour": "mint",
+   "file": "avatar/hair-ponytail-front-mint.webp"
+  },
+  {
+   "id": "ponytail",
+   "kind": "hair-front",
+   "colour": "sky",
+   "file": "avatar/hair-ponytail-front-sky.webp"
+  },
+  {
+   "id": "ponytail",
+   "kind": "hair-front",
+   "colour": "sorbet",
+   "file": "avatar/hair-ponytail-front-sorbet.webp"
+  },
+  {
+   "id": "braids",
+   "kind": "hair-back",
+   "colour": "licorice",
+   "file": "avatar/hair-braids-back-licorice.webp"
+  },
+  {
+   "id": "braids",
+   "kind": "hair-back",
+   "colour": "chocolate",
+   "file": "avatar/hair-braids-back-chocolate.webp"
+  },
+  {
+   "id": "braids",
+   "kind": "hair-back",
+   "colour": "chestnut",
+   "file": "avatar/hair-braids-back-chestnut.webp"
+  },
+  {
+   "id": "braids",
+   "kind": "hair-back",
+   "colour": "ginger",
+   "file": "avatar/hair-braids-back-ginger.webp"
+  },
+  {
+   "id": "braids",
+   "kind": "hair-back",
+   "colour": "butter",
+   "file": "avatar/hair-braids-back-butter.webp"
+  },
+  {
+   "id": "braids",
+   "kind": "hair-back",
+   "colour": "platinum",
+   "file": "avatar/hair-braids-back-platinum.webp"
+  },
+  {
+   "id": "braids",
+   "kind": "hair-back",
+   "colour": "bubblegum",
+   "file": "avatar/hair-braids-back-bubblegum.webp"
+  },
+  {
+   "id": "braids",
+   "kind": "hair-back",
+   "colour": "lilac",
+   "file": "avatar/hair-braids-back-lilac.webp"
+  },
+  {
+   "id": "braids",
+   "kind": "hair-back",
+   "colour": "mint",
+   "file": "avatar/hair-braids-back-mint.webp"
+  },
+  {
+   "id": "braids",
+   "kind": "hair-back",
+   "colour": "sky",
+   "file": "avatar/hair-braids-back-sky.webp"
+  },
+  {
+   "id": "braids",
+   "kind": "hair-back",
+   "colour": "sorbet",
+   "file": "avatar/hair-braids-back-sorbet.webp"
+  },
+  {
+   "id": "braids",
+   "kind": "hair-front",
+   "colour": "licorice",
+   "file": "avatar/hair-braids-front-licorice.webp"
+  },
+  {
+   "id": "braids",
+   "kind": "hair-front",
+   "colour": "chocolate",
+   "file": "avatar/hair-braids-front-chocolate.webp"
+  },
+  {
+   "id": "braids",
+   "kind": "hair-front",
+   "colour": "chestnut",
+   "file": "avatar/hair-braids-front-chestnut.webp"
+  },
+  {
+   "id": "braids",
+   "kind": "hair-front",
+   "colour": "ginger",
+   "file": "avatar/hair-braids-front-ginger.webp"
+  },
+  {
+   "id": "braids",
+   "kind": "hair-front",
+   "colour": "butter",
+   "file": "avatar/hair-braids-front-butter.webp"
+  },
+  {
+   "id": "braids",
+   "kind": "hair-front",
+   "colour": "platinum",
+   "file": "avatar/hair-braids-front-platinum.webp"
+  },
+  {
+   "id": "braids",
+   "kind": "hair-front",
+   "colour": "bubblegum",
+   "file": "avatar/hair-braids-front-bubblegum.webp"
+  },
+  {
+   "id": "braids",
+   "kind": "hair-front",
+   "colour": "lilac",
+   "file": "avatar/hair-braids-front-lilac.webp"
+  },
+  {
+   "id": "braids",
+   "kind": "hair-front",
+   "colour": "mint",
+   "file": "avatar/hair-braids-front-mint.webp"
+  },
+  {
+   "id": "braids",
+   "kind": "hair-front",
+   "colour": "sky",
+   "file": "avatar/hair-braids-front-sky.webp"
+  },
+  {
+   "id": "braids",
+   "kind": "hair-front",
+   "colour": "sorbet",
+   "file": "avatar/hair-braids-front-sorbet.webp"
+  }
+ ]
+}

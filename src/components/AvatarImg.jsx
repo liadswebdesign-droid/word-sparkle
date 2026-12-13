@@ -1,0 +1,57 @@
+// <AvatarImg recipe={...} expr="giggle" size={px} />: the route-C avatar (PLAN.md T1.4). WebP layers drawn on one
+// shared 512x768 canvas (art/pipeline/build_avatar.py), stacked as absolutely positioned <img>s in manifest order.
+// `size` is the drawn height in px. The box has its final size before any image loads (no layout shift), and the
+// figure fades in only once every layer of the first recipe has loaded or failed, so a lazy or slow load never
+// shows a half-dressed avatar. Later part swaps replace one layer in place. A hat may rise above the box (up to
+// ~10% of `size`): the box does not clip, so leave that room above it in the layout.
+import { useRef, useState } from 'preact/hooks';
+import { AVATAR_CANVAS, avatarLayers } from '../avatar/recipe.js';
+import '../avatar/avatar-img.css';
+
+const BASE = import.meta.env.BASE_URL;
+
+export function AvatarImg({ recipe, expr, size = 600, lazy = false, class: cls = '', title }) {
+  const layers = avatarLayers(recipe, expr);
+  const width = Math.round((size * AVATAR_CANVAS.width) / AVATAR_CANVAS.height);
+  // Files that finished (loaded or failed). Once the first full set is in, the avatar stays shown.
+  const done = useRef(new Set());
+  const shown = useRef(false);
+  const [, rerender] = useState(0);
+  const settle = (file) => {
+    if (done.current.has(file)) return;
+    done.current.add(file);
+    if (!shown.current) rerender((n) => n + 1);
+  };
+  // Count a layer once it is decoded (not just loaded), so all layers paint in the same frame. An image can
+  // finish from cache before its handler is attached: check `complete` on mount too.
+  const decoded = (el, file) => (el.decode ? el.decode() : Promise.resolve()).catch(() => {}).then(() => settle(file));
+  const refFor = (file) => (el) => { if (el && el.complete && !done.current.has(file)) decoded(el, file); };
+  if (layers.every((l) => done.current.has(l.file))) shown.current = true;
+  const ready = shown.current;
+
+  return (
+    <span
+      class={`avatar-img ${ready ? 'is-ready' : ''} ${cls}`}
+      style={{ width: `${width}px`, height: `${size}px` }}
+      role="img"
+      aria-label={title || 'avatar'}
+    >
+      {layers.map(({ kind, file, top, height }) => (
+        <img
+          key={kind}
+          ref={refFor(file)}
+          src={BASE + file}
+          width={width}
+          height={height ? Math.round((size * height) / AVATAR_CANVAS.height) : size}
+          style={top ? { top: `${(100 * top) / AVATAR_CANVAS.height}%`, height: `${(100 * height) / AVATAR_CANVAS.height}%` } : undefined}
+          alt=""
+          draggable={false}
+          decoding="async"
+          loading={lazy ? 'lazy' : 'eager'}
+          onLoad={(e) => decoded(e.currentTarget, file)}
+          onError={() => settle(file)}
+        />
+      ))}
+    </span>
+  );
+}
