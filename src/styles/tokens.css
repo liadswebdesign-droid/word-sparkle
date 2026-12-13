@@ -1,0 +1,146 @@
+/* Design tokens. Source of truth: art/STYLE.md (outside the repo). Names here are the interface later tasks use. */
+
+:root {
+  /* Surfaces */
+  --c-marshmallow: #FFF4FA; /* app background */
+  --c-cream: #FFFDF7;       /* reading panel */
+  --c-cloud: #FFFFFF;       /* buttons, tiles, phone screen */
+  --c-petal-100: #FCE4F1;
+  --c-petal-200: #F8CFE5;
+  --c-lilac-100: #EEE3FB;
+  --c-lilac-200: #E0CEF7;
+  --c-lilac-300: #C9AEF0;   /* darkest surface allowed under reading text (7.00:1) */
+  --c-mint-100: #D7F5E9;
+  --c-mint-300: #9FE3C9;
+  --c-lemon-100: #FFF1B8;
+  --c-peach-100: #FFE0CF;
+  --c-sky-100: #D8EEFF;
+  --c-sky-300: #9CCBF5;
+
+  /* Roles */
+  --c-wand: #8B5CD6;        /* action; white label 4.57:1 */
+  --c-wand-deep: #6A3FB5;   /* action lip, titles (6.54:1 on marshmallow) */
+  --c-wand-100: #E4D4FA;    /* selected tile */
+  --c-leaf: #2E9E5B;        /* done */
+  --c-leaf-deep: #1F7A43;
+  --c-leaf-100: #DDF5E5;
+  --c-gold: #FFC531;        /* signature: reading magic only */
+  --c-gold-deep: #C98A00;
+  --c-gold-glow: #FFE6A3;   /* a word that has been read */
+  --c-berry: #C8366F;       /* NEW badge */
+  --c-berry-deep: #9C2454;  /* unread count */
+
+  /* Text and line */
+  --c-ink: #3B2350;         /* 13.39:1 on cream */
+  --c-ink-soft: #62497A;    /* 7.50:1 on cream */
+  --c-line: #4A2B5E;        /* all line art, never black */
+  --c-on-action: #FFFFFF;
+
+  /* Skin tones (show in this mixed grid order, never as a ramp) */
+  --skin-caramel: #B97A4E;
+  --skin-pearl: #FBE4D8;
+  --skin-espresso: #5A3324;
+  --skin-golden: #E3B872;
+  --skin-rose: #F2C1B3;
+  --skin-cocoa: #7A4630;
+  --skin-almond: #D49A6E;
+  --skin-peach: #F6CBB0;
+  --skin-cinnamon: #9A5F3A;
+  --skin-honey: #E8B48A;
+
+  /* Hair colours */
+  --hair-licorice: #2E2230;
+  --hair-chocolate: #5B3A29;
+  --hair-chestnut: #8A4B2C;
+  --hair-ginger: #D9772E;
+  --hair-butter: #F2CF7A;
+  --hair-platinum: #F3EBDD;
+  --hair-bubblegum: #F7A8CF;
+  --hair-lilac: #C9A8F0;
+  --hair-mint: #9FE3C9;
+  --hair-sky: #9CCBF5;
+  --hair-sorbet: #FFB89A;
+
+  /* Eye colours */
+  --eye-brown: #6B3E2A;
+  --eye-hazel: #8A6A2F;
+  --eye-green: #3E8A5C;
+  --eye-blue: #3F78C9;
+  --eye-grey: #6F7A8C;
+  --eye-violet: #7B57C9;
+  --eye-starlight: #2F9C9A;
+
+  /* Radii */
+  --r-word: 10px;
+  --r-sm: 12px;
+  --r-md: 20px;
+  --r-lg: 28px;
+  --r-xl: 40px;
+  --r-pill: 999px;
+
+  /* Shadows (the jelly lip is the only hard-offset shadow) */
+  --sh-soft: 0 6px 18px rgb(74 43 94 / 0.14);
+  --sh-float: 0 14px 32px rgb(74 43 94 / 0.20);
+  --sh-contact: rgb(74 43 94 / 0.15);
+  --sh-lip-wand: 0 8px 0 var(--c-wand-deep);
+  --sh-lip-leaf: 0 6px 0 var(--c-leaf-deep);
+  --sh-lip-lilac: 0 5px 0 var(--c-lilac-300);
+  --sh-lip-berry: 0 3px 0 var(--c-berry-deep);
+
+  /* Spacing (4 px base) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+
+  /* Sizes */
+  --tap-min: 56px;
+  --btn-icon: 64px;
+  --btn-done: 80px;
+  --btn-primary-h: 96px;
+
+  /* Type */
+  --font-read: 'Andika', system-ui, sans-serif;
+  --font-ui: 'Fredoka', 'Andika', system-ui, sans-serif;
+  --fs-read-xl: 40px;  /* single words, stages 0-2 */
+  --fs-read-lg: 32px;  /* sentences, stages 0-5 */
+  --fs-read-md: 28px;  /* paragraphs; the floor for anything she reads */
+  --lh-read: 1.55;
+  --ws-read: 0.16em;
+  --measure-read: 32ch;
+  --fs-ui-title: 48px;
+  --fs-ui-lg: 32px;
+  --fs-ui-md: 24px;
+  --fs-ui-sm: 20px;    /* minimum UI label */
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-squish: cubic-bezier(0.34, 1.36, 0.64, 1); /* characters, pets, rewards only */
+  --dur-press: 120ms;
+  --dur-fast: 160ms;
+  --dur-ui: 220ms;
+  --dur-panel: 300ms;
+  --dur-hop: 520ms;
+  --dur-sparkle: 700ms;
+  --dur-oops: 1200ms;      /* hard cap 1500ms */
+  --dur-celebrate: 1400ms; /* range 900-1600ms */
+}
+
+/* Avatar recolouring: set --av-skin, --av-hair, --av-hair-2, --av-eyes, --av-top, --av-bottom, --av-shoes on the
+   SVG root from the recipe; shades are derived here so parts never hard-code one. */
+.avatar {
+  --av-line: var(--c-line);
+  --av-line-w: 8;
+  --av-skin-shade: color-mix(in oklab, var(--av-skin), #4A2B5E 18%);
+  --av-blush: color-mix(in oklab, var(--av-skin), #F2708F 45%);
+  --av-hair-shade: color-mix(in oklab, var(--av-hair), #4A2B5E 18%);
+  --av-top-shade: color-mix(in oklab, var(--av-top), #4A2B5E 18%);
+  --av-bottom-shade: color-mix(in oklab, var(--av-bottom), #4A2B5E 18%);
+  --av-shoes-shade: color-mix(in oklab, var(--av-shoes), #4A2B5E 18%);
+}

@@ -1,0 +1,43 @@
+/* Paint classes for avatar parts (src/avatar/draw.js `C`). Colours come from the --av-* variables set on the SVG root
+   by components/Avatar.jsx; the shade variables are derived in styles/tokens.css (.avatar). */
+.avatar {
+  --av-eyes-shade: color-mix(in oklab, var(--av-eyes), #4A2B5E 25%);
+  --av-hair-2: var(--av-hair);
+  overflow: visible;
+}
+.avatar .nf { fill: none; }
+.avatar .av-o, .avatar .av-i, .avatar .ln {
+  stroke: var(--av-line); stroke-linecap: round; stroke-linejoin: round;
+}
+.avatar .av-o { stroke-width: calc(var(--av-line-w) * 1px); }
+.avatar .av-i { stroke-width: calc(var(--av-line-w) * 0.56px); fill: none; }
+
+.avatar .f-skin { fill: var(--av-skin); }
+.avatar .f-skin-s { fill: var(--av-skin-shade); }
+.avatar .f-blush { fill: var(--av-blush); }
+.avatar .f-hair { fill: var(--av-hair); }
+.avatar .f-hair-s { fill: var(--av-hair-shade); }
+.avatar .f-hair-2 { fill: var(--av-hair-2); }
+.avatar .f-eyes { fill: var(--av-eyes); }
+.avatar .f-eyes-s { fill: var(--av-eyes-shade); }
+.avatar .f-top { fill: var(--av-top); }
+.avatar .f-top-s { fill: var(--av-top-shade); }
+.avatar .f-bot { fill: var(--av-bottom); }
+.avatar .f-bot-s { fill: var(--av-bottom-shade); }
+.avatar .f-shoe { fill: var(--av-shoes); }
+.avatar .f-shoe-s { fill: var(--av-shoes-shade); }
+.avatar .f-line { fill: var(--av-line); }
+.avatar .f-cream { fill: var(--c-cream); }
+.avatar .f-white { fill: #fff; }
+.avatar .f-hi { fill: #fff; opacity: 0.35; }
+.avatar .f-mouth { fill: #7A2E4E; }
+.avatar .f-tongue { fill: #F28FB0; }
+
+/* Strokes in a fill colour (brows in the hair shade, nose in the skin shade, hair highlights). */
+.avatar .s-hair-s { stroke: var(--av-hair-shade); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.avatar .s-skin-s { stroke: var(--av-skin-shade); fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.avatar .s-hi { stroke: #fff; opacity: 0.35; fill: none; stroke-linecap: round; }
+
+/* The twinkle: rounded tips come from a round-joined stroke in the fill colour. */
+.avatar .tw-white { fill: #fff; stroke: #fff; stroke-width: 2.5px; stroke-linejoin: round; }
+.avatar .tw-gold { fill: var(--c-gold); stroke: var(--c-gold-deep); stroke-width: 3px; stroke-linejoin: round; }
