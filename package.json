@@ -8,7 +8,7 @@
     "dev": "node scripts/content.mjs && vite",
     "build": "node scripts/content.mjs && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "node scripts/content.mjs && vitest run"
   },
   "dependencies": {
     "preact": "^11.2.0"
