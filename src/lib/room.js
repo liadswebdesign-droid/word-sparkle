@@ -1,0 +1,123 @@
+// Her home room (PLAN T2.3): the layout schema, the furniture catalogue, snapping and saving.
+//
+//   room = { v: 1, bg: 'bedroom', items: [{ uid, id, x, y, z, flip }] }
+//
+// x, y are room units: the room is 1000 wide and 625 tall (16:10), whatever the screen is, so a layout is
+// resolution-independent. (x, y) is the item's contact point: horizontal centre, bottom edge. The wall meets the
+// floor at SEAM (art/STYLE.md 6.1: bottom 30 % of the frame is floor; the real bedroom art's seam is at 430).
+// `z` is derived (see zOf), stored only so a synced copy (T5.1 /families/{fid}/homes/{uid}) draws the same order.
+// The whole thing is a small JSON, saved per girl under the profile key `room`.
+import { profileStore } from './store.js';
+
+export const ROOM_W = 1000;
+export const ROOM_H = 625;
+export const SEAM = 430; // y where the back wall meets the floor
+export const MAX_ITEMS = 20;
+// Cover-fit crops the sides on a 4:3 screen (visible about 83 % of the width): keep every item inside this band.
+export const VISIBLE_X = [85, 915];
+export const FLOOR_Y = [SEAM + 20, 610]; // where a floor item's base may stand
+export const WALL_TOP = 60; // wall items stay below this
+export const WALL_BOTTOM = SEAM - 20;
+
+/**
+ * The 12 pieces. w = drawn width in room units (the avatar is 250 tall, about 167 wide, so a bed is bigger than she
+ * is and a plant is smaller); ratio = image height / image width. kind: 'floor' stands on the floor strip, 'wall'
+ * hangs on the back wall, 'rug' is a floor item that always lies under everything else.
+ */
+const piece = (id, label, w, imgW, imgH, kind = 'floor') => ({ id, label, w, h: Math.round((w * imgH) / imgW), kind, src: `art/furn-${id}.webp` });
+export const FURNITURE = Object.freeze([
+  piece('bed', 'Bed', 400, 1024, 806),
+  piece('egg-chair', 'Egg chair', 245, 884, 1024),
+  piece('vanity', 'Vanity', 230, 1024, 943),
+  piece('wardrobe', 'Wardrobe', 300, 967, 1024),
+  piece('bookshelf', 'Bookshelf', 280, 1024, 800),
+  piece('rug', 'Rug', 340, 1024, 522, 'rug'),
+  piece('desk', 'Desk', 300, 1024, 946),
+  piece('beanbag', 'Beanbag', 200, 1024, 704),
+  piece('toy-chest', 'Toy chest', 170, 1024, 648),
+  piece('nightlight', 'Night light', 100, 1024, 933, 'wall'),
+  piece('pet-bed', 'Pet bed', 140, 1024, 708),
+  piece('plant', 'Plant', 120, 1024, 1021),
+]);
+const BY_ID = Object.freeze(Object.fromEntries(FURNITURE.map((f) => [f.id, f])));
+export const furniture = (id) => BY_ID[id] || null;
+
+/**
+ * Which furniture she owns. Starter: everything. T4.2 (rewards) replaces this body so new gifts add pieces; every
+ * caller goes through here, so nothing else changes.
+ */
+export function ownedFurniture(_profileId) {
+  return FURNITURE.map((f) => f.id);
+}
+export const inventory = (profileId) => ownedFurniture(profileId).map(furniture).filter(Boolean);
+
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+/** Draw order: rugs lie under everything, then by y (lower on screen = in front). Integer, usable as z-index. */
+export const zOf = (item) => {
+  const f = furniture(item.id);
+  return (f?.kind === 'rug' ? 0 : 10000) + Math.round(item.y * 10);
+};
+
+/** Pulls an item onto its band (floor strip or wall) and inside the visible width; refreshes z. Never mutates. */
+export function snap(item) {
+  const f = furniture(item.id);
+  if (!f) return item;
+  const hw = f.w / 2;
+  const x = clamp(Number(item.x) || 0, Math.ceil(VISIBLE_X[0] + hw), Math.floor(VISIBLE_X[1] - hw));
+  const y = f.kind === 'wall' ? clamp(Number(item.y) || 0, WALL_TOP + f.h, WALL_BOTTOM) : clamp(Number(item.y) || 0, FLOOR_Y[0], FLOOR_Y[1]);
+  const out = { ...item, x: Math.round(x), y: Math.round(y), flip: !!item.flip };
+  out.z = zOf(out);
+  return out;
+}
+
+/** Where a standing avatar (or pet) may be: on the floor strip, inside the visible width. */
+export const clampFloorPoint = (x, y) => ({ x: Math.round(clamp(x, VISIBLE_X[0] + 60, VISIBLE_X[1] - 60)), y: Math.round(clamp(y, FLOOR_Y[0], FLOOR_Y[1])) });
+
+export function nextUid(room) {
+  let n = 0;
+  for (const it of room.items) n = Math.max(n, parseInt(String(it.uid).replace(/\D/g, ''), 10) || 0);
+  return `i${n + 1}`;
+}
+
+/** A new item of `id` near (x, y), snapped. Returns null when the room is full or the id is unknown. */
+export function makeItem(room, id, x, y) {
+  const f = furniture(id);
+  if (!f || room.items.length >= MAX_ITEMS) return null;
+  return snap({ uid: nextUid(room), id, x, y, z: 0, flip: false });
+}
+
+/** A cosy starter room: bed, rug, plant and a night light, already placed. */
+export function defaultRoom() {
+  return {
+    v: 1,
+    bg: 'bedroom',
+    items: [
+      snap({ uid: 'i1', id: 'rug', x: 330, y: 575, z: 0, flip: false }),
+      snap({ uid: 'i2', id: 'bed', x: 715, y: 545, z: 0, flip: false }),
+      snap({ uid: 'i3', id: 'plant', x: 150, y: 500, z: 0, flip: false }),
+      snap({ uid: 'i4', id: 'nightlight', x: 500, y: 330, z: 0, flip: false }),
+    ],
+  };
+}
+
+/** Repairs whatever was stored: unknown ids and non-objects dropped, extras cut, every item snapped. */
+export function normalizeRoom(raw) {
+  if (!raw || typeof raw !== 'object' || raw.v !== 1 || !Array.isArray(raw.items)) return defaultRoom();
+  const seen = new Set();
+  const items = [];
+  for (const it of raw.items) {
+    if (!it || typeof it !== 'object' || !furniture(it.id) || items.length >= MAX_ITEMS) continue;
+    let uid = String(it.uid ?? '');
+    if (!uid || seen.has(uid)) uid = nextUid({ items });
+    seen.add(uid);
+    items.push(snap({ ...it, uid }));
+  }
+  return { v: 1, bg: 'bedroom', items };
+}
+
+export const loadRoom = (profileId) => normalizeRoom(profileStore(profileId).get('room', null));
+export const saveRoom = (profileId, room) => profileStore(profileId).set('room', room);
+
+/** Items in draw order (back to front). */
+export const sortedItems = (room) => [...room.items].sort((a, b) => a.z - b.z);

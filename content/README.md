@@ -42,3 +42,28 @@ Writing rules the tagger enforces:
 `src/gen/content.json` = `{ items: [ { ...item, stage, words: [{ word, stage, via, graphemes, tricky }], graphemes?, tricky? } ] }`.
 `graphemes` and `tricky` sit on the item itself when `text` is one word; `hintLadder()` in `src/engine/learner.js`
 reads them (hint 1 glows `tricky`, hint 2 lights `graphemes` one by one).
+
+## Game items (planner, 2026-12-13): the contract between content, games, phone and placement
+
+Every item also carries `game`, which picks the screen that plays it. Fields marked *narrated* are spoken by the
+companion and are NOT tagged (any words allowed); everything the child reads is tagged as above.
+
+| `game` | Fields | How it plays |
+|---|---|---|
+| `read-pick` | `text` (word, sentence or short passage), `pictures` (2–4 emoji), `picture` (the right emoji) | She reads `text`, taps the matching picture. Pictures are emoji: offline, free, no art. |
+| `hear-pick` | `say` (*narrated*: the word spoken), `choices` (printed words differing by one grapheme), `answer` | "Which one says /ship/?" She picks the printed word. Works for nonsense ("alien") words too. |
+| `trap` | `text` with `___` for the gap, `choices`, `answer` | Trap words (was/saw, of/off) and homophones (their/there/they're). Wrong pick shows the literal consequence (`oops`, *narrated*). |
+| `chain` | `words` (3–6 words, one grapheme changed per step, all tagged), `pictures?` | Word ladder: build each next word by swapping one tile. |
+| `scramble` | `answer` (word), `picture` (emoji), `chain` (id of a `chain` item to play next) | Tiles are the word's graphemes (digraphs share a tile). Must not scramble into a real or rude word. |
+| `hink-pink` | `say` (*narrated* clue), `choices`, `answer` (a rhyming pair like "fat cat") | Rhyme warm-up. |
+| `joke` | `text` (the joke, read), `answer` (the pun word), `meanings` (two *narrated* meanings), `pictures` (two emoji, one per meaning) | Read joke → "What are the two meanings?" → tap both picture cards. Explain step narrated. |
+| `riddle` | `text` ("I am…" riddle, read), `choices`, `answer`, `explain?` (*narrated*) | Riddle Door. |
+| `silly` | `sentences` (2–3, tagged), `silly` (index of the silly one), `explain` (*narrated*) | Silly Sentence Spotter. |
+| `message` | `from` (`friend-1`..`friend-3`, `unicorn`, `muddler`), `text`, `reply?` `{ choices, answer }`, `reward?` (sparkles) | A phone text from a friend. |
+| `quest` | `steps` (ordered list of other item ids), `title` (tagged), `reward?` | A 2–5-minute quest = a short run of items. |
+
+Characters (names are placeholders until the girls choose, D5; real names go only in `names.json`): `unicorn`
+(companion), `muddler`, `friend-1`..`friend-3` (the pop-star trio, art `public/art/char-friend-N.webp`).
+
+Contractions (planner decision): `I'm`, `it's`, `don't`, `can't`, `let's`, `you're`, `I'll` are heart words from
+stage 3 so dialogue reads naturally; every other contraction stays stage 10.

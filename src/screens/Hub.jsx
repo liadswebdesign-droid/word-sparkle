@@ -1,28 +1,33 @@
-// Her room, the hub (frame only, PLAN T2.1). Later tasks plug in here:
-//   T2.3 Home room: screens/Home.jsx may replace this screen or render inside it. The room layout
-//        {bg, items:[{id, x, y, flip}]} goes in the furniture layer marked below; keep the avatar on the floor strip
-//        (STYLE.md 6.1: floor = bottom 30 % of the frame) and the chrome on top.
-//   T2.2 Closet: the hanger button opens screen id 'closet' as soon as screens/Closet.jsx exists.
-//   T2.4 Phone: the phone button opens screen id 'phone' as soon as it exists (or swap in components/Phone.jsx).
-//   T4.2 Sparkles: the counter reads profileStore(id).get('sparkles') ?? 0; rewards write that key.
+// Her home, the hub (PLAN T2.3): a side-view bedroom she can walk around and decorate.
+//   Live mode: tap the floor and she walks there; tap her or the pet for a hop. Chrome: back, sparkles, closet, phone.
+//   Decorate mode: the sofa button opens a drawer of furniture (components/room/Drawer.jsx); drag pieces in and
+//   around, tap one for flip / back-to-drawer, Undo, Done. The layout saves on every change (lib/room.js).
+//   T2.2 Closet: the hanger button opens screen id 'closet'. T2.4 Phone: the phone button opens screen id 'phone'.
+//   T4.2 Sparkles: the counter reads profileStore(id).get('sparkles') ?? 0; rewards write that key (and, later,
+//   new furniture through lib/room.js ownedFurniture()).
 import { useState } from 'preact/hooks';
 import { useNav } from '../lib/nav.js';
 import { profileStore } from '../lib/store.js';
 import { getRecipe } from '../lib/profiles.js';
 import { say } from '../lib/audio.js';
-import { AvatarImg } from '../components/AvatarImg.jsx';
 import { RoundButton } from '../components/RoundButton.jsx';
-import { Twinkle } from '../components/Icon.jsx';
+import { Icon, Twinkle } from '../components/Icon.jsx';
+import { RoomIcon } from '../components/room/RoomIcons.jsx';
+import { Stage } from '../components/room/Stage.jsx';
+import { Drawer } from '../components/room/Drawer.jsx';
+import { useRoom } from '../components/room/useRoom.js';
 import '../styles/hub.css';
+
+// T2.4 phone worker: lib/messages.js exports unreadCountFor(profileId) (unreadCount needs her stage). A glob (not a
+// plain import) so this still builds if the file is ever absent.
+const messagesMod = Object.values(import.meta.glob('../lib/messages.js', { eager: true }))[0];
+const unreadCount = (id) => {
+  try { return Number(messagesMod?.unreadCountFor?.(id)) || 0; } catch { return 0; }
+};
 
 export const meta = { id: 'hub', needsProfile: true, safeForUpdate: true };
 
-const BASE = import.meta.env.BASE_URL;
-// Avatar height 40 % of the screen (320 px at 800; STYLE.md 6.1 puts her at about 300 px in a room). Her feet sit at
-// 88 % of the height, on the floor strip; the hat rises at most ~10 % of `size` above the box, well inside the wall.
-const avatarSize = () => Math.round(window.innerHeight * 0.4);
-
-function PhoneButton({ onClick }) {
+function PhoneButton({ onClick, unread = 0 }) {
   // The closed phone (STYLE.md 5.4): Lilac 300 shell, plum outline, 2 x 3 tiny app squares, gold twinkle charm.
   const apps = ['var(--c-mint-300)', 'var(--c-lemon-100)', 'var(--c-sky-300)', 'var(--c-petal-200)', 'var(--c-lilac-100)', 'var(--c-peach-100)'];
   return (
@@ -35,6 +40,7 @@ function PhoneButton({ onClick }) {
         ))}
       </svg>
       <span class="phone-charm"><Twinkle size={26} /></span>
+      {unread > 0 && <span class="phone-badge" aria-label={`${unread} new`}>{unread > 9 ? '9+' : unread}</span>}
     </button>
   );
 }
@@ -43,8 +49,10 @@ export default function Hub() {
   const nav = useNav();
   const id = nav.profileId;
   const sparkles = Number(profileStore(id).get('sparkles', 0)) || 0;
-  const size = avatarSize();
+  const recipe = getRecipe(id);
   const [soon, setSoon] = useState(null); // which button said "coming soon"
+  const [decorating, setDecorating] = useState(false);
+  const r = useRoom(id);
 
   const open = (screenId) => {
     if (nav.hasScreen(screenId)) return nav.navigate(screenId);
@@ -52,14 +60,14 @@ export default function Hub() {
     say('Coming soon!');
     setTimeout(() => setSoon((s) => (s === screenId ? null : s)), 2200);
   };
+  const finish = () => {
+    r.deselect();
+    setDecorating(false);
+  };
 
   return (
-    <main class="screen-fill hub-screen" style={{ backgroundImage: `url(${BASE}art/room-bedroom.webp)` }}>
-      {/* T2.3: furniture layer goes here, under the avatar. */}
-      <div class="hub-avatar" style={{ '--av-size': `${size}px` }}>
-        <span class="contact-shadow" aria-hidden="true" />
-        <AvatarImg recipe={getRecipe(id)} expr="happy" size={size} title="You" />
-      </div>
+    <main class={`screen-fill hub-screen ${decorating ? 'is-decorating' : ''}`}>
+      <Stage r={r} decorating={decorating} recipe={recipe} petId={recipe?.pet} />
 
       <RoundButton class="corner-tl" icon="back" label="Players" onClick={() => nav.reset('profiles', { profileId: null })} />
       <div class="corner-tr hub-top">
@@ -67,17 +75,37 @@ export default function Hub() {
           <Twinkle size={36} />
           <span>{sparkles}</span>
         </span>
-        <span class="soon-anchor">
-          <RoundButton icon="hanger" label="Closet" onClick={() => open('closet')} />
-          {soon === 'closet' && <span class="soon-bubble soon-below">Coming soon!</span>}
-        </span>
+        {decorating ? (
+          <>
+            <RoundButton class={r.canUndo ? '' : 'is-quiet'} label="Undo" onClick={r.undo}><RoomIcon name="undo" /></RoundButton>
+            <RoundButton class="done-btn" label="Done" onClick={finish}><Icon name="check" size={36} /></RoundButton>
+          </>
+        ) : (
+          <>
+            <span class="soon-anchor">
+              <RoundButton icon="hanger" label="Closet" onClick={() => open('closet')} />
+              {soon === 'closet' && <span class="soon-bubble soon-below">Coming soon!</span>}
+            </span>
+            <RoundButton label="Decorate" onClick={() => setDecorating(true)}><RoomIcon name="sofa" /></RoundButton>
+          </>
+        )}
       </div>
-      <div class="corner-br">
-        <span class="soon-anchor">
-          <PhoneButton onClick={() => open('phone')} />
-          {soon === 'phone' && <span class="soon-bubble soon-left">Coming soon!</span>}
-        </span>
-      </div>
+      {!decorating && nav.hasScreen('play') && (
+        <button type="button" class="play-btn corner-bl" aria-label="Play" onClick={() => nav.navigate('play')}>
+          <Twinkle size={64} />
+          <span>Play</span>
+        </button>
+      )}
+      {decorating ? (
+        <Drawer profileId={id} r={r} />
+      ) : (
+        <div class="corner-br">
+          <span class="soon-anchor">
+            <PhoneButton unread={unreadCount(id)} onClick={() => open('phone')} />
+            {soon === 'phone' && <span class="soon-bubble soon-left">Coming soon!</span>}
+          </span>
+        </div>
+      )}
     </main>
   );
 }
