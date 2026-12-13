@@ -1,0 +1,91 @@
+// Play: a practice session of mini-games (PLAN T3.5/T3.6). One item per screen, chosen by the learner from the
+// content at or below her stage (lib/session.js). Back returns to the Hub. No girl's numbers are ever shown here.
+//   - no stage yet: placement (screen id 'placement') when it exists, else she starts at stage 1;
+//   - before each item the daily timer is asked; at the limit, Rest opens;
+//   - 1 sparkle per first-try success (Phase 4 replaces this).
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import content from '../gen/content.json';
+import stagesData from '../../content/stages.json';
+import { useNav } from '../lib/nav.js';
+import { profileStore } from '../lib/store.js';
+import { getRecipe } from '../lib/profiles.js';
+import { createSession, START_STAGE } from '../lib/session.js';
+import { GAMES } from '../games/index.js';
+import { PlayerContext } from '../games/GameFrame.jsx';
+import { RoundButton } from '../components/RoundButton.jsx';
+import { Twinkle } from '../components/Icon.jsx';
+import { say } from '../lib/audio.js';
+import '../styles/games.css';
+
+export const meta = { id: 'play', needsProfile: true, safeForUpdate: false };
+
+const BASE = import.meta.env.BASE_URL;
+
+export default function Play({ items = content.items }) {
+  const nav = useNav();
+  const id = nav.profileId;
+  const store = useMemo(() => profileStore(id), [id]);
+  const s = useMemo(() => createSession({ items, storage: store, stages: stagesData.stages, timer: nav.timer }), [id, items]);
+  const [cur, setCur] = useState(null); // { item, n } | { stop }
+  const [sparkles, setSparkles] = useState(() => Number(store.get('sparkles', 0)) || 0);
+
+  const advance = () => {
+    s.leave();
+    const n = s.next();
+    if (n.stop === 'rest') {
+      if (nav.hasScreen('rest')) nav.reset('rest', { profileId: id });
+      setCur({ stop: 'rest' });
+      return;
+    }
+    setCur((c) => (n.item ? { item: n.item, n: (c?.n ?? 0) + 1 } : { stop: n.stop }));
+  };
+
+  useEffect(() => {
+    if (!s.isPlaced()) {
+      if (nav.hasScreen('placement')) return nav.replace('placement');
+      s.startAt(START_STAGE);
+    }
+    advance();
+    return () => s.leave();
+  }, [s]);
+
+  const player = useMemo(() => {
+    const known = s.knownWords();
+    return { recipe: getRecipe(id), isKnown: (w) => known.has(String(w).toLowerCase()), isReal: s.isReal };
+  }, [s, cur?.n]);
+
+  const onResult = (result) => {
+    const evt = s.finish(cur.item, result);
+    if (evt.firstTry) setSparkles(Number(store.get('sparkles', 0)) || 0);
+  };
+
+  const Game = cur?.item ? GAMES[cur.item.game] : null;
+  return (
+    <main class="screen-fill game-play">
+      <RoundButton class="corner-tl" icon="back" label="Back" onClick={() => { s.leave(); nav.back(); }} />
+      <div class="corner-tr">
+        <span class="game-sparkles" aria-label={`${sparkles} sparkles`}>
+          <Twinkle size={36} />
+          <span>{sparkles}</span>
+        </span>
+      </div>
+      <PlayerContext.Provider value={player}>
+        {Game && (
+          <Game key={`${cur.item.id}:${cur.n}`} item={cur.item} onResult={onResult} hint={s.hint} onNext={advance} />
+        )}
+      </PlayerContext.Provider>
+      {cur?.stop === 'empty' && <Empty />}
+    </main>
+  );
+}
+
+// No playable items at her stage yet (content still coming): a calm note, never an error.
+function Empty() {
+  useEffect(() => say('New games are on the way!'), []);
+  return (
+    <div class="game-empty">
+      <img src={`${BASE}art/char-unicorn.webp`} alt="" width="220" height="295" draggable={false} />
+      <p class="game-bubble">New games are on the way!</p>
+    </div>
+  );
+}

@@ -1,0 +1,1055 @@
+{
+ "_comment": "Dev/test fixtures in the src/gen/content.json shape, tagged by the real content build (scripts/content-lib.mjs). Not real content.",
+ "items": [
+  {
+   "id": "fx-rp-hat",
+   "zone": 11,
+   "kind": "real",
+   "game": "read-pick",
+   "text": "a red hat",
+   "pictures": [
+    "🎩",
+    "🐱",
+    "🍎"
+   ],
+   "picture": "🎩",
+   "pattern": "short-a",
+   "stage": 1,
+   "words": [
+    {
+     "word": "a",
+     "stage": 0,
+     "via": "heart",
+     "graphemes": [
+      "a"
+     ],
+     "tricky": "a"
+    },
+    {
+     "word": "red",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "r",
+      "e",
+      "d"
+     ],
+     "tricky": "r"
+    },
+    {
+     "word": "hat",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "h",
+      "a",
+      "t"
+     ],
+     "tricky": "h"
+    }
+   ]
+  },
+  {
+   "id": "fx-rp-ship",
+   "zone": 11,
+   "kind": "real",
+   "game": "read-pick",
+   "text": "ship",
+   "pictures": [
+    "🚢",
+    "🐑",
+    "🧀",
+    "🐟"
+   ],
+   "picture": "🚢",
+   "pattern": "sh",
+   "stage": 3,
+   "words": [
+    {
+     "word": "ship",
+     "stage": 3,
+     "via": "decode",
+     "graphemes": [
+      "sh",
+      "i",
+      "p"
+     ],
+     "tricky": "sh"
+    }
+   ],
+   "graphemes": [
+    "sh",
+    "i",
+    "p"
+   ],
+   "tricky": "sh"
+  },
+  {
+   "id": "fx-rp-cake",
+   "zone": 11,
+   "kind": "real",
+   "game": "read-pick",
+   "text": "The cake is on the plate.",
+   "pictures": [
+    "🎂",
+    "🐍",
+    "🪁"
+   ],
+   "picture": "🎂",
+   "pattern": "a_e",
+   "stage": 4,
+   "words": [
+    {
+     "word": "The",
+     "stage": 0,
+     "via": "heart",
+     "graphemes": [
+      "th",
+      "e"
+     ],
+     "tricky": "th"
+    },
+    {
+     "word": "cake",
+     "stage": 4,
+     "via": "decode",
+     "graphemes": [
+      "c",
+      "a_e",
+      "k"
+     ],
+     "tricky": "a_e"
+    },
+    {
+     "word": "is",
+     "stage": 0,
+     "via": "heart",
+     "graphemes": [
+      "i",
+      "s"
+     ],
+     "tricky": "i"
+    },
+    {
+     "word": "on",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "o",
+      "n"
+     ],
+     "tricky": "o"
+    },
+    {
+     "word": "the",
+     "stage": 0,
+     "via": "heart",
+     "graphemes": [
+      "th",
+      "e"
+     ],
+     "tricky": "th"
+    },
+    {
+     "word": "plate",
+     "stage": 4,
+     "via": "decode",
+     "graphemes": [
+      "p",
+      "l",
+      "a_e",
+      "t"
+     ],
+     "tricky": "a_e"
+    }
+   ]
+  },
+  {
+   "id": "fx-hp-ship",
+   "zone": 11,
+   "kind": "real",
+   "game": "hear-pick",
+   "text": "ship",
+   "say": "ship",
+   "choices": [
+    "ship",
+    "shop",
+    "chip"
+   ],
+   "answer": "ship",
+   "pattern": "sh",
+   "stage": 3,
+   "words": [
+    {
+     "word": "ship",
+     "stage": 3,
+     "via": "decode",
+     "graphemes": [
+      "sh",
+      "i",
+      "p"
+     ],
+     "tricky": "sh"
+    }
+   ],
+   "graphemes": [
+    "sh",
+    "i",
+    "p"
+   ],
+   "tricky": "sh"
+  },
+  {
+   "id": "fx-hp-blad",
+   "zone": 11,
+   "kind": "nonsense",
+   "game": "hear-pick",
+   "text": "blad",
+   "say": "blad",
+   "choices": [
+    "blad",
+    "plad",
+    "blan"
+   ],
+   "answer": "blad",
+   "pattern": "clusters",
+   "stage": 2,
+   "words": [
+    {
+     "word": "blad",
+     "stage": 2,
+     "via": "decode",
+     "graphemes": [
+      "b",
+      "l",
+      "a",
+      "d"
+     ],
+     "tricky": "b"
+    }
+   ],
+   "graphemes": [
+    "b",
+    "l",
+    "a",
+    "d"
+   ],
+   "tricky": "b"
+  },
+  {
+   "id": "fx-trap-saw",
+   "zone": 11,
+   "kind": "real",
+   "game": "trap",
+   "text": "I ___ a big dog.",
+   "choices": [
+    "saw",
+    "was"
+   ],
+   "answer": "saw",
+   "oops": {
+    "was": "\"I was a big dog?\" Now the unicorn is a dog! Woof woof!"
+   },
+   "pattern": "heart:was",
+   "stage": 9,
+   "words": [
+    {
+     "word": "I",
+     "stage": 0,
+     "via": "heart",
+     "graphemes": [
+      "i"
+     ],
+     "tricky": "i"
+    },
+    {
+     "word": "a",
+     "stage": 0,
+     "via": "heart",
+     "graphemes": [
+      "a"
+     ],
+     "tricky": "a"
+    },
+    {
+     "word": "big",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "b",
+      "i",
+      "g"
+     ],
+     "tricky": "b"
+    },
+    {
+     "word": "dog",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "d",
+      "o",
+      "g"
+     ],
+     "tricky": "d"
+    }
+   ]
+  },
+  {
+   "id": "fx-chain-ship",
+   "zone": 11,
+   "kind": "real",
+   "game": "chain",
+   "text": "ship",
+   "words": [
+    "ship",
+    "shop",
+    "chop",
+    "chip"
+   ],
+   "pictures": [
+    "🚢",
+    "🛒",
+    "🪓",
+    "🍟"
+   ],
+   "pattern": "sh",
+   "stage": 3,
+   "wordGraphemes": [
+    [
+     "sh",
+     "i",
+     "p"
+    ],
+    [
+     "sh",
+     "o",
+     "p"
+    ],
+    [
+     "ch",
+     "o",
+     "p"
+    ],
+    [
+     "ch",
+     "i",
+     "p"
+    ]
+   ]
+  },
+  {
+   "id": "fx-scr-chip",
+   "zone": 11,
+   "kind": "real",
+   "game": "scramble",
+   "text": "chip",
+   "answer": "chip",
+   "picture": "🍟",
+   "chain": "fx-chain-chip",
+   "pattern": "ch",
+   "stage": 3,
+   "words": [
+    {
+     "word": "chip",
+     "stage": 3,
+     "via": "decode",
+     "graphemes": [
+      "ch",
+      "i",
+      "p"
+     ],
+     "tricky": "ch"
+    }
+   ],
+   "graphemes": [
+    "ch",
+    "i",
+    "p"
+   ],
+   "tricky": "ch",
+   "tiles": [
+    "p",
+    "ch",
+    "i"
+   ]
+  },
+  {
+   "id": "fx-hink-pig",
+   "zone": 11,
+   "kind": "real",
+   "game": "hink-pink",
+   "text": "big pig",
+   "say": "What do you call a pig that is very large?",
+   "choices": [
+    "big pig",
+    "wet pet",
+    "fat cat"
+   ],
+   "answer": "big pig",
+   "pattern": "short-i",
+   "stage": 1,
+   "words": [
+    {
+     "word": "big",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "b",
+      "i",
+      "g"
+     ],
+     "tricky": "b"
+    },
+    {
+     "word": "pig",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "p",
+      "i",
+      "g"
+     ],
+     "tricky": "g"
+    }
+   ]
+  },
+  {
+   "id": "fx-joke-bark",
+   "zone": 11,
+   "kind": "meaning",
+   "game": "joke",
+   "text": "What has bark but no bite? A tree!",
+   "answer": "bark",
+   "meanings": [
+    "Bark is the sound a dog makes.",
+    "Bark is the skin of a tree."
+   ],
+   "pictures": [
+    "🐕",
+    "🌳"
+   ],
+   "stage": 8,
+   "words": [
+    {
+     "word": "What",
+     "stage": 2,
+     "via": "heart",
+     "graphemes": [
+      "wh",
+      "a",
+      "t"
+     ],
+     "tricky": "wh"
+    },
+    {
+     "word": "has",
+     "stage": 1,
+     "via": "heart",
+     "graphemes": [
+      "h",
+      "a",
+      "s"
+     ],
+     "tricky": "h"
+    },
+    {
+     "word": "bark",
+     "stage": 7,
+     "via": "decode",
+     "graphemes": [
+      "b",
+      "ar",
+      "k"
+     ],
+     "tricky": "ar"
+    },
+    {
+     "word": "but",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "b",
+      "u",
+      "t"
+     ],
+     "tricky": "b"
+    },
+    {
+     "word": "no",
+     "stage": 1,
+     "via": "heart",
+     "graphemes": [
+      "n",
+      "o"
+     ],
+     "tricky": "o"
+    },
+    {
+     "word": "bite",
+     "stage": 4,
+     "via": "decode",
+     "graphemes": [
+      "b",
+      "i_e",
+      "t"
+     ],
+     "tricky": "i_e"
+    },
+    {
+     "word": "A",
+     "stage": 0,
+     "via": "heart",
+     "graphemes": [
+      "a"
+     ],
+     "tricky": "a"
+    },
+    {
+     "word": "tree",
+     "stage": 8,
+     "via": "decode",
+     "graphemes": [
+      "t",
+      "r",
+      "ee"
+     ],
+     "tricky": "ee"
+    }
+   ]
+  },
+  {
+   "id": "fx-riddle-pig",
+   "zone": 11,
+   "kind": "meaning",
+   "game": "riddle",
+   "text": "I am pink. I dig in the mud. What am I?",
+   "choices": [
+    "a pig",
+    "a cat",
+    "a frog"
+   ],
+   "answer": "a pig",
+   "explain": "A pig is pink and says oink!",
+   "stage": 3,
+   "words": [
+    {
+     "word": "I",
+     "stage": 0,
+     "via": "heart",
+     "graphemes": [
+      "i"
+     ],
+     "tricky": "i"
+    },
+    {
+     "word": "am",
+     "stage": 0,
+     "via": "decode",
+     "graphemes": [
+      "a",
+      "m"
+     ],
+     "tricky": "a"
+    },
+    {
+     "word": "pink",
+     "stage": 3,
+     "via": "decode",
+     "graphemes": [
+      "p",
+      "i",
+      "nk"
+     ],
+     "tricky": "nk"
+    },
+    {
+     "word": "I",
+     "stage": 0,
+     "via": "heart",
+     "graphemes": [
+      "i"
+     ],
+     "tricky": "i"
+    },
+    {
+     "word": "dig",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "d",
+      "i",
+      "g"
+     ],
+     "tricky": "d"
+    },
+    {
+     "word": "in",
+     "stage": 0,
+     "via": "decode",
+     "graphemes": [
+      "i",
+      "n"
+     ],
+     "tricky": "i"
+    },
+    {
+     "word": "the",
+     "stage": 0,
+     "via": "heart",
+     "graphemes": [
+      "th",
+      "e"
+     ],
+     "tricky": "th"
+    },
+    {
+     "word": "mud",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "m",
+      "u",
+      "d"
+     ],
+     "tricky": "u"
+    },
+    {
+     "word": "What",
+     "stage": 2,
+     "via": "heart",
+     "graphemes": [
+      "wh",
+      "a",
+      "t"
+     ],
+     "tricky": "wh"
+    },
+    {
+     "word": "am",
+     "stage": 0,
+     "via": "decode",
+     "graphemes": [
+      "a",
+      "m"
+     ],
+     "tricky": "a"
+    },
+    {
+     "word": "I",
+     "stage": 0,
+     "via": "heart",
+     "graphemes": [
+      "i"
+     ],
+     "tricky": "i"
+    }
+   ]
+  },
+  {
+   "id": "fx-silly-cup",
+   "zone": 11,
+   "kind": "meaning",
+   "game": "silly",
+   "text": "The cup can run.",
+   "sentences": [
+    "The dog can run.",
+    "The cup can run.",
+    "The cat can nap."
+   ],
+   "silly": 1,
+   "explain": "A cup has no legs. A cup can not run!",
+   "stage": 1,
+   "words": [
+    {
+     "word": "The",
+     "stage": 0,
+     "via": "heart",
+     "graphemes": [
+      "th",
+      "e"
+     ],
+     "tricky": "th"
+    },
+    {
+     "word": "cup",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "c",
+      "u",
+      "p"
+     ],
+     "tricky": "c"
+    },
+    {
+     "word": "can",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "c",
+      "a",
+      "n"
+     ],
+     "tricky": "c"
+    },
+    {
+     "word": "run",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "r",
+      "u",
+      "n"
+     ],
+     "tricky": "r"
+    },
+    {
+     "word": "The",
+     "stage": 0,
+     "via": "heart",
+     "graphemes": [
+      "th",
+      "e"
+     ],
+     "tricky": "th"
+    },
+    {
+     "word": "dog",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "d",
+      "o",
+      "g"
+     ],
+     "tricky": "d"
+    },
+    {
+     "word": "can",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "c",
+      "a",
+      "n"
+     ],
+     "tricky": "c"
+    },
+    {
+     "word": "run",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "r",
+      "u",
+      "n"
+     ],
+     "tricky": "r"
+    },
+    {
+     "word": "The",
+     "stage": 0,
+     "via": "heart",
+     "graphemes": [
+      "th",
+      "e"
+     ],
+     "tricky": "th"
+    },
+    {
+     "word": "cup",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "c",
+      "u",
+      "p"
+     ],
+     "tricky": "c"
+    },
+    {
+     "word": "can",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "c",
+      "a",
+      "n"
+     ],
+     "tricky": "c"
+    },
+    {
+     "word": "run",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "r",
+      "u",
+      "n"
+     ],
+     "tricky": "r"
+    },
+    {
+     "word": "The",
+     "stage": 0,
+     "via": "heart",
+     "graphemes": [
+      "th",
+      "e"
+     ],
+     "tricky": "th"
+    },
+    {
+     "word": "cat",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "c",
+      "a",
+      "t"
+     ],
+     "tricky": "c"
+    },
+    {
+     "word": "can",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "c",
+      "a",
+      "n"
+     ],
+     "tricky": "c"
+    },
+    {
+     "word": "nap",
+     "stage": 0,
+     "via": "decode",
+     "graphemes": [
+      "n",
+      "a",
+      "p"
+     ],
+     "tricky": "n"
+    }
+   ]
+  },
+  {
+   "id": "fx-chain-chip",
+   "zone": 11,
+   "kind": "real",
+   "game": "chain",
+   "text": "chip",
+   "words": [
+    "chip",
+    "ship",
+    "shop",
+    "chop"
+   ],
+   "pattern": "ch",
+   "stage": 3,
+   "wordGraphemes": [
+    [
+     "ch",
+     "i",
+     "p"
+    ],
+    [
+     "sh",
+     "i",
+     "p"
+    ],
+    [
+     "sh",
+     "o",
+     "p"
+    ],
+    [
+     "ch",
+     "o",
+     "p"
+    ]
+   ]
+  },
+  {
+   "id": "fx-hp-m",
+   "zone": 11,
+   "kind": "real",
+   "game": "hear-pick",
+   "text": "m",
+   "say": "mmm",
+   "choices": [
+    "m",
+    "n",
+    "s"
+   ],
+   "answer": "m",
+   "pattern": "letter:m",
+   "stage": 0,
+   "words": [
+    {
+     "word": "m",
+     "stage": 0,
+     "via": "letter",
+     "graphemes": [
+      "m"
+     ],
+     "tricky": "m"
+    }
+   ],
+   "graphemes": [
+    "m"
+   ],
+   "tricky": "m"
+  },
+  {
+   "id": "fx-rp-pass",
+   "zone": 11,
+   "kind": "real",
+   "game": "read-pick",
+   "text": "Sam has a red hat. The cat sits in the hat.",
+   "questions": [
+    {
+     "say": "What does Sam have?",
+     "pictures": [
+      "🎩",
+      "🐟",
+      "🍎"
+     ],
+     "picture": "🎩"
+    },
+    {
+     "say": "Who sits in the hat?",
+     "pictures": [
+      "🐶",
+      "🐱",
+      "🐸"
+     ],
+     "picture": "🐱"
+    }
+   ],
+   "pattern": "short-a",
+   "stage": 1,
+   "words": [
+    {
+     "word": "Sam",
+     "stage": 0,
+     "via": "decode",
+     "graphemes": [
+      "s",
+      "a",
+      "m"
+     ],
+     "tricky": "s"
+    },
+    {
+     "word": "has",
+     "stage": 1,
+     "via": "heart",
+     "graphemes": [
+      "h",
+      "a",
+      "s"
+     ],
+     "tricky": "h"
+    },
+    {
+     "word": "a",
+     "stage": 0,
+     "via": "heart",
+     "graphemes": [
+      "a"
+     ],
+     "tricky": "a"
+    },
+    {
+     "word": "red",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "r",
+      "e",
+      "d"
+     ],
+     "tricky": "r"
+    },
+    {
+     "word": "hat",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "h",
+      "a",
+      "t"
+     ],
+     "tricky": "h"
+    },
+    {
+     "word": "The",
+     "stage": 0,
+     "via": "heart",
+     "graphemes": [
+      "th",
+      "e"
+     ],
+     "tricky": "th"
+    },
+    {
+     "word": "cat",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "c",
+      "a",
+      "t"
+     ],
+     "tricky": "c"
+    },
+    {
+     "word": "sits",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "s",
+      "i",
+      "t",
+      "-s"
+     ],
+     "tricky": "-s"
+    },
+    {
+     "word": "in",
+     "stage": 0,
+     "via": "decode",
+     "graphemes": [
+      "i",
+      "n"
+     ],
+     "tricky": "i"
+    },
+    {
+     "word": "the",
+     "stage": 0,
+     "via": "heart",
+     "graphemes": [
+      "th",
+      "e"
+     ],
+     "tricky": "th"
+    },
+    {
+     "word": "hat",
+     "stage": 1,
+     "via": "decode",
+     "graphemes": [
+      "h",
+      "a",
+      "t"
+     ],
+     "tricky": "h"
+    }
+   ]
+  }
+ ]
+}

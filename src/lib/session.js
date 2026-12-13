@@ -1,0 +1,113 @@
+// A practice session for one girl (PLAN T3.5/T3.6 play loop): builds the pool from the content at or below her
+// stage, asks the learner for the next item, records each result (learner -> daily history), pays sparkles, and
+// respects the daily timer. Pure apart from the injected storage and timer; screens/Play.jsx renders it.
+//
+//   const s = createSession({ items, storage: profileStore(id), stages, timer: nav.timer });
+//   if (!s.isPlaced()) ...placement, or s.startAt(START_STAGE)
+//   const n = s.next();            // { item, reason } | { stop: 'rest' } | { stop: 'empty' }; begins the timer item
+//   s.finish(n.item, result);      // result from the game's onResult; returns the learner event
+//   s.leave();                     // the item is over (Next or Back): ends the timer item
+import { createLearner, PASSAGE_MIN_WORDS } from '../engine/learner.js';
+import { createHistory } from '../engine/history.js';
+
+/** Content `game` values this loop plays (message and quest belong to the phone and quests). */
+export const PLAYABLE = ['read-pick', 'hear-pick', 'trap', 'chain', 'scramble', 'hink-pink', 'joke', 'riddle', 'silly'];
+export const START_STAGE = 1; // where a girl starts when there is no placement screen yet
+const SPARKLES = 'sparkles'; // shortcut: 1 per first-try success; Phase 4 (T4.2) replaces the reward rule
+
+const lower = (w) => String(w).toLowerCase().replace(/[^a-z']/g, '');
+const wordsOf = (text) => String(text ?? '').split(/\s+/).map(lower).filter(Boolean);
+
+/**
+ * @param {object} o
+ * @param {Array} o.items content.json items
+ * @param {{get(key, fallback?), set(key, value)}} o.storage her profileStore
+ * @param {Array} o.stages content/stages.json stages
+ * @param {{beginItem(), endItem(), canStartNewItem(): boolean}} o.timer nav.timer
+ */
+export function createSession({ items, storage, stages, timer, now = Date.now }) {
+  const learner = createLearner({ storage, stages, now });
+  const history = createHistory({ storage, now });
+  const byId = new Map(items.map((it) => [it.id, it]));
+  let drop = 0; // 'down' signals this session: each lowers the stage cap by one (never below 0)
+  let followUp = null; // a scramble's chain, played right after it
+  let active = null;
+
+  const cap = () => Math.max(0, learner.getStage() - drop);
+  const pool = () => {
+    const c = cap();
+    // placement probes (placement: true) belong to the placement check only
+    return items.filter((it) => PLAYABLE.includes(it.game) && !it.placement && Number.isInteger(it.stage) && it.stage <= c);
+  };
+
+  const real = new Set();
+  for (const it of items) {
+    [it.text, it.answer, it.say, ...(it.choices ?? []), ...(it.words ?? []).map((w) => (typeof w === 'string' ? w : w.word)),
+      ...(it.sentences ?? [])].forEach((t) => wordsOf(t).forEach((w) => real.add(w)));
+  }
+
+  function next() {
+    if (!timer.canStartNewItem()) return { stop: 'rest' };
+    let item = null;
+    let reason = 'follow-up';
+    if (followUp) {
+      const f = byId.get(followUp);
+      followUp = null;
+      if (f && PLAYABLE.includes(f.game) && f.stage <= cap()) item = f;
+    }
+    if (!item) {
+      const choice = learner.nextItem(pool());
+      if (!choice) return { stop: 'empty' };
+      ({ item, reason } = choice);
+    }
+    active = item.id;
+    timer.beginItem();
+    return { item, reason };
+  }
+
+  function finish(item, result) {
+    const evt = learner.record(item.id, { ...result, kind: item.kind, pattern: item.pattern });
+    history.onRecord(evt);
+    if (evt.firstTry) storage.set(SPARKLES, (Number(storage.get(SPARKLES, 0)) || 0) + 1);
+    // the passage she just read had more than a third of its words tapped: quietly ease the rest of the session
+    if ((result.totalWords | 0) >= PASSAGE_MIN_WORDS && learner.levelSignal() === 'down') drop++;
+    if (item.game === 'scramble' && item.chain) followUp = item.chain;
+    return evt;
+  }
+
+  function leave() {
+    if (active === null) return;
+    active = null;
+    timer.endItem();
+  }
+
+  /** Words of single-word items she has mastered (for "You know this one, try it!"). */
+  function knownWords() {
+    // shortcut: reads the learner's stored state (v1 shape); swap for a learner API (isItemMastered) when it exists
+    const st = storage.get('learner');
+    const out = new Set();
+    for (const [id, s] of Object.entries(st?.items ?? {})) {
+      if (!s?.mastered) continue;
+      const it = byId.get(id);
+      const w = it && wordsOf(it.game === 'scramble' ? it.answer : it.text);
+      if (w?.length === 1) out.add(w[0]);
+    }
+    return out;
+  }
+
+  return {
+    learner,
+    history,
+    /** False until placement (or startAt) gave her a stage: the learner has stored nothing yet. */
+    isPlaced: () => storage.get('learner') != null,
+    startAt: (stage) => learner.setStage(stage),
+    cap,
+    pool,
+    next,
+    finish,
+    leave,
+    knownWords,
+    isReal: (w) => real.has(lower(w)),
+    hint: (item, attempt) => learner.hintLadder(item, attempt),
+  };
+}

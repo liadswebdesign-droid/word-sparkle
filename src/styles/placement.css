@@ -1,0 +1,154 @@
+/* Placement, the Muddler's test (screens/Placement.jsx). Every class and keyframe is prefixed placement-: screen CSS
+   loads globally. Word cards sit a little tilted ("muddled") and straighten with a gold glow when she reads one right.
+   A miss: the card wobbles and the Muddler giggles, the same 1.2 s every time. No red anywhere. */
+.placement-screen {
+  background:
+    radial-gradient(circle at 18% 12%, var(--c-petal-100) 0, transparent 42%),
+    radial-gradient(circle at 85% 80%, var(--c-mint-100) 0, transparent 40%),
+    radial-gradient(circle at 60% 30%, var(--c-lilac-100) 0, transparent 50%),
+    var(--c-marshmallow);
+}
+
+/* ---- Characters ------------------------------------------------------------------------------------------- */
+.placement-muddler { position: absolute; right: var(--sp-5); bottom: var(--sp-4); z-index: 2; pointer-events: none; }
+.placement-muddler img { display: block; width: clamp(150px, 16vw, 221px); height: auto; transform-origin: 50% 100%;
+  filter: drop-shadow(0 10px 12px rgb(74 43 94 / 0.18)); }
+.placement-giggling img { animation: placement-giggle var(--dur-oops) var(--ease-out) both; }
+.placement-hee {
+  position: absolute; top: -14px; right: 60%; white-space: nowrap; padding: var(--sp-2) var(--sp-4);
+  background: var(--c-cream); color: var(--c-wand-deep); border-radius: var(--r-md); box-shadow: var(--sh-soft);
+  font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-ui-md);
+  animation: placement-hee var(--dur-oops) var(--ease-out) both;
+}
+@keyframes placement-giggle {
+  0% { transform: none; }
+  15% { transform: translateY(-14px) rotate(-6deg) scale(1.04, 0.97); }
+  30% { transform: translateY(0) rotate(5deg); }
+  45% { transform: translateY(-10px) rotate(-5deg); }
+  60% { transform: translateY(0) rotate(4deg); }
+  80% { transform: scale(1.03, 0.96); }
+  100% { transform: none; }
+}
+@keyframes placement-hee { 0% { opacity: 0; transform: translateY(8px) scale(0.9); } 15%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+.placement-unicorn { position: absolute; left: var(--sp-5); bottom: var(--sp-4); z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-3); }
+.placement-unicorn img { width: clamp(150px, 15vw, 200px); height: auto; filter: drop-shadow(0 10px 12px rgb(74 43 94 / 0.18)); }
+.placement-bubble {
+  margin: 0; max-width: 300px; padding: var(--sp-4) var(--sp-5);
+  background: var(--c-cream); color: var(--c-ink); border-radius: var(--r-md); box-shadow: var(--sh-float);
+  font-size: var(--fs-read-md); line-height: 1.35;
+}
+
+/* ---- Intro and end ----------------------------------------------------------------------------------------- */
+.placement-intro, .placement-end {
+  position: absolute; inset: 0 0 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--sp-6); padding: 0 260px 120px;
+}
+.placement-title { font-size: clamp(48px, 5.5vw, 72px); text-align: center; }
+.placement-jumble { display: flex; gap: var(--sp-4); }
+.placement-jumble span {
+  display: inline-grid; place-items: center; width: 76px; height: 76px; border-radius: var(--r-md);
+  background: var(--c-cloud); border: 3px solid var(--c-lilac-200); box-shadow: var(--sh-lip-lilac);
+  font-family: var(--font-read); font-size: 44px; color: var(--c-ink);
+  animation: placement-jumble 2.6s var(--ease-in-out) infinite;
+}
+.placement-jumble-0 { --r: -14deg; --y: -10px; }
+.placement-jumble-1 { --r: 9deg; --y: 8px; animation-delay: 0.2s !important; }
+.placement-jumble-2 { --r: -6deg; --y: -4px; animation-delay: 0.4s !important; }
+.placement-jumble-3 { --r: 16deg; --y: 10px; animation-delay: 0.6s !important; }
+.placement-jumble-4 { --r: -10deg; --y: -12px; animation-delay: 0.8s !important; }
+.placement-jumble-5 { --r: 7deg; --y: 6px; animation-delay: 1s !important; }
+@keyframes placement-jumble { 0%, 100% { transform: translateY(var(--y)) rotate(var(--r)); } 50% { transform: translateY(calc(var(--y) * -1)) rotate(calc(var(--r) * -1)); } }
+.placement-go { position: relative; z-index: 3; }
+
+.placement-confetti {
+  position: absolute; left: 50%; top: 42%;
+  animation: placement-float 3.2s var(--ease-in-out) infinite; animation-delay: calc(var(--i) * -0.27s);
+  transform: rotate(calc(var(--i) * 30deg)) translateY(-230px) rotate(calc(var(--i) * -30deg));
+}
+@keyframes placement-float {
+  0%, 100% { transform: rotate(calc(var(--i) * 30deg)) translateY(-230px) rotate(calc(var(--i) * -30deg)) scale(0.8); }
+  50% { transform: rotate(calc(var(--i) * 30deg + 12deg)) translateY(-260px) rotate(calc(var(--i) * -30deg - 12deg)) scale(1.1); }
+}
+
+/* ---- The probe area ---------------------------------------------------------------------------------------- */
+.placement-stage {
+  position: absolute; top: 96px; bottom: 48px; left: 120px; right: 250px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-7);
+}
+.placement-hear {
+  width: 136px; height: 136px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  background: var(--c-wand); color: var(--c-on-action); border: 0; box-shadow: var(--sh-lip-wand);
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out);
+}
+.placement-hear:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--c-wand-deep); }
+
+.placement-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-5); }
+.placement-card {
+  position: relative; min-width: 180px; min-height: 140px; padding: var(--sp-4) var(--sp-5);
+  display: inline-grid; place-items: center; cursor: pointer;
+  background: var(--c-cream); color: var(--c-ink); border: 3px solid var(--c-lilac-200); border-radius: var(--r-lg);
+  box-shadow: var(--sh-lip-lilac), var(--sh-soft);
+  transition: transform var(--dur-panel) var(--ease-squish), box-shadow var(--dur-ui) var(--ease-out), background-color var(--dur-ui) var(--ease-out);
+}
+.placement-card:disabled { cursor: default; opacity: 1; color: var(--c-ink); }
+.placement-tilt-0 { transform: rotate(-4deg) translateY(4px); }
+.placement-tilt-1 { transform: rotate(3deg) translateY(-6px); }
+.placement-tilt-2 { transform: rotate(-2deg) translateY(2px); }
+.placement-target { cursor: default; min-width: 300px; min-height: 160px; transform: rotate(-3deg); }
+.placement-read { font-family: var(--font-read); font-size: var(--fs-read-xl); line-height: 1.2; word-spacing: var(--ws-read); }
+.placement-target .placement-read { font-size: 64px; }
+.placement-letter { font-size: 72px; }
+.placement-pics .placement-card { min-width: 160px; min-height: 160px; }
+.placement-emoji { font-size: 84px; line-height: 1; }
+
+/* right: the card un-muddles (straight, gold); three looks rotate, never the same twice in a row */
+.placement-unmuddled { transform: none !important; background-color: var(--c-gold-glow); border-color: var(--c-gold);
+  box-shadow: 0 0 0 6px rgb(255 197 49 / 0.35), 0 6px 0 var(--c-gold-deep); }
+.placement-yay-glow { animation: placement-glow var(--dur-celebrate) var(--ease-out) both; }
+.placement-yay-hop { animation: placement-hop 900ms var(--ease-squish) both; }
+@keyframes placement-glow { 0% { box-shadow: 0 0 0 0 rgb(255 197 49 / 0.7), 0 6px 0 var(--c-gold-deep); } 60% { box-shadow: 0 0 0 26px rgb(255 197 49 / 0), 0 6px 0 var(--c-gold-deep); } }
+@keyframes placement-hop { 0% { translate: 0 0; } 35% { translate: 0 -28px; scale: 1.06; } 70% { translate: 0 0; scale: 0.97 1.03; } 100% { translate: 0 0; } }
+.placement-twinkles { position: absolute; inset: 0; pointer-events: none; }
+.placement-tw { position: absolute; left: calc(50% - 13px); top: calc(50% - 13px); opacity: 0; animation: placement-burst var(--dur-sparkle) var(--ease-out) both; }
+.placement-tw-0 { --dx: -120px; --dy: -70px; }
+.placement-tw-1 { --dx: 120px; --dy: -80px; animation-delay: 20ms; }
+.placement-tw-2 { --dx: -140px; --dy: 40px; animation-delay: 40ms; }
+.placement-tw-3 { --dx: 140px; --dy: 50px; animation-delay: 60ms; }
+.placement-tw-4 { --dx: -10px; --dy: -120px; animation-delay: 80ms; }
+.placement-tw-5 { --dx: 20px; --dy: 110px; animation-delay: 100ms; }
+@keyframes placement-burst {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.6) rotate(0); }
+  50% { opacity: 1; transform: translate(calc(var(--dx) * 0.7), calc(var(--dy) * 0.7)) scale(1) rotate(30deg); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0) rotate(45deg); }
+}
+.placement-yay-glow .placement-twinkles, .placement-yay-hop .placement-twinkles { display: none; }
+
+/* a miss: the card she tapped does the muddle wobble (STYLE.md 7.4, first 200 ms) */
+.placement-wobble { animation: placement-wobble 260ms var(--ease-out) both; }
+@keyframes placement-wobble { 0% { rotate: 0deg; } 33% { rotate: -5deg; } 66% { rotate: 5deg; } 100% { rotate: 0deg; } }
+
+/* ---- Passage ----------------------------------------------------------------------------------------------- */
+.placement-story {
+  max-width: 880px; text-align: left; font-family: var(--font-read); font-size: var(--fs-read-md); line-height: 1.3;
+  display: flex; flex-wrap: wrap; gap: 0 2px;
+}
+.placement-word {
+  min-height: var(--tap-min); padding: 0 6px; border: 0; border-radius: var(--r-word); background: none; cursor: pointer;
+  font-family: var(--font-read); font-size: inherit; color: var(--c-ink); word-spacing: var(--ws-read);
+}
+.placement-word:active { background: var(--c-lilac-100); }
+.placement-helped { background: var(--c-lilac-100); }
+
+@media (max-width: 1100px) {
+  .placement-stage { left: 96px; right: 200px; }
+  .placement-intro, .placement-end { padding: 0 200px 120px; }
+  .placement-bubble { max-width: 260px; font-size: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .placement-giggling img, .placement-jumble span, .placement-confetti, .placement-yay-hop, .placement-wobble { animation: none; }
+  .placement-tw { display: none; }
+  .placement-yay-glow { animation-duration: 600ms; }
+  .placement-card { transition-duration: 1ms; }
+}
