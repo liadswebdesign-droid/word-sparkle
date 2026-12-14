@@ -22,8 +22,8 @@ function girl(stage = 1) {
 }
 const firstTry = { correct: true, firstTry: true, hintsUsed: 0, tappedWords: 0, totalWords: 1 };
 
-describe('quest content (zones 0-1 are full stories)', () => {
-  for (const id of ['quest-z0-lanterns', 'quest-z0-the-map', 'quest-z1-bun-hut', 'quest-z1-pet-den']) {
+describe('quest content (every quest is a full story)', () => {
+  for (const id of items.filter((it) => it.game === 'quest').map((it) => it.id)) {
     it(`${id}: opens with dialogue, mixes story and minigame steps, ends with a Muddler payoff`, () => {
       const q = quest(id);
       expect(q.steps.length).toBeGreaterThanOrEqual(6);
@@ -40,13 +40,6 @@ describe('quest content (zones 0-1 are full stories)', () => {
       }
     });
   }
-  it('zones 2-5 quests (item ids only) still resolve to playable steps', () => {
-    for (const q of items.filter((it) => it.game === 'quest' && it.zone >= 2)) {
-      const run = createQuestRun({ quest: q, items, storage: girl(5), stages, now: () => T0 });
-      expect(run.current()).toMatchObject({ index: 0, type: 'minigame' });
-      expect(GAMES[run.current().item.game]).toBeTruthy();
-    }
-  });
 });
 
 describe('quest runner', () => {
