@@ -705,6 +705,31 @@
       "word": "hundred",
       "stage": 5,
       "comment": "two closed syllables (hun-dred); the tagger never reads a final -ed as a syllable, so no segmentation fits"
+    },
+    {
+      "word": "purr",
+      "stage": 7,
+      "comment": "ur + doubled r (UFLI 81); r is never a coda, so no segmentation fits"
+    },
+    {
+      "word": "change",
+      "stage": 11,
+      "comment": "g = /j/ before final e after n (UFLI 117, soft g); no segmentation fits nge"
+    },
+    {
+      "word": "orange",
+      "stage": 11,
+      "comment": "g = /j/ (UFLI 117, soft g) and a = schwa; no segmentation fits"
+    },
+    {
+      "word": "sponge",
+      "stage": 11,
+      "comment": "g = /j/ (UFLI 117, soft g) and o = /ŭ/; no segmentation fits"
+    },
+    {
+      "word": "magician",
+      "stage": 11,
+      "comment": "g = /j/ (soft g) and ci = /sh/ (UFLI 118, ch/ci as /sh/); no segmentation fits"
     }
   ]
 }

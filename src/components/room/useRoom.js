@@ -2,14 +2,19 @@
 //
 //   const r = useRoom(profileId);
 //   r.room, r.selected (uid|null), r.dragging (uid|null), r.canUndo, r.stageRef (attach to the stage element)
+//   r.cam                          the camera (camera.js): the room is three screens wide, she sees one
+//   r.panned, r.markPanned()       has she ever panned the room (the "there is more room" cue goes once she has)
 //   r.pickItem(event, item)        pointerdown on a placed item: tap selects, drag moves it
 //   r.pickTile(event, furnitureId) pointerdown on a drawer tile: drag out places it, tap adds it
 //   r.addTile(furnitureId)         keyboard route for a tile
 //   r.deselect(), r.flip(), r.stash() (back to the drawer), r.undo(), r.setBg(roomId)
 // Every committed change is saved at once (saveRoom), so leaving the screen never loses a layout.
 // Pointer Events on window: one code path for finger, pen and mouse; the stage has touch-action: none.
+// A piece dragged near a screen edge scrolls the room under it (cam.edge); a tapped tile lands mid-screen.
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import { ROOM_H, ROOM_W, furniture, loadRoom, makeItem, saveRoom, snap } from '../../lib/room.js';
+import { furniture, loadRoom, makeItem, saveRoom, snap } from '../../lib/room.js';
+import { profileStore } from '../../lib/store.js';
+import { createCamera } from './camera.js';
 import { say } from '../../lib/audio.js';
 
 const MOVE_PX = 6; // a press that moves less than this is a tap
@@ -25,6 +30,17 @@ export function useRoom(profileId) {
   const undoStack = useRef([]);
   const drag = useRef(null);
   const cleanup = useRef(null);
+  const camRef = useRef(null);
+  if (!camRef.current) camRef.current = createCamera();
+  const cam = camRef.current;
+  const [panned, setPanned] = useState(() => !!profileStore(profileId).get('room-panned', false));
+  const pannedRef = useRef(panned);
+  const markPanned = () => {
+    if (pannedRef.current) return;
+    pannedRef.current = true;
+    setPanned(true);
+    profileStore(profileId).set('room-panned', true);
+  };
 
   const setRoom = (r) => {
     roomRef.current = r;
@@ -37,13 +53,11 @@ export function useRoom(profileId) {
     setRoom(after);
   };
 
-  const toUnits = (cx, cy) => {
-    const rect = stageRef.current.getBoundingClientRect();
-    return { x: ((cx - rect.left) / rect.width) * ROOM_W, y: ((cy - rect.top) / rect.height) * ROOM_H };
-  };
+  const toUnits = (cx, cy) => cam.toUnits(cx, cy);
   const replaceItem = (r, item) => ({ ...r, items: r.items.map((i) => (i.uid === item.uid ? item : i)) });
 
   const stopListening = () => {
+    cam.edgeStop();
     cleanup.current?.();
     cleanup.current = null;
     drag.current = null;
@@ -63,6 +77,7 @@ export function useRoom(profileId) {
   };
 
   const finishDrag = (d) => {
+    cam.eatNext();
     setDragging(null);
     commit(d.before, roomRef.current);
   };
@@ -70,8 +85,14 @@ export function useRoom(profileId) {
   const pickItem = useCallback((e, item) => {
     if (e.button > 0 || drag.current) return;
     e.stopPropagation();
-    const d = { kind: 'item', uid: item.uid, sx: e.clientX, sy: e.clientY, started: false, before: roomRef.current, ox: item.x, oy: item.y, id: e.pointerId };
+    const d = { kind: 'item', uid: item.uid, sx: e.clientX, sy: e.clientY, started: false, before: roomRef.current, ox: item.x, oy: item.y, id: e.pointerId, s: toUnits(e.clientX, e.clientY), cx: e.clientX, cy: e.clientY };
     drag.current = d;
+    // the piece follows the finger in room units, so it stays under it while the room scrolls at the edge
+    const moveTo = () => {
+      const a = toUnits(d.cx, d.cy);
+      const cur = roomRef.current.items.find((i) => i.uid === d.uid);
+      if (cur) setRoom(replaceItem(roomRef.current, snap({ ...cur, x: d.ox + a.x - d.s.x, y: d.oy + a.y - d.s.y })));
+    };
     listen(
       (ev) => {
         if (ev.pointerId !== d.id) return;
@@ -81,10 +102,10 @@ export function useRoom(profileId) {
           setSelected(d.uid);
           setDragging(d.uid);
         }
-        const a = toUnits(ev.clientX, ev.clientY);
-        const s = toUnits(d.sx, d.sy);
-        const cur = roomRef.current.items.find((i) => i.uid === d.uid);
-        if (cur) setRoom(replaceItem(roomRef.current, snap({ ...cur, x: d.ox + a.x - s.x, y: d.oy + a.y - s.y })));
+        d.cx = ev.clientX;
+        d.cy = ev.clientY;
+        moveTo();
+        cam.edge(ev.clientX, moveTo);
       },
       (ev, cancelled) => {
         if (ev.pointerId !== d.id) return;
@@ -96,6 +117,8 @@ export function useRoom(profileId) {
     );
   }, []);
 
+  // Where a tapped tile lands: around the middle of the screen (a spread of +-240 units so pieces do not stack).
+  const dropX = (n) => cam.centre() - 240 + ((n * 137) % 480);
   const addAt = (furnId, x, y) => {
     const r = roomRef.current;
     const item = makeItem(r, furnId, x, y);
@@ -127,10 +150,16 @@ export function useRoom(profileId) {
           setSelected(d.uid);
           setDragging(d.uid);
         }
-        const f = furniture(d.furnId);
-        const p = toUnits(ev.clientX, ev.clientY);
-        const cur = roomRef.current.items.find((i) => i.uid === d.uid);
-        if (cur) setRoom(replaceItem(roomRef.current, snap({ ...cur, x: p.x, y: p.y + f.h / 2 })));
+        d.cx = ev.clientX;
+        d.cy = ev.clientY;
+        const moveTo = () => {
+          const f = furniture(d.furnId);
+          const p = toUnits(d.cx, d.cy);
+          const cur = roomRef.current.items.find((i) => i.uid === d.uid);
+          if (cur) setRoom(replaceItem(roomRef.current, snap({ ...cur, x: p.x, y: p.y + f.h / 2 })));
+        };
+        moveTo();
+        cam.edge(ev.clientX, moveTo);
       },
       (ev, cancelled) => {
         if (ev.pointerId !== d.id) return;
@@ -138,9 +167,8 @@ export function useRoom(profileId) {
         if (d.started) {
           if (cancelled) { setRoom(d.before); setDragging(null); setSelected(null); } else finishDrag(d);
         } else if (!cancelled) {
-          // A tap: the piece appears in the middle of the floor, a little apart from the last one.
-          const n = roomRef.current.items.length;
-          const added = addAt(d.furnId, 260 + ((n * 137) % 480), 540);
+          // A tap: the piece appears in the middle of the floor she can see, a little apart from the last one.
+          const added = addAt(d.furnId, dropX(roomRef.current.items.length), 540);
           if (added) { commit(d.before, added.next); setSelected(added.item.uid); }
         }
       },
@@ -150,7 +178,7 @@ export function useRoom(profileId) {
   // Keyboard (Enter/Space on a tile fires click with detail 0): the same as a tap.
   const addTile = (furnId) => {
     const before = roomRef.current;
-    const added = addAt(furnId, 260 + ((before.items.length * 137) % 480), 540);
+    const added = addAt(furnId, dropX(before.items.length), 540);
     if (added) { commit(before, added.next); setSelected(added.item.uid); }
   };
 
@@ -180,5 +208,5 @@ export function useRoom(profileId) {
     if (r.bg !== bg) commit(r, { ...r, bg });
   };
 
-  return { room, selected, dragging, canUndo: undoDepth > 0, stageRef, pickItem, pickTile, addTile, deselect, flip, stash, undo, setBg };
+  return { room, selected, dragging, canUndo: undoDepth > 0, stageRef, cam, panned, markPanned, pickItem, pickTile, addTile, deselect, flip, stash, undo, setBg };
 }

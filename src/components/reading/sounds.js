@@ -1,7 +1,8 @@
 // Grapheme sounds for sound-it-out (BP-D hint 2 and tap-for-help): what the voice says for each grapheme, and the
 // sequence runner that lights one grapheme at a time while its sound plays.
-// shortcut: the device voice cannot say a bare phoneme, so each sound is a spelling the voice reads close to it
-// ("sss", "ih", "buh"). Replace with recorded phoneme clips when the audio pipeline (PLAN T3.4) makes them.
+// Each grapheme plays its recorded clip (soundClip: "g:sh" in lib/voice-index.json, Jessica saying "Shhh, like in
+// ship." the audition's "words" pattern, art/pipeline/voice_lines.mjs). SOUND is the device-voice fallback: it cannot
+// say a bare phoneme, so each sound is a spelling the voice reads close to it ("sss", "ih", "buh").
 import { sayAndWait } from '../../lib/audio.js';
 
 const SOUND = {
@@ -30,6 +31,13 @@ export function soundOf(span, word = '') {
   return span.g.replace(/[^a-z]/gi, '') || null;
 }
 
+/** The recorded clip for one span ('g:sh', 'g:y-vowel-ee'), or null for a whole-word span (a heart word). */
+export function soundClip(span, word = '') {
+  const finalY = span.g === 'y' && word.length > 1 && span.idx?.[0] === word.length - 1;
+  if (span.g === 'y-vowel' || finalY) return word.length > 3 ? 'g:y-vowel-ee' : 'g:y-vowel-eye';
+  return SOUND[span.g] ? `g:${span.g}` : null;
+}
+
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const LIT_MIN_MS = 450;
 
@@ -44,7 +52,7 @@ export async function soundOut(word, spans, { onLight, alive = () => true, gap =
     if (!s) continue;
     onLight?.(k);
     // each grapheme stays lit long enough to see, even when the voice is fast or missing
-    await Promise.all([sayAndWait(s, { rate: 0.75 }), pause(LIT_MIN_MS)]);
+    await Promise.all([sayAndWait(s, { rate: 0.75, clip: soundClip(spans[k], word) }), pause(LIT_MIN_MS)]);
     await pause(gap);
   }
   if (alive()) onLight?.(null);

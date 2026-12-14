@@ -10,6 +10,9 @@ import { LIMIT_OPTIONS, getSettings, saveSettings } from '../lib/settings.js';
 import { NAME_MAX, canAddProfile, deleteProfile, getRecipe, listProfiles, renameProfile } from '../lib/profiles.js';
 import { extendToday, timeToday } from '../lib/useDailyTimer.js';
 import { resetPlacement } from './Placement.jsx';
+import { FamilyPanel } from '../components/parent/FamilyPanel.jsx';
+import { MusicPanel } from '../components/parent/MusicPanel.jsx';
+import { VoicePanel } from '../components/parent/VoicePanel.jsx';
 import '../styles/parent.css';
 
 export const meta = { id: 'parent', needsParent: true };
@@ -151,11 +154,17 @@ export default function Parent() {
             </div>
           </section>
 
+          <MusicPanel />
+
+          <VoicePanel />
+
           <section class="panel">
             <h2 class="panel-title">Parent PIN</h2>
             {pinDone && <p class="panel-note" role="status">The new PIN is saved.</p>}
             <button type="button" class="pill-btn" onClick={() => { setPinDone(false); setChangingPin(true); }}>Change PIN</button>
           </section>
+
+          <FamilyPanel />
 
           {/* T6.1: per-girl charts by day / week / month from engine/history.js go here. */}
           <section class="panel panel-soon">

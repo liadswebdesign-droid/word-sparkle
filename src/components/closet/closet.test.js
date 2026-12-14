@@ -43,8 +43,9 @@ describe('closet undo/redo', () => {
 });
 
 describe('closet catalog', () => {
-  it('has the five categories, each with a spoken name, covering every recipe field but pet', () => {
-    expect(CATEGORIES.map((c) => c.field)).toEqual(['skin', 'hair', 'hairColor', 'outfit', 'face']);
+  it('has the five basic categories and the seven wearable tabs, each with a spoken name, covering every recipe field but pet', () => {
+    expect(CATEGORIES.map((c) => c.field)).toEqual(['skin', 'hair', 'hairColor', 'outfit', 'face',
+      'hat', 'glasses', 'vest', 'pants', 'shoes', 'necklace', 'bracelets']);
     for (const c of CATEGORIES) expect(c.say).toBeTruthy();
   });
 
@@ -69,7 +70,9 @@ describe('closet catalog', () => {
     const sister = addProfile('Pip').id;
     const before = getRecipe(sister);
     const stored = saveLook(me, { skin: 'espresso', hair: 'buns', hairColor: 'unicorn', outfit: 'witch', face: 'giggle', junk: 1, v: 9 });
-    const want = { v: 2, skin: 'espresso', hair: 'buns', hairColor: 'unicorn', outfit: 'witch', face: 'giggle', pet: null };
+    // no hat key + the witch outfit: the witch hat stays on (the pre-slot recipe migration, avatar/wear.test.js)
+    const want = { v: 2, skin: 'espresso', hair: 'buns', hairColor: 'unicorn', outfit: 'witch', face: 'giggle',
+      hat: 'witch', glasses: null, vest: null, pants: null, shoes: null, necklace: null, bracelets: null, pet: null };
     expect(stored).toEqual(want);
     expect(profileStore(me).get('recipe', null)).toEqual(want); // the stored JSON itself, not just the read-back
     expect(normalizeRecipeV2(profileStore(me).get('recipe', null))).toEqual(want);

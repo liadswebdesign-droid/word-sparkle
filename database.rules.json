@@ -1,0 +1,338 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "families": {
+      "$fid": {
+        "meta": {
+          ".read": "(auth != null && root.child('families').child($fid).child('devices').child(auth.uid).exists())",
+          ".write": "auth != null && $fid.matches(/^f[0-9a-f]{32}$/) && !data.exists() && newData.exists() && newData.parent().child('devices').child(auth.uid).exists() && newData.parent().child('pkeys').exists()",
+          ".validate": "newData.hasChildren(['v', 'by', 't'])",
+          "v": {
+            ".validate": "newData.val() === 1"
+          },
+          "by": {
+            ".validate": "newData.val() === auth.uid"
+          },
+          "t": {
+            ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() >= now - 300000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "pkeys": {
+          "$pk": {
+            ".write": "auth != null && !data.exists() && newData.exists() && $pk.matches(/^[0-9a-f]{64}$/) && ((!root.child('families').child($fid).child('meta').exists() && newData.parent().parent().child('meta').child('by').val() === auth.uid) || (auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('role').val() === 'parent'))",
+            ".validate": "newData.val() === true"
+          }
+        },
+        "devices": {
+          "$uid": {
+            ".read": "auth != null && (auth.uid === $uid || (auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('role').val() === 'parent'))",
+            ".write": "auth != null && auth.uid === $uid && $fid.matches(/^f[0-9a-f]{32}$/) && newData.parent().parent().child('meta').exists()",
+            ".validate": "newData.hasChildren(['role', 't']) && ((newData.child('role').val() === 'kid' && !newData.hasChild('pk')) || (newData.child('role').val() === 'parent' && newData.hasChild('pk') && !newData.hasChild('kids')))",
+            "role": {
+              ".validate": "newData.val() === 'kid' || newData.val() === 'parent'"
+            },
+            "pk": {
+              ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{64}$/) && newData.parent().parent().parent().child('pkeys').child(newData.val()).exists()"
+            },
+            "kids": {
+              "$kidId": {
+                ".validate": "newData.val() === true && $kidId.matches(/^k[0-9a-hjkmnp-tv-z]{16}$/) && newData.parent().parent().parent().parent().child('kids').child($kidId).exists()"
+              }
+            },
+            "t": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() >= now - 300000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "kids": {
+          ".read": "(auth != null && root.child('families').child($fid).child('devices').child(auth.uid).exists())",
+          "$kidId": {
+            ".write": "auth != null && $kidId.matches(/^k[0-9a-hjkmnp-tv-z]{16}$/) && ((newData.exists() && newData.parent().parent().child('devices').child(auth.uid).child('kids').child($kidId).exists()) || (!newData.exists() && ((auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($kidId).exists()) || (auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('role').val() === 'parent'))))",
+            ".validate": "newData.hasChildren(['nick', 'recipe', 't'])",
+            "nick": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z][A-Za-z0-9 .'-]{0,11}$/)"
+            },
+            "recipe": {
+              ".validate": "newData.hasChildren(['v', 'skin', 'hair', 'hairColor', 'outfit', 'face'])",
+              "v": {
+                ".validate": "newData.val() === 2"
+              },
+              "skin": {
+                ".validate": "newData.isString() && newData.val().matches(/^(caramel|pearl|espresso|golden|rose|cocoa|almond|peach|cinnamon|honey)$/)"
+              },
+              "hair": {
+                ".validate": "newData.isString() && newData.val().matches(/^(wavy|buns|bob|ponytail|braids)$/)"
+              },
+              "hairColor": {
+                ".validate": "newData.isString() && newData.val().matches(/^(licorice|chocolate|chestnut|ginger|butter|platinum|bubblegum|lilac|mint|sky|sorbet|unicorn)$/)"
+              },
+              "outfit": {
+                ".validate": "newData.isString() && newData.val().matches(/^(popstar|hoodie|unicorn|pyjamas|witch|ballet)$/)"
+              },
+              "face": {
+                ".validate": "newData.isString() && newData.val().matches(/^(happy|oops|giggle|wow|wink|proud)$/)"
+              },
+              "hat": {
+                ".validate": "newData.isString() && newData.val().matches(/^(witch|beret|cap|flowers|bunny|beanie|sunhat|bow|bucket|crown|unicorn|tiara)$/)"
+              },
+              "glasses": {
+                ".validate": "newData.isString() && newData.val().matches(/^(round|heart|star|cateye|square|oval|shades|dotty|flower|heartshades|butterfly|starshades)$/)"
+              },
+              "vest": {
+                ".validate": "newData.isString() && newData.val().matches(/^(denim|puffer|knit|fluffy|stripes|waistcoat|sporty|flowers|plaid|sequins|rainbow|unicorn)$/)"
+              },
+              "pants": {
+                ".validate": "newData.isString() && newData.val().matches(/^(jeans|leggings|cargo|stripes|dots|flares|joggers|hearts|checks|sequins|rainbow|galaxy)$/)"
+              },
+              "shoes": {
+                ".validate": "newData.isString() && newData.val().matches(/^(sneakers|boots|flats|rainboots|maryjanes|hightops|sandals|snowboots|cowgirl|skates|glitter|lightup)$/)"
+              },
+              "necklace": {
+                ".validate": "newData.isString() && newData.val().matches(/^(pearls|heart|star|beads|daisies|bell|shell|strawberry|leaves|gem|crystal|medal)$/)"
+              },
+              "bracelets": {
+                ".validate": "newData.isString() && newData.val().matches(/^(friendship|bangles|hearts|pearls|daisies|jelly|sweatband|beads|scrunchie|cuffs|rainbow|stars)$/)"
+              },
+              "pet": {
+                ".validate": "newData.isString() && newData.val().matches(/^(kitty|puppy|bunny|dragon)$/)"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "t": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() >= now - 300000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "homes": {
+          ".read": "(auth != null && root.child('families').child($fid).child('devices').child(auth.uid).exists())",
+          "$kidId": {
+            ".write": "(auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($kidId).exists()) || (!newData.exists() && (auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('role').val() === 'parent'))",
+            ".validate": "newData.hasChildren(['v', 'bg', 't'])",
+            "v": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 99 && newData.val() % 1 === 0"
+            },
+            "bg": {
+              ".validate": "newData.isString() && newData.val().matches(/^(bedroom|bakery|magic-school)$/)"
+            },
+            "items": {
+              "$i": {
+                ".validate": "$i.matches(/^[0-9]{1,2}$/) && newData.hasChildren(['id', 'x', 'y', 'flip'])",
+                "uid": {
+                  ".validate": "newData.isString() && newData.val().matches(/^i[0-9]{1,4}$/)"
+                },
+                "id": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(bed|egg-chair|vanity|wardrobe|bookshelf|rug|desk|beanbag|toy-chest|nightlight|pet-bed|plant|nightlight-lantern|rug-mint|beanbag-bun|toy-chest-gift|pet-bed-pond|vanity-star|wardrobe-gig|beanbag-sky|bookshelf-magic|plant-blossom|egg-chair-picnic|desk-lemon)$/)"
+                },
+                "x": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+                },
+                "y": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+                },
+                "z": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"
+                },
+                "flip": {
+                  ".validate": "newData.isBoolean()"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            },
+            "t": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() >= now - 300000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "presence": {
+          "$roomKidId": {
+            ".read": "(auth != null && root.child('families').child($fid).child('devices').child(auth.uid).exists())",
+            "$kidId": {
+              ".write": "((auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($kidId).exists()) && (!newData.exists() || root.child('families').child($fid).child('kids').child($roomKidId).exists())) || (!newData.exists() && (auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('role').val() === 'parent'))",
+              ".validate": "newData.hasChildren(['x', 'y', 'expr', 'recipe', 't'])",
+              "x": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+              },
+              "y": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+              },
+              "expr": {
+                ".validate": "newData.isString() && newData.val().matches(/^(happy|oops|giggle|wow|wink|proud)$/)"
+              },
+              "recipe": {
+                ".validate": "newData.hasChildren(['v', 'skin', 'hair', 'hairColor', 'outfit', 'face'])",
+                "v": {
+                  ".validate": "newData.val() === 2"
+                },
+                "skin": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(caramel|pearl|espresso|golden|rose|cocoa|almond|peach|cinnamon|honey)$/)"
+                },
+                "hair": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(wavy|buns|bob|ponytail|braids)$/)"
+                },
+                "hairColor": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(licorice|chocolate|chestnut|ginger|butter|platinum|bubblegum|lilac|mint|sky|sorbet|unicorn)$/)"
+                },
+                "outfit": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(popstar|hoodie|unicorn|pyjamas|witch|ballet)$/)"
+                },
+                "face": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(happy|oops|giggle|wow|wink|proud)$/)"
+                },
+                "hat": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(witch|beret|cap|flowers|bunny|beanie|sunhat|bow|bucket|crown|unicorn|tiara)$/)"
+                },
+                "glasses": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(round|heart|star|cateye|square|oval|shades|dotty|flower|heartshades|butterfly|starshades)$/)"
+                },
+                "vest": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(denim|puffer|knit|fluffy|stripes|waistcoat|sporty|flowers|plaid|sequins|rainbow|unicorn)$/)"
+                },
+                "pants": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(jeans|leggings|cargo|stripes|dots|flares|joggers|hearts|checks|sequins|rainbow|galaxy)$/)"
+                },
+                "shoes": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(sneakers|boots|flats|rainboots|maryjanes|hightops|sandals|snowboots|cowgirl|skates|glitter|lightup)$/)"
+                },
+                "necklace": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(pearls|heart|star|beads|daisies|bell|shell|strawberry|leaves|gem|crystal|medal)$/)"
+                },
+                "bracelets": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(friendship|bangles|hearts|pearls|daisies|jelly|sweatband|beads|scrunchie|cuffs|rainbow|stars)$/)"
+                },
+                "pet": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(kitty|puppy|bunny|dragon)$/)"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              },
+              "t": {
+                ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() >= now - 300000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "gifts": {
+          "$toKid": {
+            ".read": "(auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($toKid).exists())",
+            ".indexOn": [
+              "ts"
+            ],
+            "$id": {
+              ".write": "(!data.exists() && newData.exists() && $id.matches(/^[-0-9A-Za-z_]{20}$/) && newData.child('from').isString() && newData.child('from').val().matches(/^k[0-9a-hjkmnp-tv-z]{16}$/) && (auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child(newData.child('from').val()).exists()) && newData.child('from').val() !== $toKid && root.child('families').child($fid).child('kids').child($toKid).exists()) || (data.exists() && !newData.exists() && ((auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($toKid).exists()) || (auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('role').val() === 'parent')))",
+              ".validate": "newData.hasChildren(['from', 'ts']) && newData.hasChild('itemId')",
+              "from": {
+                ".validate": "newData.isString() && newData.val().matches(/^k[0-9a-hjkmnp-tv-z]{16}$/)"
+              },
+              "ts": {
+                ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() >= now - 300000"
+              },
+              "itemId": {
+                ".validate": "newData.isString() && newData.val().matches(/^(nightlight-lantern|rug-mint|beanbag-bun|toy-chest-gift|pet-bed-pond|vanity-star|wardrobe-gig|beanbag-sky|bookshelf-magic|plant-blossom|egg-chair-picnic|desk-lemon|bakery|magic-school|wear-hat-crown|wear-hat-unicorn|wear-hat-tiara|wear-glasses-heartshades|wear-glasses-butterfly|wear-glasses-starshades|wear-vest-sequins|wear-vest-rainbow|wear-vest-unicorn|wear-pants-sequins|wear-pants-rainbow|wear-pants-galaxy|wear-shoes-skates|wear-shoes-glitter|wear-shoes-lightup|wear-necklace-gem|wear-necklace-crystal|wear-necklace-medal|wear-bracelets-cuffs|wear-bracelets-rainbow|wear-bracelets-stars)$/)"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "msgs": {
+          "$toKid": {
+            ".read": "(auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($toKid).exists())",
+            ".indexOn": [
+              "ts"
+            ],
+            "$id": {
+              ".write": "(!data.exists() && newData.exists() && $id.matches(/^[-0-9A-Za-z_]{20}$/) && newData.child('from').isString() && newData.child('from').val().matches(/^k[0-9a-hjkmnp-tv-z]{16}$/) && (auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child(newData.child('from').val()).exists()) && newData.child('from').val() !== $toKid && root.child('families').child($fid).child('kids').child($toKid).exists()) || (data.exists() && !newData.exists() && ((auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($toKid).exists()) || (auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('role').val() === 'parent')))",
+              ".validate": "newData.hasChildren(['from', 'ts']) && (newData.hasChild('phraseId') || newData.hasChild('stickerId'))",
+              "from": {
+                ".validate": "newData.isString() && newData.val().matches(/^k[0-9a-hjkmnp-tv-z]{16}$/)"
+              },
+              "ts": {
+                ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() >= now - 300000"
+              },
+              "phraseId": {
+                ".validate": "newData.isString() && newData.val().matches(/^(hi|bye|yes|no|come-play|come-see-my-room|i-am-coming|wait-for-me|look|thank-you|i-love-it|wow|fun|you-are-the-best|i-got-a-gift|a-gift-for-you|lets-dance|lets-jump|lets-sing|lets-read|good-night|good-morning|hug|miss-you)$/)"
+              },
+              "stickerId": {
+                ".validate": "newData.isString() && newData.val().matches(/^(heart|star|rainbow|unicorn|cake|music|flower|sparkle|smile|giggle|wave|gift)$/)"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "progress": {
+          ".read": "(auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('role').val() === 'parent')",
+          "$kidId": {
+            "$date": {
+              "$uid": {
+                ".write": "(auth != null && auth.uid === $uid && (auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($kidId).exists())) || (!newData.exists() && (auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('role').val() === 'parent'))",
+                ".validate": "$date.matches(/^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/) && newData.hasChildren(['date', 'wordsMastered', 'minutes', 'items', 'firstTry', 'hints']) && newData.child('date').val() === $date",
+                "date": {
+                  ".validate": "newData.isString()"
+                },
+                "stage": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 11 && newData.val() % 1 === 0"
+                },
+                "wordsMastered": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000 && newData.val() % 1 === 0"
+                },
+                "minutes": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1440"
+                },
+                "items": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000 && newData.val() % 1 === 0"
+                },
+                "firstTry": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000 && newData.val() % 1 === 0"
+                },
+                "hints": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"
+                },
+                "realAcc": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                },
+                "nonsenseAcc": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+                },
+                "hardest": {
+                  "$i": {
+                    ".validate": "$i.matches(/^[0-4]$/) && newData.isString() && newData.val().matches(/^[a-z0-9][a-z0-9-]{0,47}$/)"
+                  }
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

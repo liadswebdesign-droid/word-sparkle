@@ -4,6 +4,7 @@
 // (rewards.onQuestDone grants it), so leaving never loses it. Reusable: the quest screen shows it after a first finish.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { artOf } from '../../lib/room.js';
+import { wearArt } from '../../lib/shop.js';
 import { say } from '../../lib/audio.js';
 import { play } from '../../lib/sfx.js';
 import { Icon, Twinkle } from '../Icon.jsx';
@@ -31,7 +32,7 @@ function Box() {
 
 export function GiftReveal({ gift, onDone }) {
   const [open, setOpen] = useState(false);
-  const art = artOf(gift);
+  const art = gift?.kind === 'wear' ? wearArt(gift.id) : artOf(gift);
   const btn = useRef(null);
   useEffect(() => { btn.current?.focus?.(); }, []);
   if (!art) return null;
@@ -53,7 +54,7 @@ export function GiftReveal({ gift, onDone }) {
           <Box />
         </button>
         {open && (
-          <div class={`gift-prize ${art.room ? 'is-room' : ''}`}>
+          <div class={`gift-prize ${art.room ? 'is-room' : ''} ${art.wear ? 'is-wear' : ''}`}>
             <img src={`${BASE}${art.src}`} alt={art.label} draggable={false} style={art.filter ? { filter: art.filter } : undefined} />
           </div>
         )}

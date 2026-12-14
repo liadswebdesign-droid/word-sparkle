@@ -14,7 +14,7 @@ import { createContext } from 'preact';
 import { useContext, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { AvatarImg } from '../components/AvatarImg.jsx';
 import { Twinkle } from '../components/Icon.jsx';
-import { say, sayAndWait, hush, unlockAudio } from '../lib/audio.js';
+import { say, sayAndWait, hush, unlockAudio, preloadItem, preloadVoice } from '../lib/audio.js';
 import { play } from '../lib/sfx.js';
 import { CELEBRATIONS, CELEBRATION_SOUND, pickCelebration } from './celebrations.js';
 import { createLadder, ladderWrong, ladderNextRound, ladderResult, STEPS } from './ladder.js';
@@ -83,6 +83,9 @@ export function useGame({ item, onResult, hint, onNext, prompt, sayPrompt, total
     live.current = true;
     if (sayPrompt) run(sayPrompt);
     else if (prompt) say(prompt);
+    // fetch this item's words, sounds and the praise lines now, so a hint or a right pick speaks at once
+    preloadItem(item, prompt);
+    preloadVoice([...CONFIRM, ...Object.values(PRAISE), LOOK_AGAIN]);
     return () => {
       live.current = false;
       runId.current++;
@@ -203,8 +206,11 @@ function avatarSize() {
   return Math.round(Math.max(220, Math.min(330, h * 0.4)));
 }
 
-/** Layout + reactions. Children are the game's own panel and choices. */
-export function GameFrame({ f, children }) {
+/**
+ * Layout + reactions. Children are the game's own panel and choices. room: a quest room step, where the room is the
+ * whole screen behind the frame (styles/quest.css .game-frame.is-room): the companion and the avatar stand in front.
+ */
+export function GameFrame({ f, children, room = false }) {
   const { recipe } = usePlayer();
   const size = useMemo(avatarSize, []);
   const expr = f.phase === 'oops' ? 'oops' : f.phase === 'celebrate' || f.phase === 'done' ? 'giggle' : 'happy';
@@ -212,7 +218,7 @@ export function GameFrame({ f, children }) {
   return (
     <div
       ref={f.root}
-      class={`game-frame is-${f.phase} ${showKind && !f.show.small ? `game-celebrate-${showKind}` : ''}`}
+      class={`game-frame is-${f.phase} ${room ? 'is-room' : ''} ${showKind && !f.show.small ? `game-celebrate-${showKind}` : ''}`}
       data-step={f.step}
       onPointerDown={() => unlockAudio()}
     >

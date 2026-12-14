@@ -5,16 +5,22 @@
 // shows a half-dressed avatar. Later part swaps replace one layer in place. A hat may rise above the box (up to
 // ~10% of `size`): the box does not clip, so leave that room above it in the layout. `thumb`: draw the small copies
 // in avatar/thumb/ (384 px wide, same canvas and aspect; art/pipeline/closet_thumbs.py) for small pictures such as
-// closet tiles, so the device does not decode 512 x 768 layers to paint a 185 px figure.
+// closet tiles, so the device does not decode 512 x 768 layers to paint a 185 px figure. `blink`: she blinks now and
+// then (an eyelid layer over the face, shown by a CSS animation); pick the face with exprFor(event) (avatar/expr.js).
 import { useRef, useState } from 'preact/hooks';
 import { AVATAR_CANVAS, avatarLayers } from '../avatar/recipe.js';
 import '../avatar/avatar-img.css';
 
 const BASE = import.meta.env.BASE_URL;
 export const thumbFile = (file) => file.replace('avatar/', 'avatar/thumb/');
+export { EXPRESSIONS, exprFor } from '../avatar/expr.js';
 
-export function AvatarImg({ recipe, expr, size = 600, lazy = false, thumb = false, class: cls = '', title }) {
-  const layers = avatarLayers(recipe, expr);
+export function AvatarImg({ recipe, expr, size = 600, lazy = false, thumb = false, blink = false, class: cls = '', title }) {
+  const layers = avatarLayers(recipe, expr, { blink });
+  // Blink: the closed-eyelid layer is always loaded but hidden; a CSS animation shows it for ~140 ms every few
+  // seconds (no timers, no re-renders). Each avatar gets its own rhythm so two girls never blink in step.
+  const rhythm = useRef(null);
+  if (blink && !rhythm.current) rhythm.current = { dur: 3.6 + Math.random() * 2.2, delay: -Math.random() * 4 };
   const width = Math.round((size * AVATAR_CANVAS.width) / AVATAR_CANVAS.height);
   // Files that finished (loaded or failed). Once the first full set is in, the avatar stays shown.
   const done = useRef(new Set());
@@ -46,7 +52,9 @@ export function AvatarImg({ recipe, expr, size = 600, lazy = false, thumb = fals
           src={BASE + (thumb ? thumbFile(file) : file)}
           width={width}
           height={height ? Math.round((size * height) / AVATAR_CANVAS.height) : size}
-          style={top ? { top: `${(100 * top) / AVATAR_CANVAS.height}%`, height: `${(100 * height) / AVATAR_CANVAS.height}%` } : undefined}
+          class={kind === 'blink' ? 'avatar-blink' : undefined}
+          style={top ? { top: `${(100 * top) / AVATAR_CANVAS.height}%`, height: `${(100 * height) / AVATAR_CANVAS.height}%` }
+            : kind === 'blink' ? { animationDuration: `${rhythm.current.dur}s`, animationDelay: `${rhythm.current.delay}s` } : undefined}
           alt=""
           draggable={false}
           decoding="async"

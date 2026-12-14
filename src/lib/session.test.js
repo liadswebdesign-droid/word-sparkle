@@ -140,3 +140,20 @@ describe('session level signal', () => {
     expect(s.cap()).toBe(2);
   });
 });
+
+describe('session level-up', () => {
+  it('20 first-try items at her stage level her up once; the next pool is the new stage', () => {
+    const { s } = make();
+    s.startAt(1);
+    const it1 = items.find((it) => it.id === 'fx-rp-ship');
+    const stage = it1.stage;
+    s.learner.setStage(stage);
+    const ups = [];
+    for (let i = 0; i < 20; i++) {
+      const e = s.finish({ ...it1, id: 'lv' + i }, easy);
+      if (e.levelUp) ups.push(e.levelUp);
+    }
+    expect(ups).toEqual([{ from: stage, to: stage + 1 }]);
+    expect(s.learner.getStage()).toBe(stage + 1);
+  });
+});

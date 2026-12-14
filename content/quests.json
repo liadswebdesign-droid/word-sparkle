@@ -1,17 +1,2633 @@
 {
-  "_comment": "Quests for zones 0-5 (PLAN T3.7, T4.1): each follows content/story.md. A step is an item id (a minigame) or a story step object (dialogue, read-sign, pick-object, magic-word); README \"Quest steps\".",
+  "_comment": "Quests for zones 0-5 (PLAN T3.7, T4.1; docs/escape-quests.md \"Quest formats\"): each follows content/story.md and is one of six formats (show night, treasure hunt, escape room, detective, errand, recipe). A step is an item id (a minigame) or a story/room step object; README \"Quest steps\" and \"Room steps\".",
   "items": [
-    {"id":"quest-z0-lanterns","zone":0,"kind":"real","game":"quest","src":"new","title":"Tap, tap, tap!","steps":[{"type":"dialogue","speaker":"unicorn","say":"Oh no, the letter lanterns have all gone dark! The Muddler has been napping inside them. Every sound you find lights one up again."},"z0-hp-a","z0-hp-m",{"type":"magic-word","id":"tip-out","say":"The Muddler is curled up asleep in a lantern. Which spell makes it lean over, so the Muddler rolls out?","target":"muddler","choices":["tip","sit","nap"],"answer":"tip","effects":{"tip":"tip","sit":"squash","nap":"sleep"},"oops":{"sit":"The Muddler sits down even more. Squish!","nap":"Zzz. Now it is sleeping even deeper!"},"pattern":"short-i"},"z0-hp-s","z0-hp-t",{"type":"read-sign","id":"pan-sign","say":"The Muddler swapped the signs! Read this sign. Where does it go?","text":"a pan","pictures":["🍳","🗺️","🏮"],"picture":"🍳","pattern":"short-a"},"z0-rp-map"],"reward":3,"payoff":{"speaker":"muddler","say":"Yawn! Who lit all the lanterns? I was having such a nice nap in there."}},
-    {"id":"quest-z0-the-map","zone":0,"kind":"real","game":"quest","src":"new","title":"The map","steps":[{"type":"dialogue","speaker":"unicorn","say":"Four lanterns glow! Four more to go. Then you can read the map I left for you."},"z0-hp-p","z0-hp-f",{"type":"pick-object","id":"find-pin","say":"The map needs a pin to hold it up. Read the note, then find it!","text":"the pin","pictures":["📌","🍳","🏮"],"picture":"📌","pattern":"short-i"},"z0-hp-i","z0-hp-n",{"type":"magic-word","id":"nap","say":"The Muddler is yawning on top of the map. Which spell sends it off to sleep?","target":"muddler","choices":["nap","tap","sit"],"answer":"nap","effects":{"nap":"sleep","tap":"hop","sit":"squash"},"oops":{"tap":"Tap, tap! The Muddler bounces. It is not sleepy now!","sit":"The Muddler sits down with a bump. Still awake!"},"pattern":"short-a"},{"type":"read-sign","id":"tap-sign","say":"A sign by the last lantern. Read it. What does it ask you to tap?","text":"Tap the map!","pictures":["🗺️","🍳","📌"],"picture":"🗺️","pattern":"short-a"},"z0-rp-it-is-a-map","z0-ch-sat"],"reward":3,"payoff":{"speaker":"muddler","say":"Tip, tap... tip, tap... I am not cross. I am just very, very sleepy."}},
-    {"id":"quest-z1-bun-hut","zone":1,"kind":"real","game":"quest","src":"new","title":"Fix the bun hut","steps":[{"type":"dialogue","speaker":"friend-1","say":"Help! The Muddler sneaked into the bun hut and mixed up all the words. The hot buns turned into hot mud!"},{"type":"read-sign","id":"bun-sign","say":"Read the sign. Which tray does it go on?","text":"a hot bun","pictures":["🍞","🐟","🧦"],"picture":"🍞","pattern":"short-u"},"z1-rp-a-hot-cup",{"type":"magic-word","id":"hot","say":"Brr, the buns have gone cold. Which spell makes them warm and steamy?","target":"🥐","choices":["hot","hop","nap"],"answer":"hot","effects":{"hot":"steam","hop":"hop","nap":"sleep"},"oops":{"hop":"Hop, hop! The buns jump about. But they are still cold.","nap":"The buns fall asleep. Zzz. Still cold!"},"pattern":"short-o"},"z1-rp-yum-yum",{"type":"dialogue","speaker":"friend-1","say":"Uh-oh. The Muddler put the hats on the wrong pets too! Can you fix the hat?"},"z1-sc-hat","z1-ch-hat","z1-tr-mug-gum",{"type":"pick-object","id":"find-bun","say":"Someone is hungry. Read the note, then find it!","text":"the bun","pictures":["🍞","☕","🎩"],"picture":"🍞","pattern":"short-u"}],"reward":3,"payoff":{"speaker":"muddler","say":"Hee hee, hot mud! Sorry. It all smells so yummy in here. Can I have a bun?"}},
-    {"id":"quest-z1-pet-den","zone":1,"kind":"real","game":"quest","src":"new","title":"The pet den","steps":[{"type":"dialogue","speaker":"friend-2","say":"The pet den is a jumble! The Muddler mixed up the cats, the pigs and the hens. Nobody knows who is who."},"z1-rp-dog",{"type":"pick-object","id":"find-hen","say":"One pet is hiding. Read the note, then find it!","text":"the hen","pictures":["🐔","🐱","🐷"],"picture":"🐔","pattern":"short-e"},"z1-hp-dog",{"type":"magic-word","id":"hop","say":"The pup is fast asleep in its bed. Which spell makes it jump up and down?","target":"🐶","choices":["hop","top","pop"],"answer":"hop","effects":{"hop":"hop","top":"spin","pop":"pop"},"oops":{"top":"The pup spins round like a top. Wheee! But it did not jump.","pop":"Pop! A bubble pops on the pup’s nose."},"pattern":"short-o"},"z1-sc-pig","z1-ch-pig",{"type":"read-sign","id":"cat-sign","say":"Read the sign on the basket. Who does it belong to?","text":"Cats nap here.","pictures":["🐱","🐷","🐔"],"picture":"🐱","pattern":"short-a"},"z1-rd-dog","z1-hk-wet-pet"],"reward":3,"payoff":{"speaker":"muddler","say":"OK, OK, I mixed it all up. I only wanted a hot bun. You saved one for me? Oh, thank you!"}},
-    {"id":"quest-z2-gift-stand","zone":2,"kind":"real","game":"quest","src":"new","title":"Help at the gift stand","steps":[{"type":"dialogue","speaker":"friend-1","say":"Welcome to the gift stand by the frog pond! But the Muddler swapped every gift. A girl asked for a plum... and she got a frog! Ribbit."},{"type":"read-sign","id":"plum-tag","say":"Read the tag on the plum box. What is really inside?","text":"Not a plum! A frog!","pictures":["🐸","🎁","🥁"],"picture":"🐸","pattern":"blend"},"z2-rp-what-is-in-the",{"type":"magic-word","id":"blast","say":"This gift box is shut tight, and something inside goes ribbit. Which spell makes the box pop open?","target":"🎁","choices":["blast","flop","slept"],"answer":"blast","effects":{"blast":"pop","flop":"squash","slept":"sleep"},"oops":{"flop":"The box flops down flat. Squish! Ribbit? It is still shut.","slept":"The box falls asleep. Now the gift inside is snoring too!"},"pattern":"blend"},"z2-sc-gift","z2-ch-gift","z2-rp-get-in-the-cab","z2-hk-crab-cab","z2-tr-stop-red",{"type":"pick-object","id":"find-milk","say":"A cat asked for milk, and the Muddler gave it a drum! Read the note, then find the right gift.","text":"the milk","pictures":["🥛","🥁","🐸"],"picture":"🥛","pattern":"blend"}],"reward":3,"payoff":{"speaker":"muddler","say":"Hee hee! A frog in a plum box! Ribbit! I just love a surprise. OK, OK, every gift is back where it goes. Mostly."}},
-    {"id":"quest-z2-lost-drum","zone":2,"kind":"real","game":"quest","src":"new","title":"The lost drum","steps":[{"type":"dialogue","speaker":"friend-2","say":"My drum! It was right here, and the band’s jam starts soon. No drum, no jam! Can you help me find it?"},"z2-rp-drum",{"type":"read-sign","id":"band-sign","say":"The Muddler moved all the signs around the pond. Read this one. Where does it go?","text":"the band stand","pictures":["🎸","⛺","🛷"],"picture":"🎸","pattern":"blend"},"z2-rd-frog","z2-rp-who-has-the-drum",{"type":"magic-word","id":"jump","say":"The frog is hugging the drum and will not let go. Which spell makes the frog leap up, so the drum drops out?","target":"🐸","choices":["jump","spin","grin"],"answer":"jump","effects":{"jump":"hop","spin":"spin","grin":"glow"},"oops":{"spin":"The frog spins round and round with the drum. Wheee! It is still hugging it.","grin":"The frog gives a big, happy frog grin. It is still hugging the drum!"},"pattern":"blend"},{"type":"pick-object","id":"find-drum","say":"Bonk! The drum fell out and rolled away. Read the note, then find it!","text":"the drum","pictures":["🥁","🐸","⛺"],"picture":"🥁","pattern":"blend"},"z2-sc-flag","z2-ch-flag","z2-jk-drum"],"reward":3,"payoff":{"speaker":"muddler","say":"The frog and I only wanted a little bang on the drum. Here, this is for you: a plum! A real plum this time. Not a frog."}},
-    {"id":"quest-z3-song","zone":3,"kind":"real","game":"quest","src":"new","title":"Fix the song","steps":[{"type":"dialogue","speaker":"friend-3","say":"Our big gig is tonight! But the Muddler mixed up our song. “Sing a song” now says “sink a song”. Glug, glug, glug!"},"z3-sc-ring","z3-ch-ring",{"type":"magic-word","id":"sing","say":"The singer opens her mouth for the big song. Which spell makes her voice shine out?","target":"friend-1","choices":["sing","sink","shush"],"answer":"sing","effects":{"sing":"glow","sink":"shrink","shush":"sleep"},"oops":{"sink":"Glug! She sinks down low, like a ship. She is giggling, though!","shush":"Shhh. It goes so quiet that the whole band nods off. Zzz."},"pattern":"ng"},"z3-rp-let-s-sing-i",{"type":"read-sign","id":"sing-sign","say":"The Muddler stuck a note on the bathtub! Read it. Where does it really go?","text":"Sing, not sink!","pictures":["🎤","🛁","🚢"],"picture":"🎤","pattern":"ng"},{"type":"pick-object","id":"find-bell","say":"The song ends with a big ding, but the Muddler hid the thing that dings. Read the note, then find it!","text":"the bell","pictures":["🔔","🐚","💍"],"picture":"🔔","pattern":"ll"},{"type":"magic-word","id":"bang","say":"The drum is much too quiet for a big gig. Which spell makes it go BOOM?","target":"🥁","choices":["bang","hush","thin"],"answer":"bang","effects":{"bang":"shake","hush":"sleep","thin":"shrink"},"oops":{"hush":"The drum goes so quiet it falls asleep. Snore!","thin":"The drum gets thin, thin, thin. Now it is a pancake drum!"},"pattern":"ng"},"z3-tr-youre-best","z3-jk-rock"],"reward":3,"payoff":{"speaker":"muddler","say":"La la laaa... oops. I can’t sing. Not one bit! That is why I mixed up the song. Sink a song! Hee hee."}},
-    {"id":"quest-z3-dress-shop","zone":3,"kind":"real","game":"quest","src":"new","title":"The dress shop mess","steps":[{"type":"dialogue","speaker":"friend-2","say":"The dress shop is a mess! The Muddler put socks on all the hats. A top hat with a sock on top? Silly!"},"z3-rp-dress",{"type":"magic-word","id":"swish","say":"A sock is stuck on the top hat. Which spell spins the hat round fast, so the sock flies off?","target":"🎩","choices":["swish","shrink","flop"],"answer":"swish","effects":{"swish":"spin","shrink":"shrink","flop":"squash"},"oops":{"shrink":"The hat shrinks to a teeny, tiny hat. The sock is still on it!","flop":"The hat flops down flat. The sock is having a nap on it."},"pattern":"sh"},{"type":"read-sign","id":"hat-sign","say":"The Muddler swapped the shelf signs. Read this one. Which shelf does it go on?","text":"Hats, not socks!","pictures":["🎩","🧦","👗"],"picture":"🎩","pattern":"ck"},"z3-sl-socks","z3-tr-their-hats","z3-rp-which-one-is-my",{"type":"pick-object","id":"find-shell","say":"The pink dress needs its shell button. The Muddler hid it! Read the note, then find it.","text":"a pink shell","pictures":["🐚","🧦","💍"],"picture":"🐚","pattern":"sh"},"z3-sc-shell","z3-ch-shell"],"reward":3,"payoff":{"speaker":"muddler","say":"Socks on hats looked so funny! OK, I put them back. Um... I can’t sing. But can I bang the drum at the gig? I can? BANG! BANG! Thank you, band!"}},
-    {"id":"quest-z4-kites","zone":4,"kind":"real","game":"quest","src":"new","title":"Kite time","steps":[{"type":"dialogue","speaker":"unicorn","say":"The Muddler took my zaps! A zap is a magic e. Without its zap, a kite is just a kit: a box of bits. And a box of bits can’t fly!"},{"type":"magic-word","id":"kite","say":"Here is a kit with no zap. Which spell gives it the magic e and turns it into something that flies?","target":"🧰","choices":["kite","kit","bite"],"answer":"kite","effects":{"kite":"grow","kit":"wobble","bite":"squash"},"oops":{"kit":"It is still a kit. A box of bits does not fly. Clink, clank!","bite":"Chomp! Something takes a bite out of the kit. Still no kite!"},"pattern":"i_e"},"z4-rp-zap-the-kit-is","z4-sc-kite","z4-ch-kite",{"type":"pick-object","id":"find-bike","say":"Kites fly best up on the hill. That is a long way! Read the note, then find a ride.","text":"the bike","pictures":["🚲","🪁","🦴"],"picture":"🚲","pattern":"i_e"},{"type":"read-sign","id":"hill-sign","say":"The Muddler turned the signpost round. Read the sign. Which way should it point?","text":"Kite hill","pictures":["⛰️","🏠","🌊"],"picture":"⛰️","pattern":"i_e"},{"type":"magic-word","id":"cape","say":"Up on the hill, the wind keeps blowing the Muddler’s cap away. Which spell gives the cap its magic e, so it turns into something that stays on?","target":"muddler","choices":["cape","cap","tape"],"answer":"cape","effects":{"cape":"grow","cap":"wobble","tape":"squash"},"oops":{"cap":"Still a cap. Whoosh! The wind takes it again.","tape":"Sticky tape! Now the cap is taped on, and so is one ear. The Muddler does not like that one."},"pattern":"cap-cape"},"z4-tr-kite-up","z4-rp-my-kite-went-up"],"reward":3,"payoff":{"speaker":"muddler","say":"Hmph. I still like caps and kits better. Well... this cape is nice. And kites are nice. A bit nice."}},
-    {"id":"quest-z4-cake","zone":4,"kind":"real","game":"quest","src":"new","title":"Save the cake","steps":[{"type":"dialogue","speaker":"friend-1","say":"It is the unicorn’s birthday party! But the Muddler took the zaps from the cake too. The sign said “a huge cake”... and now it says “a hug cake”!"},{"type":"magic-word","id":"huge","say":"This birthday cake is much too small. Which spell gives it back its zap and makes it big?","target":"🎂","choices":["huge","hug","cube"],"answer":"huge","effects":{"huge":"grow","hug":"squash","cube":"shrink"},"oops":{"hug":"The cake gets a big hug. Squish! Icing on everyone’s nose.","cube":"The cake turns into a teeny cake cube. One bite, and it is gone!"},"pattern":"u_e"},{"type":"read-sign","id":"cake-sign","say":"The cake sign has its zap back. Read it. Where does it go?","text":"a huge cake","pictures":["🎂","🍇","🦴"],"picture":"🎂","pattern":"u_e"},"z4-sc-cake","z4-ch-cake",{"type":"magic-word","id":"note","say":"The birthday song lost its zap. It is just “not, not, not”. Which spell turns it into music we can sing?","target":"🎵","choices":["note","not","nose"],"answer":"note","effects":{"note":"glow","not":"shake","nose":"grow"},"oops":{"not":"Not, not, NOT! The song just shakes its head.","nose":"A big pink nose pops out of the song. Honk, honk!"},"pattern":"o_e"},"z4-tr-whole-cake","z4-sl-rake-cake",{"type":"pick-object","id":"find-plate","say":"Time to cut the cake! It needs something to sit on. Read the note, then find it.","text":"the plate","pictures":["🍽️","🎂","🍇"],"picture":"🍽️","pattern":"a_e"},"z4-rp-it-is-time-for"],"reward":3,"payoff":{"speaker":"muddler","say":"OK, OK, here are all the zaps back. And look! I made a kite of my own. I drew a smile on it. See? It is smiling at you."}},
-    {"id":"quest-z5-picnic","zone":5,"kind":"real","game":"quest","src":"new","title":"The picnic","steps":[{"type":"dialogue","speaker":"friend-3","say":"We are planning a picnic on Ending Island! But snip, snip... the Muddler is cutting the ends off words. Our “jumped” is just “jump”!"},"z5-rp-we-went-on-a","z5-tr-its-picnic",{"type":"magic-word","id":"jumping","say":"The rabbit fell asleep on the picnic rug. Which spell gets it going, hop, hop, hop, all the way to the pond?","target":"🐇","choices":["jumping","resting","landed"],"answer":"jumping","effects":{"jumping":"hop","resting":"sleep","landed":"squash"},"oops":{"resting":"The rabbit keeps on resting. Zzz. What a cozy rug!","landed":"Bump! It landed on the rug, nose first. And it went back to sleep."},"pattern":"-ing"},{"type":"read-sign","id":"fish-sign","say":"Snip! The Muddler cut the ending off this sign, and the unicorn stuck it back on. Read it. Where does it go?","text":"Fishing in the pond","pictures":["🎣","🧺","🌵"],"picture":"🎣","pattern":"-ing"},"z5-sc-fishing","z5-ch-fishing",{"type":"pick-object","id":"find-lemons","say":"The lemons rolled out of the basket! Read the note, then find them.","text":"the lemons","pictures":["🍋","🎃","🧺"],"picture":"🍋","pattern":"syllables"},"z5-sl-hot-mittens","z5-jk-hip-hop"],"reward":4,"payoff":{"speaker":"muddler","say":"Snip, snip... Hmph. A picnic, with everybody on the island. I like picnics too, you know. Snip!"}},
-    {"id":"quest-z5-muddler-gift","zone":5,"kind":"real","game":"quest","src":"new","title":"A gift for the Muddler","steps":[{"type":"dialogue","speaker":"unicorn","say":"I think I know why the Muddler keeps snipping. Nobody asked it to the picnic! Let’s make it a gift and ask it to come."},"z5-rp-what-is-on-my",{"type":"pick-object","id":"find-jacket","say":"The Muddler gets cold at night. What can we give it to keep warm? Read the note, then find it.","text":"a velvet jacket","pictures":["🧥","👗","🎒"],"picture":"🧥","pattern":"syllables"},"z5-sc-jacket","z5-ch-jacket","z5-tr-your-jacket",{"type":"magic-word","id":"puffed","say":"The lemon cupcake came out flat as a plate. Which spell makes it rise up, big and fluffy?","target":"🧁","choices":["puffed","melted","rested"],"answer":"puffed","effects":{"puffed":"grow","melted":"shrink","rested":"sleep"},"oops":{"melted":"It melted into a little lemon puddle. Slurp! Let’s try that again.","rested":"The cupcake rested. It is a very relaxed cupcake, and still flat."},"pattern":"-ed"},"z5-rd-cupcake",{"type":"read-sign","id":"invite","say":"Here is the card for the Muddler. Read it, then tap where it goes, so the Muddler finds it.","text":"Come to the picnic!","pictures":["🚪","🪣","🌵"],"picture":"🚪","pattern":"syllables"},"z5-rp-the-lemon-cupcake-is"],"reward":4,"payoff":{"speaker":"muddler","say":"For me? A velvet jacket AND a lemon cupcake? And I can come to the picnic? I made cupcakes for everybody! I promise not to mix up a thing. Well... maybe one tiny thing."}}
+    {
+      "id": "quest-z0-lanterns",
+      "zone": 0,
+      "kind": "real",
+      "game": "quest",
+      "src": "new",
+      "title": "Tap, tap, tap!",
+      "format": "show",
+      "rooms": {
+        "tower": {
+          "art": "scene-book-tower",
+          "counter": {
+            "x1": 24,
+            "x2": 76,
+            "y": 60
+          },
+          "hotspots": [
+            {
+              "id": "fan",
+              "art": "prop-fan",
+              "x": 31,
+              "y": 52,
+              "name": "the fan",
+              "oops": "Whirr! Just the fan."
+            },
+            {
+              "id": "pan",
+              "art": "prop-pan",
+              "x": 44,
+              "y": 54,
+              "name": "the pan",
+              "oops": "Clang! Just a pan."
+            },
+            {
+              "id": "tin",
+              "art": "prop-tin",
+              "x": 57,
+              "y": 54,
+              "name": "the tin",
+              "oops": "Tink! Just a tin."
+            },
+            {
+              "id": "map",
+              "art": "prop-map",
+              "x": 69,
+              "y": 53,
+              "name": "the map",
+              "oops": "Just a map. Read the card again!"
+            },
+            {
+              "id": "mat",
+              "art": "furn-rug",
+              "x": 49,
+              "y": 84,
+              "size": 2,
+              "name": "the mat",
+              "oops": "A soft mat. Read the card again!"
+            },
+            {
+              "id": "muddler",
+              "art": "char-muddler",
+              "x": 30,
+              "y": 76,
+              "size": 1.1,
+              "name": "the Muddler",
+              "oops": "Zzz... The Muddler is fast asleep."
+            }
+          ]
+        }
+      },
+      "steps": [
+        {
+          "type": "dialogue",
+          "speaker": "unicorn",
+          "say": "Oh no, the lanterns in the book tower went dark! The Muddler mixed up the magic, then fell asleep. Let's put on a little show to wake them up. Read each cue card, then tap!"
+        },
+        {
+          "type": "explore",
+          "id": "cues",
+          "room": "tower",
+          "say": "Showtime! Read the cue card. Then tap what it says.",
+          "finds": [
+            {
+              "id": "fan",
+              "text": "Tap the fan.",
+              "at": "fan",
+              "fx": "spin",
+              "say": "Read the cue card!",
+              "pattern": "short-a"
+            },
+            {
+              "id": "tin",
+              "text": "Tip the tin.",
+              "at": "tin",
+              "fx": "tip",
+              "say": "Next cue card!",
+              "pattern": "short-i"
+            },
+            {
+              "id": "pan",
+              "text": "Tap the pan.",
+              "at": "pan",
+              "fx": "shake",
+              "say": "One more cue card!",
+              "pattern": "short-a"
+            }
+          ]
+        },
+        "z0-rp-i-nap",
+        {
+          "type": "magic-word",
+          "id": "tip-out",
+          "say": "The Muddler is fast asleep on the floor. Which spell makes it lean over and roll, so it wakes up?",
+          "target": "muddler",
+          "choices": [
+            "tip",
+            "sit",
+            "nap"
+          ],
+          "answer": "tip",
+          "effects": {
+            "tip": "tip",
+            "sit": "squash",
+            "nap": "sleep"
+          },
+          "oops": {
+            "sit": "The Muddler sits down even more. Squish!",
+            "nap": "Zzz. Now it is sleeping even deeper!"
+          },
+          "pattern": "short-i"
+        },
+        {
+          "type": "explore",
+          "id": "cues-2",
+          "room": "tower",
+          "say": "The lanterns are waking up! More cue cards.",
+          "finds": [
+            {
+              "id": "mat",
+              "text": "Pat the mat.",
+              "at": "mat",
+              "fx": "hop",
+              "pattern": "short-a"
+            },
+            {
+              "id": "map",
+              "text": "Tap the map.",
+              "at": "map",
+              "fx": "glow",
+              "pattern": "short-a"
+            }
+          ]
+        },
+        "z0-ch-tip",
+        {
+          "type": "follow-directions",
+          "id": "finale",
+          "room": "tower",
+          "say": "The big finish! Read it all, then tap in that order.",
+          "text": "Tap the pan. Tap the fan.",
+          "taps": [
+            "pan",
+            "fan"
+          ],
+          "pattern": "short-a"
+        }
+      ],
+      "reward": 3,
+      "payoff": {
+        "speaker": "muddler",
+        "say": "Yawn! Who lit all the lanterns? I was having such a nice nap in there."
+      }
+    },
+    {
+      "id": "quest-z0-the-map",
+      "zone": 0,
+      "kind": "real",
+      "game": "quest",
+      "src": "new",
+      "title": "The map",
+      "format": "hunt",
+      "rooms": {
+        "tower": {
+          "art": "scene-book-tower",
+          "counter": {
+            "x1": 24,
+            "x2": 76,
+            "y": 60
+          },
+          "hotspots": [
+            {
+              "id": "fan",
+              "art": "prop-fan",
+              "x": 31,
+              "y": 52,
+              "name": "the fan",
+              "oops": "Whirr! Just the fan."
+            },
+            {
+              "id": "pan",
+              "art": "prop-pan",
+              "x": 44,
+              "y": 54,
+              "name": "the pan",
+              "oops": "Clang! Just a pan."
+            },
+            {
+              "id": "tin",
+              "art": "prop-tin",
+              "x": 57,
+              "y": 54,
+              "name": "the tin",
+              "oops": "Tink! Just a tin."
+            },
+            {
+              "id": "map",
+              "art": "prop-map",
+              "x": 69,
+              "y": 53,
+              "name": "the map",
+              "oops": "Just a map. Read the card again!"
+            },
+            {
+              "id": "mat",
+              "art": "furn-rug",
+              "x": 49,
+              "y": 84,
+              "size": 2,
+              "name": "the mat",
+              "oops": "A soft mat. Read the card again!"
+            },
+            {
+              "id": "muddler",
+              "art": "char-muddler",
+              "x": 30,
+              "y": 76,
+              "size": 1.1,
+              "name": "the Muddler",
+              "oops": "Zzz... The Muddler is fast asleep."
+            }
+          ]
+        },
+        "kitchen": {
+          "art": "room-bakery",
+          "hotspots": [
+            {
+              "id": "pot",
+              "art": "prop-pot",
+              "x": 30,
+              "y": 51,
+              "name": "the pot",
+              "oops": "Clang! Just a pot."
+            },
+            {
+              "id": "cup",
+              "art": "prop-cup",
+              "x": 41,
+              "y": 51,
+              "name": "the cup",
+              "oops": "Just a cup. Read the note!"
+            },
+            {
+              "id": "pan",
+              "art": "prop-pan",
+              "x": 53,
+              "y": 52,
+              "name": "the pan",
+              "oops": "The pan!"
+            },
+            {
+              "id": "jam",
+              "art": "prop-jam",
+              "x": 65,
+              "y": 51,
+              "name": "the jam",
+              "oops": "Yum, jam! But read the note."
+            },
+            {
+              "id": "oven",
+              "art": "prop-oven",
+              "x": 33,
+              "y": 78,
+              "size": 1.3,
+              "name": "the oven",
+              "oops": "The oven is warm. Not in there!"
+            },
+            {
+              "id": "buns",
+              "art": "prop-buns",
+              "x": 50,
+              "y": 80,
+              "name": "the buns",
+              "oops": "Buns! Yum. Read the note again."
+            },
+            {
+              "id": "box",
+              "art": "prop-box",
+              "x": 64,
+              "y": 79,
+              "name": "the box",
+              "peek": "🧦",
+              "oops": "A sock pops out of the box!"
+            }
+          ]
+        },
+        "attic": {
+          "art": "room-magic-school",
+          "counter": {
+            "x1": 26,
+            "x2": 74,
+            "y": 58
+          },
+          "hotspots": [
+            {
+              "id": "lantern",
+              "art": "prop-lantern",
+              "x": 32,
+              "y": 48,
+              "name": "the lantern",
+              "oops": "The lantern glows. Read the note!"
+            },
+            {
+              "id": "fan",
+              "art": "prop-fan",
+              "x": 45,
+              "y": 51,
+              "name": "the fan",
+              "oops": "Whirr! Just the fan."
+            },
+            {
+              "id": "hatbox",
+              "art": "prop-hatbox",
+              "x": 58,
+              "y": 51,
+              "name": "the hat box",
+              "peek": "muddler",
+              "oops": "Hee hee! The Muddler was hiding in the hat box!"
+            },
+            {
+              "id": "pan",
+              "art": "prop-pan",
+              "x": 69,
+              "y": 52,
+              "name": "the pan",
+              "oops": "Clang! Just a pan."
+            },
+            {
+              "id": "mat",
+              "art": "furn-rug",
+              "x": 47,
+              "y": 84,
+              "size": 2,
+              "name": "the mat"
+            },
+            {
+              "id": "chest",
+              "art": "furn-toy-chest",
+              "x": 30,
+              "y": 77,
+              "size": 1.3,
+              "name": "the chest",
+              "oops": "The chest is full of toys!"
+            },
+            {
+              "id": "box",
+              "art": "prop-box",
+              "x": 66,
+              "y": 79,
+              "name": "the box",
+              "peek": "🐭",
+              "oops": "A little mouse runs out of the box. Squeak!"
+            }
+          ]
+        }
+      },
+      "things": {
+        "map": {
+          "pic": "🗺️",
+          "art": "prop-map",
+          "name": "the treasure map"
+        },
+        "note": {
+          "pic": "📜",
+          "art": "prop-note",
+          "name": "the next clue"
+        },
+        "pin": {
+          "pic": "📌",
+          "name": "the gold pin"
+        }
+      },
+      "steps": [
+        {
+          "type": "dialogue",
+          "speaker": "unicorn",
+          "say": "I hid a gift for you, and I left a trail of clues. Read each clue to find the way. Shh! The Muddler is tip-tapping about."
+        },
+        "z0-rp-it-is-a-map",
+        {
+          "type": "explore",
+          "id": "start",
+          "room": "tower",
+          "say": "The first clue is a note. Read it, then tap where it says!",
+          "finds": [
+            {
+              "id": "map",
+              "text": "It is in the tin.",
+              "at": "tin",
+              "gives": "map",
+              "pattern": "short-i"
+            }
+          ]
+        },
+        {
+          "type": "go",
+          "id": "to-kitchen",
+          "say": "The map shows three doors. Read the clue. Which door?",
+          "legs": [
+            {
+              "id": "pan-door",
+              "text": "It is in the pan.",
+              "answer": "pan",
+              "pattern": "short-a",
+              "ways": [
+                {
+                  "id": "pan",
+                  "art": "prop-pan",
+                  "to": "kitchen",
+                  "name": "the pan door"
+                },
+                {
+                  "id": "fan",
+                  "art": "prop-fan",
+                  "name": "the fan door",
+                  "oops": "Whirr! The fan door blows you back. Read the clue again!"
+                },
+                {
+                  "id": "tin",
+                  "art": "prop-tin",
+                  "name": "the tin door",
+                  "oops": "The tin door is shut tight. Not this one!"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "explore",
+          "id": "kitchen",
+          "room": "kitchen",
+          "say": "The kitchen! Read the note. Then tap.",
+          "finds": [
+            {
+              "id": "note",
+              "text": "Tip the pan.",
+              "at": "pan",
+              "fx": "tip",
+              "gives": "note",
+              "pattern": "short-i"
+            }
+          ]
+        },
+        {
+          "type": "go",
+          "id": "to-attic",
+          "say": "Up the steps are three more doors. Read the clue!",
+          "legs": [
+            {
+              "id": "fan-door",
+              "text": "Tap the fan.",
+              "answer": "fan",
+              "pattern": "short-a",
+              "ways": [
+                {
+                  "id": "map",
+                  "art": "prop-map",
+                  "name": "the map door",
+                  "oops": "The map door giggles. Not me!"
+                },
+                {
+                  "id": "fan",
+                  "art": "prop-fan",
+                  "to": "attic",
+                  "name": "the fan door"
+                },
+                {
+                  "id": "pan",
+                  "art": "prop-pan",
+                  "name": "the pan door",
+                  "oops": "Clang! That door just goes back to the kitchen."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "explore",
+          "id": "attic",
+          "room": "attic",
+          "say": "The last clue! Read it, and find the gift.",
+          "finds": [
+            {
+              "id": "pin",
+              "text": "Pat the mat.",
+              "at": "mat",
+              "gives": "pin",
+              "pattern": "short-a"
+            }
+          ]
+        },
+        "z0-ch-pin"
+      ],
+      "reward": 3,
+      "payoff": {
+        "speaker": "muddler",
+        "say": "Tip, tap... tip, tap... I am not cross. I am just very, very sleepy."
+      }
+    },
+    {
+      "id": "quest-z1-bun-hut",
+      "zone": 1,
+      "kind": "real",
+      "game": "quest",
+      "src": "new",
+      "title": "Fix the bun hut",
+      "format": "escape",
+      "rooms": {
+        "bakery": {
+          "art": "room-bakery",
+          "hotspots": [
+            {
+              "id": "pot",
+              "art": "prop-pot",
+              "x": 30,
+              "y": 51,
+              "name": "the pot",
+              "oops": "Clang! Just a pot."
+            },
+            {
+              "id": "cup-big",
+              "art": "prop-cup",
+              "x": 41,
+              "y": 50,
+              "size": 1.3,
+              "name": "the big cup",
+              "oops": "Slurp! Just a big cup."
+            },
+            {
+              "id": "cup",
+              "art": "prop-cup",
+              "x": 51,
+              "y": 53,
+              "size": 0.8,
+              "name": "the little cup",
+              "oops": "A little cup. Nothing in it!"
+            },
+            {
+              "id": "pan",
+              "art": "prop-pan",
+              "x": 61,
+              "y": 52,
+              "name": "the pan",
+              "oops": "The pan goes clang!"
+            },
+            {
+              "id": "bag",
+              "pic": "👜",
+              "x": 70,
+              "y": 51,
+              "name": "the bag",
+              "peek": "muddler",
+              "oops": "Hee hee! The Muddler was hiding in the bag!"
+            },
+            {
+              "id": "cat",
+              "art": "prop-kitten",
+              "x": 30,
+              "y": 78,
+              "name": "the cat",
+              "oops": "Meow! The cat wants a nap."
+            },
+            {
+              "id": "box",
+              "art": "prop-box",
+              "x": 42,
+              "y": 80,
+              "name": "the box",
+              "peek": "🧦",
+              "oops": "A sock pops out of the box!"
+            },
+            {
+              "id": "pig",
+              "art": "prop-pig",
+              "x": 55,
+              "y": 78,
+              "name": "the pig",
+              "oops": "Oink! The pig giggles."
+            },
+            {
+              "id": "chest",
+              "art": "furn-toy-chest",
+              "x": 67,
+              "y": 77,
+              "size": 1.25,
+              "name": "the chest",
+              "oops": "The chest is locked tight. It needs a code!"
+            }
+          ]
+        }
+      },
+      "things": {
+        "buns": {
+          "pic": "🍞",
+          "art": "prop-buns",
+          "name": "the buns"
+        },
+        "hat": {
+          "pic": "🎩",
+          "name": "the hat"
+        },
+        "note": {
+          "pic": "📜",
+          "art": "prop-note",
+          "name": "the Muddler's code note"
+        },
+        "jam": {
+          "pic": "🍓",
+          "art": "prop-jam",
+          "name": "the jam"
+        }
+      },
+      "steps": [
+        {
+          "type": "dialogue",
+          "speaker": "friend-1",
+          "say": "Help! The Muddler locked me out of my bun hut and mixed up all the words. My hot buns turned into hot mud! Can you get in?"
+        },
+        {
+          "type": "lock",
+          "id": "door",
+          "lock": "door",
+          "mode": "spell",
+          "say": "The Muddler mixed up the sign on the door. Put the letters back, and the door will open!",
+          "text": "the ___ hut",
+          "answer": "bun",
+          "picture": "🍞",
+          "behind": "bakery",
+          "pattern": "short-u"
+        },
+        {
+          "type": "explore",
+          "id": "room",
+          "room": "bakery",
+          "say": "What a mess! The Muddler hid things and left little notes. Read each note to find them.",
+          "finds": [
+            {
+              "id": "buns",
+              "say": "Where are the buns? Read the note!",
+              "text": "Look in the pot.",
+              "focus": "pot",
+              "at": "pot",
+              "gives": "buns",
+              "pattern": "short-o"
+            },
+            {
+              "id": "hat",
+              "say": "Where is the hat? Read the note!",
+              "text": "The hat is in the box.",
+              "focus": "box",
+              "at": "box",
+              "gives": "hat",
+              "pattern": "short-o"
+            }
+          ]
+        },
+        "z1-sc-hat",
+        {
+          "type": "use-item",
+          "id": "hat-on-cat",
+          "room": "bakery",
+          "say": "Read the note. Then drag the right thing to the right spot!",
+          "text": "Pop the hat on the cat.",
+          "focus": "cat",
+          "thing": "hat",
+          "at": "cat",
+          "oops": {
+            "pig": "The pig in a hat? Oink! It looks so silly. But read the note again."
+          },
+          "pattern": "short-a"
+        },
+        {
+          "type": "use-item",
+          "id": "buns-in-pan",
+          "room": "bakery",
+          "say": "The buns need to go back. Read the note, then drag!",
+          "text": "Pop the buns in the pan.",
+          "focus": "pan",
+          "thing": "buns",
+          "at": "pan",
+          "pattern": "short-a"
+        },
+        {
+          "type": "magic-word",
+          "id": "hot",
+          "say": "Brr, the buns have gone cold. Which spell makes them warm and steamy?",
+          "target": "🍞",
+          "choices": [
+            "hot",
+            "hop",
+            "nap"
+          ],
+          "answer": "hot",
+          "effects": {
+            "hot": "steam",
+            "hop": "hop",
+            "nap": "sleep"
+          },
+          "oops": {
+            "hop": "Hop, hop! The buns jump about. But they are still cold.",
+            "nap": "The buns fall asleep. Zzz. Still cold!"
+          },
+          "pattern": "short-o"
+        },
+        {
+          "type": "follow-directions",
+          "id": "trick",
+          "room": "bakery",
+          "say": "The Muddler giggles: do my trick, and I will give you my code! Read the trick. Then tap.",
+          "text": "Tap the big cup. Tap the pig.",
+          "taps": [
+            "cup-big",
+            "pig"
+          ],
+          "gives": "note",
+          "pattern": "short-i"
+        },
+        {
+          "type": "code",
+          "id": "chest",
+          "lock": "chest",
+          "say": "The jam is in the Muddler's chest! Read the code note. Tap the pictures in that order.",
+          "text": "a cup, a pan, a bun",
+          "order": [
+            "☕",
+            "🍳",
+            "🍞"
+          ],
+          "pictures": [
+            "🍞",
+            "☕",
+            "🎩",
+            "🍳"
+          ],
+          "gives": "jam",
+          "pattern": "short-u"
+        },
+        {
+          "type": "lock",
+          "id": "back-door",
+          "lock": "door",
+          "mode": "password",
+          "say": "The Muddler ran into the back room and shut the door! Read the sign. The word that fits is the password.",
+          "text": "Yum! A hot ___!",
+          "choices": [
+            "bun",
+            "bug",
+            "rug"
+          ],
+          "answer": "bun",
+          "behind": "muddler",
+          "oops": {
+            "bug": "A hot bug? The door says: yuck, no thanks!",
+            "rug": "A hot rug? The door giggles. That is not it!"
+          },
+          "pattern": "short-u"
+        }
+      ],
+      "reward": 3,
+      "payoff": {
+        "speaker": "muddler",
+        "say": "Hee hee, hot mud! Sorry. It all smells so yummy in here. Can I have a bun? With jam?"
+      }
+    },
+    {
+      "id": "quest-z1-pet-den",
+      "zone": 1,
+      "kind": "real",
+      "game": "quest",
+      "src": "new",
+      "title": "The pet den",
+      "format": "detective",
+      "rooms": {
+        "den": {
+          "art": "room-bedroom",
+          "counter": {
+            "x1": 32,
+            "x2": 72,
+            "y": 52
+          },
+          "hotspots": [
+            {
+              "id": "hatbox",
+              "art": "prop-hatbox",
+              "x": 40,
+              "y": 45,
+              "name": "the hat box",
+              "peek": "🧦",
+              "oops": "A sock pops out! Not a cap."
+            },
+            {
+              "id": "cup",
+              "art": "prop-cup",
+              "x": 52,
+              "y": 46,
+              "name": "the cup",
+              "oops": "Just a cup."
+            },
+            {
+              "id": "lamp",
+              "art": "prop-lamp-mint",
+              "x": 63,
+              "y": 45,
+              "name": "the lamp",
+              "oops": "Click! Just a lamp."
+            },
+            {
+              "id": "bed",
+              "art": "furn-pet-bed",
+              "x": 34,
+              "y": 78,
+              "size": 1.4,
+              "name": "the bed"
+            },
+            {
+              "id": "box",
+              "art": "prop-box",
+              "x": 50,
+              "y": 80,
+              "name": "the box",
+              "peek": "🐭",
+              "oops": "A little mouse runs out of the box. Squeak!"
+            },
+            {
+              "id": "dog",
+              "art": "prop-dog",
+              "x": 64,
+              "y": 75,
+              "size": 1.15,
+              "name": "the dog",
+              "oops": "Woof! The dog is sad. Where is the cap?"
+            }
+          ]
+        }
+      },
+      "things": {
+        "prints": {
+          "pic": "🐾",
+          "art": "prop-prints",
+          "name": "the muddy prints"
+        },
+        "cap": {
+          "pic": "🧢",
+          "name": "the blue cap"
+        }
+      },
+      "steps": [
+        {
+          "type": "dialogue",
+          "speaker": "friend-2",
+          "say": "My dog had a little blue cap. Now it is gone! Something muddy ran off with it. Can you be a detective? Read the clues!"
+        },
+        {
+          "type": "explore",
+          "id": "look",
+          "room": "den",
+          "say": "Detectives look for clues. Read the note, then tap where it says!",
+          "finds": [
+            {
+              "id": "prints",
+              "text": "Look on the bed.",
+              "at": "bed",
+              "gives": "prints",
+              "pattern": "short-e"
+            }
+          ]
+        },
+        "z1-rd-cat",
+        {
+          "type": "suspect",
+          "id": "who",
+          "say": "Muddy prints! Who took the cap? Read the clues. Then tap who it was.",
+          "text": "It is big. It is in the mud.",
+          "answer": "pig",
+          "gives": "cap",
+          "suspects": [
+            {
+              "id": "kitten",
+              "art": "prop-kitten",
+              "name": "the kitten",
+              "oops": "The kitten is in the mud. But it is not big!"
+            },
+            {
+              "id": "pig",
+              "art": "prop-pig",
+              "name": "the pig"
+            },
+            {
+              "id": "dog",
+              "art": "prop-dog",
+              "name": "the dog",
+              "oops": "The dog is big. But it is not in the mud!"
+            },
+            {
+              "id": "hen",
+              "art": "prop-hen",
+              "name": "the hen",
+              "oops": "The hen is not big, and it is not in the mud."
+            }
+          ],
+          "explain": "The pig has the cap! It was not being bad. It wanted a sun hat for its mud bath. Silly pig!",
+          "pattern": "short-i"
+        },
+        "z1-hk-big-pig",
+        {
+          "type": "magic-word",
+          "id": "big",
+          "say": "Oh no! The pig sat on the cap. Now it is too little for the dog. Which spell fixes it?",
+          "target": "🧢",
+          "choices": [
+            "big",
+            "bug",
+            "bag"
+          ],
+          "answer": "big",
+          "effects": {
+            "big": "grow",
+            "bug": "wobble",
+            "bag": "squash"
+          },
+          "oops": {
+            "bug": "The cap wiggles like a bug. Still too little!",
+            "bag": "The cap squashes flat like a bag. Not that!"
+          },
+          "pattern": "short-i"
+        },
+        {
+          "type": "use-item",
+          "id": "cap-on-dog",
+          "room": "den",
+          "say": "Read the note. Then drag the cap to the right spot!",
+          "text": "Pop the cap on the dog.",
+          "focus": "dog",
+          "thing": "cap",
+          "at": "dog",
+          "oops": {
+            "box": "A cap on a box? Silly! Read it again.",
+            "bed": "A cap on the bed? Read the note again."
+          },
+          "pattern": "short-o"
+        }
+      ],
+      "reward": 3,
+      "payoff": {
+        "speaker": "muddler",
+        "say": "OK, OK, I mixed it all up. I only wanted a hot bun. You saved one for me? Oh, thank you!"
+      }
+    },
+    {
+      "id": "quest-z2-gift-stand",
+      "zone": 2,
+      "kind": "real",
+      "game": "quest",
+      "src": "new",
+      "title": "Help at the gift stand",
+      "format": "errand",
+      "rooms": {
+        "pond": {
+          "art": "scene-frog-pond",
+          "hotspots": [
+            {
+              "id": "gift-red",
+              "art": "prop-gift-red",
+              "x": 30,
+              "y": 55,
+              "name": "the red gift"
+            },
+            {
+              "id": "gift-mint",
+              "art": "prop-gift-mint",
+              "x": 42,
+              "y": 56,
+              "name": "the mint gift"
+            },
+            {
+              "id": "nest",
+              "art": "prop-nest",
+              "x": 55,
+              "y": 53,
+              "name": "the nest",
+              "oops": "Tweet! Just eggs in the nest."
+            },
+            {
+              "id": "log",
+              "art": "prop-log",
+              "x": 67,
+              "y": 62,
+              "size": 1.2,
+              "name": "the log"
+            },
+            {
+              "id": "crab",
+              "art": "prop-crab",
+              "x": 30,
+              "y": 80,
+              "name": "the crab",
+              "oops": "Snap, snap! The crab waves."
+            },
+            {
+              "id": "cat",
+              "art": "prop-kitten",
+              "x": 43,
+              "y": 79,
+              "name": "the cat",
+              "oops": "Meow!"
+            },
+            {
+              "id": "frog",
+              "art": "prop-frog",
+              "x": 56,
+              "y": 80,
+              "name": "the frog",
+              "oops": "Ribbit!"
+            },
+            {
+              "id": "duck",
+              "art": "prop-duck",
+              "x": 68,
+              "y": 79,
+              "name": "the duck",
+              "oops": "Quack! The duck has a gift already."
+            }
+          ]
+        }
+      },
+      "things": {
+        "plum": {
+          "pic": "🍑",
+          "art": "prop-plum",
+          "name": "the plum"
+        },
+        "milk": {
+          "pic": "🥛",
+          "art": "prop-milk",
+          "name": "the milk"
+        },
+        "flag": {
+          "pic": "🚩",
+          "art": "prop-flag",
+          "name": "the flag"
+        }
+      },
+      "steps": [
+        {
+          "type": "dialogue",
+          "speaker": "friend-3",
+          "say": "The Muddler mixed up my gift stand! Every pal at the pond gets a gift. Can you help me find them and hand them out?"
+        },
+        {
+          "type": "magic-word",
+          "id": "lift",
+          "say": "The gift stand fell over with a flop! Which spell lifts it back up?",
+          "target": "🎁",
+          "art": "prop-gift-red",
+          "choices": [
+            "lift",
+            "flop",
+            "slept"
+          ],
+          "answer": "lift",
+          "effects": {
+            "lift": "hop",
+            "flop": "squash",
+            "slept": "sleep"
+          },
+          "oops": {
+            "flop": "Flop! It falls flat all over again.",
+            "slept": "Zzz. The gift stand is having a nap!"
+          },
+          "pattern": "blend"
+        },
+        {
+          "type": "explore",
+          "id": "find",
+          "room": "pond",
+          "say": "The gifts are all hidden. Read each note to find them!",
+          "finds": [
+            {
+              "id": "plum",
+              "text": "The plum is in the red gift.",
+              "focus": "red",
+              "at": "gift-red",
+              "gives": "plum",
+              "pattern": "blend"
+            },
+            {
+              "id": "milk",
+              "text": "The milk is in the mint gift.",
+              "focus": "mint",
+              "at": "gift-mint",
+              "gives": "milk",
+              "pattern": "blend"
+            },
+            {
+              "id": "flag",
+              "text": "The flag is on the log.",
+              "focus": "log",
+              "at": "log",
+              "gives": "flag",
+              "pattern": "blend"
+            }
+          ]
+        },
+        "z2-sc-gift",
+        {
+          "type": "use-item",
+          "id": "crab",
+          "room": "pond",
+          "say": "Who gets which gift? Read the note, then drag!",
+          "text": "The crab wants a plum.",
+          "focus": "crab",
+          "thing": "plum",
+          "at": "crab",
+          "oops": {
+            "frog": "The frog does not want a plum. Ribbit!"
+          },
+          "pattern": "blend"
+        },
+        {
+          "type": "use-item",
+          "id": "cat",
+          "room": "pond",
+          "text": "Hand the milk to the cat.",
+          "focus": "cat",
+          "thing": "milk",
+          "at": "cat",
+          "oops": {
+            "duck": "Quack? The duck does not want milk!"
+          },
+          "pattern": "blend"
+        },
+        {
+          "type": "use-item",
+          "id": "frog",
+          "room": "pond",
+          "text": "The frog wants a flag.",
+          "focus": "frog",
+          "thing": "flag",
+          "at": "frog",
+          "oops": {
+            "crab": "The crab already has a plum!"
+          },
+          "pattern": "blend"
+        },
+        "z2-hk-crab-cab"
+      ],
+      "reward": 3,
+      "payoff": {
+        "speaker": "muddler",
+        "say": "Hee hee! A frog in a plum box! Ribbit! I just love a surprise. OK, OK, every gift is back where it goes. Mostly."
+      }
+    },
+    {
+      "id": "quest-z2-lost-drum",
+      "zone": 2,
+      "kind": "real",
+      "game": "quest",
+      "src": "new",
+      "title": "The lost drum",
+      "format": "detective",
+      "rooms": {
+        "pond": {
+          "art": "scene-frog-pond",
+          "hotspots": [
+            {
+              "id": "log",
+              "art": "prop-log",
+              "x": 30,
+              "y": 62,
+              "size": 1.2,
+              "name": "the log"
+            },
+            {
+              "id": "nest",
+              "art": "prop-nest",
+              "x": 44,
+              "y": 52,
+              "name": "the nest"
+            },
+            {
+              "id": "stone",
+              "art": "prop-stone",
+              "x": 57,
+              "y": 63,
+              "name": "the stone",
+              "oops": "Just a stone. Read the note!"
+            },
+            {
+              "id": "duck",
+              "art": "prop-duck",
+              "x": 31,
+              "y": 80,
+              "name": "the duck",
+              "oops": "Quack! The duck has not seen it."
+            },
+            {
+              "id": "frog",
+              "art": "prop-frog",
+              "x": 45,
+              "y": 80,
+              "name": "the frog",
+              "oops": "Ribbit! The frog looks away. Hmm!"
+            },
+            {
+              "id": "crab",
+              "art": "prop-crab",
+              "x": 57,
+              "y": 80,
+              "name": "the crab",
+              "oops": "Snap, snap!"
+            },
+            {
+              "id": "band",
+              "art": "char-friend-1",
+              "x": 67,
+              "y": 73,
+              "size": 1.5,
+              "name": "the band",
+              "oops": "The band is sad. No drum!"
+            }
+          ]
+        }
+      },
+      "things": {
+        "prints": {
+          "pic": "🐾",
+          "art": "prop-prints",
+          "name": "the wet prints"
+        },
+        "flag": {
+          "pic": "🚩",
+          "art": "prop-flag",
+          "name": "the band flag"
+        },
+        "drum": {
+          "pic": "🥁",
+          "art": "prop-drum",
+          "name": "the drum"
+        }
+      },
+      "steps": [
+        {
+          "type": "dialogue",
+          "speaker": "friend-1",
+          "say": "Our band has a gig at the pond, but the drum is gone! Can you look for clues and find out who has it?"
+        },
+        {
+          "type": "explore",
+          "id": "clues",
+          "room": "pond",
+          "say": "Read each note. Then tap where it says.",
+          "finds": [
+            {
+              "id": "prints",
+              "text": "Look on the log.",
+              "at": "log",
+              "gives": "prints",
+              "pattern": "short-o"
+            },
+            {
+              "id": "flag",
+              "text": "Look in the nest.",
+              "at": "nest",
+              "gives": "flag",
+              "say": "Wet prints! What else? Read the next note.",
+              "pattern": "blend"
+            }
+          ]
+        },
+        "z2-rp-drip-drip-drop",
+        {
+          "type": "suspect",
+          "id": "who",
+          "say": "Who has the drum? Read the clues, then tap who it was.",
+          "text": "It is wet. It can jump. It is not red.",
+          "answer": "frog",
+          "gives": "drum",
+          "suspects": [
+            {
+              "id": "crab",
+              "art": "prop-crab",
+              "name": "the crab",
+              "oops": "The crab is wet. But the crab is red!"
+            },
+            {
+              "id": "fox",
+              "art": "prop-fox",
+              "name": "the fox",
+              "oops": "The fox can jump. But it is not wet."
+            },
+            {
+              "id": "frog",
+              "art": "prop-frog",
+              "name": "the frog"
+            }
+          ],
+          "explain": "The frog has the drum! It only wanted a little bang on it. Bang, bang, ribbit!",
+          "pattern": "blend"
+        },
+        {
+          "type": "magic-word",
+          "id": "flip",
+          "say": "The drum is full of pond water! Which spell turns it over, so the water spills out?",
+          "target": "🥁",
+          "art": "prop-drum",
+          "choices": [
+            "flip",
+            "skip",
+            "slip"
+          ],
+          "answer": "flip",
+          "effects": {
+            "flip": "tip",
+            "skip": "hop",
+            "slip": "wobble"
+          },
+          "oops": {
+            "skip": "Skip, skip! The drum hops. Still full of water!",
+            "slip": "The drum slips and wobbles. Splish! Still full!"
+          },
+          "pattern": "blend"
+        },
+        {
+          "type": "use-item",
+          "id": "drum",
+          "room": "pond",
+          "say": "Read the note. Then drag the drum!",
+          "text": "Put the drum on the log.",
+          "focus": "log",
+          "thing": "drum",
+          "at": "log",
+          "oops": {
+            "stone": "The drum rolls off the stone. Read it again!"
+          },
+          "pattern": "blend"
+        },
+        {
+          "type": "use-item",
+          "id": "flag",
+          "room": "pond",
+          "say": "The frog can be in the band too! Read the note.",
+          "text": "Hand the flag to the frog.",
+          "focus": "frog",
+          "thing": "flag",
+          "at": "frog",
+          "oops": {
+            "duck": "Quack! The duck does not want to drum."
+          },
+          "pattern": "blend"
+        },
+        "z2-jk-drum"
+      ],
+      "reward": 3,
+      "payoff": {
+        "speaker": "muddler",
+        "say": "The frog and I only wanted a little bang on the drum. Here, this is for you: a plum! A real plum this time. Not a frog."
+      }
+    },
+    {
+      "id": "quest-z3-song",
+      "zone": 3,
+      "kind": "real",
+      "game": "quest",
+      "src": "new",
+      "title": "Fix the song",
+      "format": "show",
+      "rooms": {
+        "stage": {
+          "art": "scene-stage",
+          "hotspots": [
+            {
+              "id": "lamp-pink",
+              "art": "prop-lamp-pink",
+              "x": 30,
+              "y": 41,
+              "name": "the pink lamp"
+            },
+            {
+              "id": "disc",
+              "art": "prop-disc",
+              "x": 50,
+              "y": 37,
+              "name": "the disco ball"
+            },
+            {
+              "id": "lamp-mint",
+              "art": "prop-lamp-mint",
+              "x": 70,
+              "y": 41,
+              "name": "the mint lamp",
+              "oops": "That lamp is mint, not pink!"
+            },
+            {
+              "id": "drum",
+              "art": "prop-drum",
+              "x": 30,
+              "y": 77,
+              "size": 1.1,
+              "name": "the drum"
+            },
+            {
+              "id": "bell",
+              "art": "prop-bell",
+              "x": 43,
+              "y": 77,
+              "name": "the bell"
+            },
+            {
+              "id": "mic",
+              "art": "prop-mic",
+              "x": 56,
+              "y": 73,
+              "size": 1.2,
+              "name": "the mic"
+            },
+            {
+              "id": "fan",
+              "art": "prop-fan",
+              "x": 68,
+              "y": 78,
+              "name": "the fan",
+              "oops": "Whirr! Not the fan."
+            }
+          ]
+        }
+      },
+      "steps": [
+        {
+          "type": "dialogue",
+          "speaker": "friend-2",
+          "say": "Tonight is the big show! But the Muddler mixed up our song and stuck the curtain shut. Read the cue cards and make the show go!"
+        },
+        {
+          "type": "lock",
+          "id": "curtain",
+          "lock": "curtain",
+          "mode": "password",
+          "say": "The Muddler wrote a sign on the curtain. Which word fits? Then the curtain opens!",
+          "text": "Let's ___ a song!",
+          "choices": [
+            "sing",
+            "sink",
+            "sock"
+          ],
+          "answer": "sing",
+          "behind": "stage",
+          "oops": {
+            "sink": "Sink a song? Glug, glug! The curtain giggles.",
+            "sock": "Sock a song? The curtain stays shut."
+          },
+          "pattern": "ng-nk"
+        },
+        {
+          "type": "explore",
+          "id": "cues",
+          "room": "stage",
+          "say": "Showtime! Read the cue card, then tap.",
+          "finds": [
+            {
+              "id": "drum",
+              "text": "Bang the drum!",
+              "at": "drum",
+              "fx": "shake",
+              "pattern": "ng-nk"
+            },
+            {
+              "id": "bell",
+              "text": "Ring the bell!",
+              "at": "bell",
+              "fx": "wobble",
+              "pattern": "ng-nk"
+            },
+            {
+              "id": "lamp",
+              "text": "Flash the pink lamp!",
+              "focus": "pink",
+              "at": "lamp-pink",
+              "fx": "glow",
+              "pattern": "ng-nk"
+            }
+          ]
+        },
+        "z3-rp-let-s-sing-i",
+        {
+          "type": "explore",
+          "id": "cues-2",
+          "room": "stage",
+          "say": "The song is coming back! More cue cards.",
+          "finds": [
+            {
+              "id": "disc",
+              "text": "Spin the big disc!",
+              "at": "disc",
+              "fx": "spin",
+              "pattern": "blend"
+            },
+            {
+              "id": "mic",
+              "text": "Check the mic.",
+              "at": "mic",
+              "fx": "hop",
+              "pattern": "digraph"
+            }
+          ]
+        },
+        "z3-tr-youre-best",
+        {
+          "type": "follow-directions",
+          "id": "finale",
+          "room": "stage",
+          "say": "The big finish! Read it all. Then tap in that order.",
+          "text": "Bang the drum. Then ring the bell.",
+          "taps": [
+            "drum",
+            "bell"
+          ],
+          "pattern": "ng-nk"
+        }
+      ],
+      "reward": 3,
+      "payoff": {
+        "speaker": "muddler",
+        "say": "La la laaa... oops. I can’t sing. Not one bit! That is why I mixed up the song. Sink a song! Hee hee."
+      }
+    },
+    {
+      "id": "quest-z3-dress-shop",
+      "zone": 3,
+      "kind": "real",
+      "game": "quest",
+      "src": "new",
+      "title": "The dress shop mess",
+      "format": "escape",
+      "rooms": {
+        "shop": {
+          "art": "scene-island-shop",
+          "counter": {
+            "x1": 28,
+            "x2": 72,
+            "y": 56
+          },
+          "hotspots": [
+            {
+              "id": "hatbox",
+              "art": "prop-hatbox",
+              "x": 37,
+              "y": 48,
+              "name": "the hat box"
+            },
+            {
+              "id": "shell",
+              "art": "prop-shell",
+              "x": 50,
+              "y": 49,
+              "name": "the big shell"
+            },
+            {
+              "id": "box",
+              "art": "prop-box",
+              "x": 63,
+              "y": 48,
+              "name": "the box",
+              "oops": "Just an empty box."
+            },
+            {
+              "id": "chest",
+              "art": "furn-toy-chest",
+              "x": 31,
+              "y": 77,
+              "size": 1.3,
+              "name": "the chest",
+              "oops": "The chest is locked. It needs a code!"
+            },
+            {
+              "id": "vanity",
+              "art": "furn-vanity",
+              "x": 46,
+              "y": 75,
+              "size": 1.3,
+              "name": "the mirror",
+              "oops": "You look great! But read the note."
+            },
+            {
+              "id": "kid",
+              "art": "char-friend-3",
+              "x": 64,
+              "y": 72,
+              "size": 1.6,
+              "name": "your friend",
+              "oops": "Your friend waves. Read the note!"
+            }
+          ]
+        }
+      },
+      "things": {
+        "socks": {
+          "pic": "🧦",
+          "art": "prop-socks",
+          "name": "the socks"
+        },
+        "note": {
+          "pic": "📜",
+          "art": "prop-note",
+          "name": "the code note"
+        },
+        "dress": {
+          "pic": "👗",
+          "name": "the best dress"
+        }
+      },
+      "steps": [
+        {
+          "type": "dialogue",
+          "speaker": "friend-3",
+          "say": "The Muddler locked my dress shop! My best dress is lost inside. Can you get in and find it?"
+        },
+        {
+          "type": "lock",
+          "id": "door",
+          "lock": "door",
+          "mode": "spell",
+          "say": "The Muddler mixed up the sign on the door. Put the letters back, and the door will open!",
+          "text": "the ___ shop",
+          "answer": "dress",
+          "picture": "👗",
+          "behind": "shop",
+          "pattern": "blend"
+        },
+        {
+          "type": "explore",
+          "id": "room",
+          "room": "shop",
+          "say": "What a mess! Read each note to find what the Muddler hid.",
+          "finds": [
+            {
+              "id": "socks",
+              "text": "Check the hat box.",
+              "focus": "box",
+              "at": "hatbox",
+              "gives": "socks",
+              "pattern": "digraph"
+            },
+            {
+              "id": "note",
+              "text": "Look in the big shell.",
+              "focus": "shell",
+              "at": "shell",
+              "gives": "note",
+              "pattern": "digraph"
+            }
+          ]
+        },
+        "z3-sl-socks",
+        {
+          "type": "use-item",
+          "id": "socks",
+          "room": "shop",
+          "say": "Socks do not go in a hat box! Read the note, then drag.",
+          "text": "Drop the socks in the box.",
+          "focus": "socks",
+          "thing": "socks",
+          "at": "box",
+          "oops": {
+            "shell": "Socks in a shell? Silly! Read it again."
+          },
+          "pattern": "digraph"
+        },
+        {
+          "type": "code",
+          "id": "chest",
+          "lock": "chest",
+          "say": "The dress is in the chest! Read the code note. Tap the pictures in that order.",
+          "text": "a fish, a shell, a ring",
+          "order": [
+            "🐟",
+            "🐚",
+            "💍"
+          ],
+          "pictures": [
+            "💍",
+            "👗",
+            "🐟",
+            "🎩",
+            "🐚"
+          ],
+          "gives": "dress",
+          "pattern": "digraph"
+        },
+        "z3-rp-which-one-is-my",
+        {
+          "type": "use-item",
+          "id": "dress",
+          "room": "shop",
+          "say": "Your friend is so happy! Read the note, then drag.",
+          "text": "Hand the dress to the kid.",
+          "focus": "kid",
+          "thing": "dress",
+          "at": "kid",
+          "oops": {
+            "vanity": "The mirror can not wear a dress! Read it again."
+          },
+          "pattern": "blend"
+        }
+      ],
+      "reward": 3,
+      "payoff": {
+        "speaker": "muddler",
+        "say": "Socks on hats looked so funny! OK, I put them back. Um... I can’t sing. But can I bang the drum at the gig? I can? BANG! BANG! Thank you, band!"
+      }
+    },
+    {
+      "id": "quest-z4-kites",
+      "zone": 4,
+      "kind": "real",
+      "game": "quest",
+      "src": "new",
+      "title": "Kite time",
+      "format": "hunt",
+      "rooms": {
+        "park": {
+          "art": "scene-town",
+          "hotspots": [
+            {
+              "id": "cave",
+              "art": "prop-cave",
+              "x": 31,
+              "y": 60,
+              "size": 1.5,
+              "name": "the cave",
+              "oops": "Echo! Nobody in the cave now."
+            },
+            {
+              "id": "pine",
+              "art": "prop-pine",
+              "x": 68,
+              "y": 56,
+              "size": 1.5,
+              "name": "the pine",
+              "oops": "Just a pine. Read the note!"
+            },
+            {
+              "id": "stone",
+              "art": "prop-stone",
+              "x": 50,
+              "y": 64,
+              "name": "the stone",
+              "oops": "Just a stone."
+            },
+            {
+              "id": "hole",
+              "art": "prop-hole",
+              "x": 38,
+              "y": 80,
+              "size": 1.2,
+              "name": "the hole"
+            },
+            {
+              "id": "lake",
+              "art": "prop-lake",
+              "x": 58,
+              "y": 80,
+              "size": 1.3,
+              "name": "the little lake",
+              "oops": "Splash! Not in the lake."
+            }
+          ]
+        }
+      },
+      "things": {
+        "kite": {
+          "pic": "🪁",
+          "art": "prop-kite",
+          "name": "the kite"
+        }
+      },
+      "steps": [
+        {
+          "type": "dialogue",
+          "speaker": "friend-1",
+          "say": "Zap! The Muddler grabbed my kite and ran off with it! Quick, read the clues and chase it!"
+        },
+        {
+          "type": "go",
+          "id": "chase",
+          "chase": true,
+          "say": "Which way did the Muddler run? Read the clue!",
+          "legs": [
+            {
+              "id": "slope",
+              "text": "It ran up the slope.",
+              "focus": "slope",
+              "answer": "slope",
+              "pattern": "magic-e",
+              "ways": [
+                {
+                  "id": "lake",
+                  "art": "prop-lake",
+                  "name": "the lake",
+                  "oops": "Splash! No Muddler at the lake."
+                },
+                {
+                  "id": "slope",
+                  "art": "prop-slope",
+                  "name": "the slope"
+                },
+                {
+                  "id": "cave",
+                  "art": "prop-cave",
+                  "name": "the cave",
+                  "oops": "The cave is dark and empty. Read the clue again!"
+                }
+              ]
+            },
+            {
+              "id": "lake",
+              "text": "Then it went to the lake.",
+              "focus": "lake",
+              "answer": "lake",
+              "pattern": "magic-e",
+              "ways": [
+                {
+                  "id": "pine",
+                  "art": "prop-pine",
+                  "name": "the pine",
+                  "oops": "Just a pine. The Muddler is not up there!"
+                },
+                {
+                  "id": "stone",
+                  "art": "prop-stone",
+                  "name": "the stone",
+                  "oops": "Just a big stone. Not this way!"
+                },
+                {
+                  "id": "lake",
+                  "art": "prop-lake",
+                  "name": "the lake"
+                }
+              ]
+            },
+            {
+              "id": "cave",
+              "text": "It hid in the cave!",
+              "focus": "cave",
+              "answer": "cave",
+              "pattern": "magic-e",
+              "ways": [
+                {
+                  "id": "cave",
+                  "art": "prop-cave",
+                  "to": "park",
+                  "name": "the cave"
+                },
+                {
+                  "id": "hole",
+                  "art": "prop-hole",
+                  "name": "the hole",
+                  "oops": "A bunny pops out of the hole. Not the Muddler!"
+                },
+                {
+                  "id": "pine",
+                  "art": "prop-pine",
+                  "name": "the pine",
+                  "oops": "The pine shakes. No Muddler!"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "explore",
+          "id": "find",
+          "room": "park",
+          "say": "The Muddler ran off, but it dropped a note! Read it.",
+          "finds": [
+            {
+              "id": "kite",
+              "text": "Look in the hole.",
+              "at": "hole",
+              "gives": "kite",
+              "pattern": "magic-e"
+            }
+          ]
+        },
+        "z4-sc-kite",
+        {
+          "type": "magic-word",
+          "id": "kite",
+          "say": "Oh no, the Muddler zapped it! The kite is a tiny kit now. Which spell makes it a kite again?",
+          "target": "🪁",
+          "art": "prop-kite",
+          "choices": [
+            "kite",
+            "kit",
+            "bite"
+          ],
+          "answer": "kite",
+          "effects": {
+            "kite": "grow",
+            "kit": "shrink",
+            "bite": "wobble"
+          },
+          "oops": {
+            "kit": "It got even littler! That is a kit, not a kite.",
+            "bite": "A bite? Chomp! Read the words again."
+          },
+          "pattern": "magic-e"
+        },
+        "z4-tr-kite-up"
+      ],
+      "reward": 3,
+      "payoff": {
+        "speaker": "muddler",
+        "say": "Hmph. I still like caps and kits better. Well... this cape is nice. And kites are nice. A bit nice."
+      }
+    },
+    {
+      "id": "quest-z4-cake",
+      "zone": 4,
+      "kind": "real",
+      "game": "quest",
+      "src": "new",
+      "title": "Save the cake",
+      "format": "recipe",
+      "rooms": {
+        "kitchen": {
+          "art": "room-bakery",
+          "hotspots": [
+            {
+              "id": "lime",
+              "art": "prop-lime",
+              "x": 26,
+              "y": 52,
+              "name": "the lime"
+            },
+            {
+              "id": "grapes",
+              "art": "prop-grapes",
+              "x": 36,
+              "y": 51,
+              "name": "the grapes"
+            },
+            {
+              "id": "bowl",
+              "art": "prop-bowl",
+              "x": 48,
+              "y": 52,
+              "size": 1.3,
+              "name": "the bowl"
+            },
+            {
+              "id": "spice",
+              "art": "prop-spice",
+              "x": 60,
+              "y": 51,
+              "name": "the spice"
+            },
+            {
+              "id": "rose",
+              "pic": "🌹",
+              "x": 70,
+              "y": 52,
+              "size": 0.85,
+              "name": "the rose"
+            },
+            {
+              "id": "socks",
+              "art": "prop-socks",
+              "x": 31,
+              "y": 79,
+              "name": "the socks",
+              "oops": "Socks in a cake? Yuck! Read the card again."
+            },
+            {
+              "id": "oven",
+              "art": "prop-oven",
+              "x": 45,
+              "y": 77,
+              "size": 1.3,
+              "name": "the oven",
+              "oops": "The oven is ready. Read the card!"
+            },
+            {
+              "id": "muddler",
+              "art": "char-muddler",
+              "x": 62,
+              "y": 76,
+              "size": 1.15,
+              "name": "the Muddler",
+              "oops": "Hee hee! The Muddler wants a lick of the bowl."
+            }
+          ]
+        }
+      },
+      "things": {
+        "cake": {
+          "pic": "🎂",
+          "art": "prop-cake",
+          "name": "the cake"
+        }
+      },
+      "steps": [
+        {
+          "type": "dialogue",
+          "speaker": "friend-1",
+          "say": "The Muddler zapped my cake! Now it is a cak, and a cak is just a flat crumb. Let's bake a new one. Read the recipe card!"
+        },
+        {
+          "type": "recipe",
+          "id": "mix",
+          "room": "kitchen",
+          "bowl": "bowl",
+          "say": "Read the lit line on the card. Then tap that thing, and it goes in the bowl!",
+          "lines": [
+            {
+              "id": "lime",
+              "text": "Take the lime.",
+              "at": "lime",
+              "oops": {
+                "rose": "Not the rose yet! Read the card."
+              },
+              "pattern": "magic-e"
+            },
+            {
+              "id": "grapes",
+              "text": "Add five grapes.",
+              "focus": "grapes",
+              "at": "grapes",
+              "pattern": "magic-e"
+            },
+            {
+              "id": "spice",
+              "text": "Shake in some spice.",
+              "focus": "spice",
+              "at": "spice",
+              "pattern": "magic-e"
+            }
+          ]
+        },
+        "z4-sc-cake",
+        {
+          "type": "magic-word",
+          "id": "bake",
+          "say": "The cake mix is ready. Which spell makes it warm and puffy?",
+          "target": "🎂",
+          "art": "prop-bowl",
+          "choices": [
+            "bake",
+            "bike",
+            "lake"
+          ],
+          "answer": "bake",
+          "effects": {
+            "bake": "steam",
+            "bike": "spin",
+            "lake": "wobble"
+          },
+          "oops": {
+            "bike": "The bowl spins like a bike wheel. Whee! Still not a cake.",
+            "lake": "Splash! A lake in the bowl? Read it again."
+          },
+          "pattern": "magic-e"
+        },
+        {
+          "type": "recipe",
+          "id": "top",
+          "room": "kitchen",
+          "bowl": "bowl",
+          "say": "One more line on the card!",
+          "gives": "cake",
+          "lines": [
+            {
+              "id": "rose",
+              "text": "Put a rose on top.",
+              "focus": "rose",
+              "at": "rose",
+              "pattern": "magic-e"
+            }
+          ]
+        },
+        "z4-tr-whole-cake",
+        {
+          "type": "use-item",
+          "id": "share",
+          "room": "kitchen",
+          "say": "Somebody is hungry. Read the note, then drag!",
+          "text": "Hand the cake to the Muddler.",
+          "focus": "cake",
+          "thing": "cake",
+          "at": "muddler",
+          "oops": {
+            "oven": "Not back in the oven! Read it again."
+          },
+          "pattern": "magic-e"
+        }
+      ],
+      "reward": 3,
+      "payoff": {
+        "speaker": "muddler",
+        "say": "OK, OK, here are all the zaps back. And look! I made a kite of my own. I drew a smile on it. See? It is smiling at you."
+      }
+    },
+    {
+      "id": "quest-z5-picnic",
+      "zone": 5,
+      "kind": "real",
+      "game": "quest",
+      "src": "new",
+      "title": "The picnic",
+      "format": "errand",
+      "rooms": {
+        "shop": {
+          "art": "scene-island-shop",
+          "counter": {
+            "x1": 28,
+            "x2": 72,
+            "y": 56
+          },
+          "hotspots": [
+            {
+              "id": "basket",
+              "art": "prop-basket",
+              "x": 37,
+              "y": 47,
+              "name": "the basket"
+            },
+            {
+              "id": "tin",
+              "art": "prop-tin",
+              "x": 50,
+              "y": 49,
+              "name": "the tin"
+            },
+            {
+              "id": "box",
+              "art": "prop-box",
+              "x": 63,
+              "y": 48,
+              "name": "the big box"
+            },
+            {
+              "id": "hatbox",
+              "art": "prop-hatbox",
+              "x": 31,
+              "y": 78,
+              "name": "the hat box",
+              "oops": "Just hats in there!"
+            },
+            {
+              "id": "dishes",
+              "art": "prop-dishes",
+              "x": 46,
+              "y": 79,
+              "name": "the dishes",
+              "oops": "Clink! Just dishes."
+            },
+            {
+              "id": "lemon",
+              "art": "prop-lemon",
+              "x": 60,
+              "y": 80,
+              "name": "the lemon",
+              "oops": "A lemon! But read the note."
+            }
+          ]
+        },
+        "hill": {
+          "art": "scene-frog-pond",
+          "hotspots": [
+            {
+              "id": "pine",
+              "art": "prop-pine",
+              "x": 33,
+              "y": 52,
+              "size": 1.3,
+              "name": "the pine",
+              "oops": "Just a pine."
+            },
+            {
+              "id": "stone",
+              "art": "prop-stone",
+              "x": 66,
+              "y": 52,
+              "name": "the stone",
+              "oops": "Just a stone."
+            },
+            {
+              "id": "kitten",
+              "art": "prop-kitten",
+              "x": 30,
+              "y": 79,
+              "name": "the kitten",
+              "oops": "Meow!"
+            },
+            {
+              "id": "rabbit",
+              "art": "prop-rabbit",
+              "x": 43,
+              "y": 79,
+              "name": "the rabbit",
+              "oops": "The rabbit wiggles its nose."
+            },
+            {
+              "id": "muddler",
+              "art": "char-muddler",
+              "x": 56,
+              "y": 76,
+              "size": 1.1,
+              "name": "the Muddler",
+              "oops": "Hmph! says the Muddler."
+            },
+            {
+              "id": "duck",
+              "art": "prop-duck",
+              "x": 68,
+              "y": 79,
+              "name": "the duck",
+              "oops": "Quack! The duck has a snack."
+            }
+          ]
+        }
+      },
+      "things": {
+        "muffins": {
+          "pic": "🧁",
+          "art": "prop-muffins",
+          "name": "the muffins"
+        },
+        "napkins": {
+          "pic": "🧻",
+          "art": "prop-napkins",
+          "name": "the napkins"
+        },
+        "cupcake": {
+          "pic": "🧁",
+          "art": "prop-cupcake",
+          "name": "the cupcake"
+        }
+      },
+      "steps": [
+        {
+          "type": "dialogue",
+          "speaker": "friend-2",
+          "say": "It is picnic day on the island! Can you pack the picnic and hand out the snacks? Everybody is coming!"
+        },
+        {
+          "type": "explore",
+          "id": "pack",
+          "room": "shop",
+          "say": "Read each note to find the picnic things.",
+          "finds": [
+            {
+              "id": "muffins",
+              "text": "The muffins are in the basket.",
+              "focus": "basket",
+              "at": "basket",
+              "gives": "muffins",
+              "pattern": "two-syllable"
+            },
+            {
+              "id": "napkins",
+              "text": "The napkins are in the big box.",
+              "focus": "napkins",
+              "at": "box",
+              "gives": "napkins",
+              "pattern": "two-syllable"
+            },
+            {
+              "id": "cupcake",
+              "text": "The cupcake is in the tin.",
+              "focus": "cupcake",
+              "at": "tin",
+              "gives": "cupcake",
+              "pattern": "compound"
+            }
+          ]
+        },
+        "z5-tr-its-picnic",
+        {
+          "type": "go",
+          "id": "to-hill",
+          "say": "Where is the picnic? Read the sign!",
+          "legs": [
+            {
+              "id": "hill",
+              "text": "The picnic is on the hill.",
+              "focus": "hill",
+              "answer": "slope",
+              "pattern": "two-syllable",
+              "ways": [
+                {
+                  "id": "lake",
+                  "art": "prop-lake",
+                  "name": "the lake",
+                  "oops": "Splash! A picnic in the lake? No!"
+                },
+                {
+                  "id": "cave",
+                  "art": "prop-cave",
+                  "name": "the cave",
+                  "oops": "It is dark in the cave. Not a picnic spot!"
+                },
+                {
+                  "id": "slope",
+                  "art": "prop-slope",
+                  "to": "hill",
+                  "name": "the hill"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "use-item",
+          "id": "muffins",
+          "room": "hill",
+          "say": "Hand out the snacks! Read the note, then drag.",
+          "text": "The kitten wants the muffins.",
+          "focus": "kitten",
+          "thing": "muffins",
+          "at": "kitten",
+          "oops": {
+            "duck": "The duck has a snack already!"
+          },
+          "pattern": "two-syllable"
+        },
+        {
+          "type": "use-item",
+          "id": "napkins",
+          "room": "hill",
+          "text": "Hand the napkins to the rabbit.",
+          "focus": "rabbit",
+          "thing": "napkins",
+          "at": "rabbit",
+          "oops": {
+            "kitten": "The kitten has muffins. Read the note!"
+          },
+          "pattern": "two-syllable"
+        },
+        {
+          "type": "use-item",
+          "id": "cupcake",
+          "room": "hill",
+          "say": "One more snack. Who is it for?",
+          "text": "Give the Muddler a cupcake.",
+          "focus": "cupcake",
+          "thing": "cupcake",
+          "at": "muddler",
+          "oops": {
+            "rabbit": "The rabbit has napkins. Read it again!"
+          },
+          "pattern": "compound"
+        }
+      ],
+      "reward": 4,
+      "payoff": {
+        "speaker": "muddler",
+        "say": "Snip, snip... Hmph. A picnic, with everybody on the island. I like picnics too, you know. Snip!"
+      }
+    },
+    {
+      "id": "quest-z5-muddler-gift",
+      "zone": 5,
+      "kind": "real",
+      "game": "quest",
+      "src": "new",
+      "title": "A gift for the Muddler",
+      "format": "recipe",
+      "rooms": {
+        "kitchen": {
+          "art": "room-bakery",
+          "hotspots": [
+            {
+              "id": "eggs",
+              "art": "prop-eggs",
+              "x": 26,
+              "y": 51,
+              "name": "the eggs"
+            },
+            {
+              "id": "lemon",
+              "art": "prop-lemon",
+              "x": 36,
+              "y": 52,
+              "name": "the lemon"
+            },
+            {
+              "id": "bowl",
+              "art": "prop-bowl",
+              "x": 48,
+              "y": 52,
+              "size": 1.3,
+              "name": "the bowl"
+            },
+            {
+              "id": "sprinkles",
+              "art": "prop-spice",
+              "x": 60,
+              "y": 51,
+              "name": "the sprinkles"
+            },
+            {
+              "id": "jam",
+              "art": "prop-jam",
+              "x": 70,
+              "y": 51,
+              "name": "the jam",
+              "oops": "Jam? Not in this recipe!"
+            },
+            {
+              "id": "oven",
+              "art": "prop-oven",
+              "x": 36,
+              "y": 77,
+              "size": 1.3,
+              "name": "the oven",
+              "oops": "The oven is warm. Read the card!"
+            },
+            {
+              "id": "cup",
+              "art": "prop-cup",
+              "x": 54,
+              "y": 80,
+              "name": "the cup",
+              "oops": "Just a cup. Read the card!"
+            }
+          ]
+        },
+        "shop": {
+          "art": "scene-island-shop",
+          "counter": {
+            "x1": 28,
+            "x2": 72,
+            "y": 56
+          },
+          "hotspots": [
+            {
+              "id": "basket",
+              "art": "prop-basket",
+              "x": 37,
+              "y": 47,
+              "name": "the basket"
+            },
+            {
+              "id": "hatbox",
+              "art": "prop-hatbox",
+              "x": 50,
+              "y": 48,
+              "name": "the hat box",
+              "oops": "Hats! But no jacket."
+            },
+            {
+              "id": "gift",
+              "art": "prop-gift-mint",
+              "x": 63,
+              "y": 49,
+              "name": "the gift box"
+            },
+            {
+              "id": "muddler",
+              "art": "char-muddler",
+              "x": 32,
+              "y": 76,
+              "size": 1.1,
+              "name": "the Muddler",
+              "oops": "The Muddler looks sad. Read the note!"
+            },
+            {
+              "id": "box",
+              "art": "prop-box",
+              "x": 48,
+              "y": 79,
+              "name": "the box",
+              "oops": "Just an empty box."
+            },
+            {
+              "id": "dishes",
+              "art": "prop-dishes",
+              "x": 62,
+              "y": 80,
+              "name": "the dishes",
+              "oops": "Clink! Just dishes."
+            }
+          ]
+        }
+      },
+      "things": {
+        "cupcake": {
+          "pic": "🧁",
+          "art": "prop-cupcake",
+          "name": "the lemon cupcake"
+        },
+        "jacket": {
+          "pic": "🧥",
+          "art": "prop-jacket",
+          "name": "the velvet jacket"
+        }
+      },
+      "steps": [
+        {
+          "type": "dialogue",
+          "speaker": "unicorn",
+          "say": "The Muddler is sad. Nobody asked it to the picnic! Let's make it a lemon cupcake and a gift, and ask it to come."
+        },
+        {
+          "type": "recipe",
+          "id": "cupcake",
+          "room": "kitchen",
+          "bowl": "bowl",
+          "gives": "cupcake",
+          "say": "Read the lit line on the card. Then tap that thing, and it goes in the bowl!",
+          "lines": [
+            {
+              "id": "eggs",
+              "text": "Crack the eggs.",
+              "at": "eggs",
+              "pattern": "digraph"
+            },
+            {
+              "id": "lemon",
+              "text": "Add the lemon.",
+              "focus": "lemon",
+              "at": "lemon",
+              "oops": {
+                "jam": "Jam is yummy, but the card does not say jam!"
+              },
+              "pattern": "two-syllable"
+            },
+            {
+              "id": "sprinkles",
+              "text": "Mix in the sprinkles.",
+              "focus": "sprinkles",
+              "at": "sprinkles",
+              "pattern": "suffix"
+            }
+          ]
+        },
+        "z5-rd-cupcake",
+        {
+          "type": "magic-word",
+          "id": "puffed",
+          "say": "The cupcake is in the oven. Which spell makes it rise up, big and fluffy?",
+          "target": "🧁",
+          "art": "prop-cupcake",
+          "choices": [
+            "puffed",
+            "melted",
+            "rested"
+          ],
+          "answer": "puffed",
+          "effects": {
+            "puffed": "grow",
+            "melted": "squash",
+            "rested": "sleep"
+          },
+          "oops": {
+            "melted": "Oh no, it melted flat! Read the spells again.",
+            "rested": "Zzz. The cupcake is having a rest. Not that one!"
+          },
+          "pattern": "suffix"
+        },
+        {
+          "type": "explore",
+          "id": "shop",
+          "room": "shop",
+          "say": "Now a gift! Read the note to find the best jacket.",
+          "finds": [
+            {
+              "id": "jacket",
+              "text": "The jacket is in the basket.",
+              "focus": "jacket",
+              "at": "basket",
+              "gives": "jacket",
+              "pattern": "two-syllable"
+            }
+          ]
+        },
+        "z5-sc-jacket",
+        {
+          "type": "use-item",
+          "id": "wrap",
+          "room": "shop",
+          "say": "Read the note. Then drag!",
+          "text": "Put the jacket in the gift box.",
+          "focus": "gift",
+          "thing": "jacket",
+          "at": "gift",
+          "oops": {
+            "hatbox": "Not the hat box. Read it again!"
+          },
+          "pattern": "two-syllable"
+        },
+        {
+          "type": "use-item",
+          "id": "give",
+          "room": "shop",
+          "say": "And the cupcake! Read the note.",
+          "text": "Hand the cupcake to the Muddler.",
+          "focus": "cupcake",
+          "thing": "cupcake",
+          "at": "muddler",
+          "pattern": "compound"
+        }
+      ],
+      "reward": 4,
+      "payoff": {
+        "speaker": "muddler",
+        "say": "For me? A velvet jacket AND a lemon cupcake? And I can come to the picnic? I made cupcakes for everybody! I promise not to mix up a thing. Well... maybe one tiny thing."
+      }
+    }
   ]
 }

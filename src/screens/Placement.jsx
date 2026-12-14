@@ -21,6 +21,8 @@ import { spansOf } from '../components/reading/graphemes.js';
 import { soundOut } from '../components/reading/sounds.js';
 import { RoundButton } from '../components/RoundButton.jsx';
 import { Twinkle } from '../components/Icon.jsx';
+import { NEUTRAL_SCENE } from '../lib/scenes.js';
+import { SceneBg } from '../components/scene/SceneBg.jsx';
 import '../styles/placement.css';
 
 export const meta = { id: 'placement', needsProfile: true, safeForUpdate: false };
@@ -131,7 +133,8 @@ export default function Placement() {
   };
 
   return (
-    <main class={`screen-fill placement-screen placement-is-${phase}`}>
+    <main class={`screen-fill placement-screen placement-is-${phase} has-scene`}>
+      <SceneBg scene={NEUTRAL_SCENE} badge={false} />
       {phase !== 'end' && <RoundButton class="corner-tl" icon="back" label="Back" onClick={leave} />}
       {phase === 'intro' && <Intro onGo={start} />}
       {phase === 'play' && probe && (

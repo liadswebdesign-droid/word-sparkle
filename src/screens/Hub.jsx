@@ -6,6 +6,8 @@
 //   T4.2 Rewards: the counter reads her sparkles (lib/rewards.js); the drawer also shows pieces and rooms she could
 //   still get (tick to buy); left column: garden ("words I can read") and the spell book; bottom right: map + phone.
 //   Everything she owned before is free; nothing here is needed to play.
+//   Wide room (2026-12-14): the room is three screens wide and she drags empty space to pan it (components/room/
+//   camera.js, inside Stage). The buttons here are siblings of the room, so they stay fixed to the screen.
 import { useMemo, useState } from 'preact/hooks';
 import { useNav } from '../lib/nav.js';
 import { profileStore } from '../lib/store.js';

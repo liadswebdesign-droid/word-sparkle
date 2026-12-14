@@ -140,6 +140,43 @@ describe('level signal', () => {
   });
 });
 
+describe('advanceIfReady', () => {
+  const run = (L, n, r = ok, stage) => { for (let i = 0; i < n; i++) L.record('w' + Math.random(), { ...r, stage }); };
+  it('20 first-try items at her stage -> stage + 1, once, and logged', () => {
+    const L = createLearner({ storage: memStorage(), stages, now: () => NOON });
+    L.setStage(1);
+    run(L, 19, ok, 1);
+    expect(L.advanceIfReady()).toBeNull();
+    run(L, 1, ok, 1);
+    expect(L.advanceIfReady()).toEqual({ from: 1, to: 2 });
+    expect(L.getStage()).toBe(2);
+    expect(L.advanceIfReady()).toBeNull(); // window cleared: no second level-up
+    expect(L.levelUps()).toEqual([{ date: '2026-12-13', to: 2 }]);
+  });
+  it('lower-stage reviews do not count toward the window', () => {
+    const L = createLearner({ storage: memStorage(), stages, now: () => NOON });
+    L.setStage(2);
+    run(L, 15, ok, 1);
+    run(L, 5, ok, 2);
+    expect(L.advanceIfReady()).toBeNull();
+    run(L, 15, ok, 2);
+    expect(L.advanceIfReady()).toEqual({ from: 2, to: 3 });
+  });
+  it('two misses in 20 (90%) is under 95%: no level-up', () => {
+    const L = createLearner({ storage: memStorage(), stages, now: () => NOON });
+    L.setStage(1);
+    run(L, 18, ok, 1);
+    run(L, 2, miss, 1);
+    expect(L.advanceIfReady()).toBeNull();
+  });
+  it('never past the last stage', () => {
+    const L = createLearner({ storage: memStorage(), stages, now: () => NOON });
+    L.setStage(stages.length - 1);
+    run(L, 20, ok, stages.length - 1);
+    expect(L.advanceIfReady()).toBeNull();
+  });
+});
+
 describe('hint ladder (BP-D)', () => {
   const L = createLearner({ storage: memStorage(), stages, now: () => NOON });
   const item = { id: 'ship', kind: 'real', graphemes: ['sh', 'i', 'p'], tricky: 'sh' };

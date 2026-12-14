@@ -7,7 +7,8 @@ import { avatarLayers, defaultRecipe, defaultRecipeV2, normalizeRecipe, normaliz
 const PUBLIC = fileURLToPath(new URL('../../public/', import.meta.url));
 
 describe('route-C recipe (v2)', () => {
-  const full = { v: 2, skin: 'espresso', hair: 'braids', hairColor: 'mint', outfit: 'witch', face: 'giggle', pet: 'kitten' };
+  const full = { v: 2, skin: 'espresso', hair: 'braids', hairColor: 'mint', outfit: 'witch', face: 'giggle',
+    hat: 'witch', glasses: null, vest: null, pants: null, shoes: null, necklace: null, bracelets: null, pet: 'kitten' };
 
   it('round-trips through serialize and parse unchanged', () => {
     for (const r of [full, defaultRecipeV2]) expect(parse(serialize(r))).toEqual(normalizeRecipeV2(r));
@@ -16,7 +17,8 @@ describe('route-C recipe (v2)', () => {
 
   it('falls back to the default for unknown part ids, field by field', () => {
     const r = normalizeRecipe({ ...full, skin: 'green', hair: 'mohawk', hairColor: 'neon', outfit: 'cape', face: 'angry' });
-    expect(r).toEqual({ ...defaultRecipeV2, pet: 'kitten' });
+    expect(r).toEqual({ ...defaultRecipeV2, pet: 'kitten', hat: 'witch' }); // a valid worn piece is kept
+    expect(normalizeRecipeV2({ ...full, hat: 'crown-of-x', shoes: 'stilts' })).toEqual({ ...full, hat: null, shoes: null });
     expect(normalizeRecipeV2({ v: 2, hair: 'bob' })).toEqual({ ...defaultRecipeV2, hair: 'bob' });
   });
 

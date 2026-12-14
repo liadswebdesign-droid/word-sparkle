@@ -157,14 +157,14 @@ describe('the surprise gift', () => {
     expect(SHOP_ITEMS.find((i) => i.id === g1.id).zone).toBe(1);
     expect(isOwned(storage, g1.id)).toBe(true);
     const seen = new Set([g1.id]);
-    for (let i = 2; i <= 40; i++) {
+    for (let i = 2; i <= 80; i++) {
       const r = onQuestDone(storage, quest(`q${i}`, i % 6));
       if (!r.gift) break;
       expect(seen.has(r.gift.id)).toBe(false);
       seen.add(r.gift.id);
     }
-    const furniture = SHOP_ITEMS.filter((i) => i.kind === 'furniture');
-    expect(seen.size).toBe(furniture.length);
+    const giftable = SHOP_ITEMS.filter((i) => i.kind === 'furniture' || i.kind === 'wear');
+    expect(seen.size).toBe(giftable.length);
     expect(onQuestDone(storage, quest('last', 2)).gift).toBeNull();
     expect(onQuestDone(storage, quest('last', 2)).gift).toBeNull();
   });

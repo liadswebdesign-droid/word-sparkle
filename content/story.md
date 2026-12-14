@@ -1,4 +1,4 @@
-# The Muddler storyline, zones 0–5
+# The Muddler storyline, zones 0–11
 
 PLAN §3: a small, cute creature called the Muddler (the girls will rename it) has jumbled the words of the pastel town,
 and every word the girl reads puts a piece back. The Muddler is cheeky and silly, never scary. It is not mean, just
@@ -37,3 +37,38 @@ friends are planning a picnic. But the snipping turns out to be loneliness: nobo
 puts the endings back, and then asks the Muddler to come. Quests: *The picnic* and *A gift for the Muddler* (a velvet
 jacket and a lemon cupcake). The Muddler arrives with cupcakes and promises not to mix up a thing. From here on it is a
 friend who still can't resist the odd prank.
+
+**Zone 6, Twisty Tails.** The friends hold a pet contest at the old bridge, next to the kind witch's little fudge
+kitchen. The Muddler, a friend now but still a prankster, mixes up the badges, so the pony is "kitten" and the kitten is
+"pony", and hides the witch's gold ring in the hedge, right by a sleepy hedgehog. She reads the badges back onto the
+right pets, sorts which from witch and by from bye, and follows the Muddler's note to the ring. Quests: *Which witch?*
+and *Fudge on the bridge*. The witch shares her fudge with everyone, the Muddler included.
+
+**Zone 7, Robot-R Ridge.** Up on the ridge the friends are getting ready for a star party with a little robot who helps
+with everything. The Muddler gets into the robot's word chips, so it says "car" for "star" and "fork" for "fort". She
+fixes the chips one r sound at a time (ar, or, er, ir, ur) and sorts four from for and were from where. Quests: *Fix the
+robot* and *The star party*. At the end the Muddler gives the robot a purple star to say sorry.
+
+**Zone 8, Team-Up Tower.** The unicorn wakes up to find her rainbow tail painted gray: the Muddler wanted to see her
+plain, just once. The colors are hidden up the tower's sets of steps, each behind a clue. She and the trio team up to
+read the clues (ai, ay, ee, ea, oa, ow, igh), and halfway up the Muddler joins the team and helps find the rest. Quests:
+*The rainbow tail* and *Team up!* The tail comes back brighter than before.
+
+**Zone 9, Owl's Hollow.** A wise owl keeps books in a hollow tree, and one book is missing. The Muddler borrowed it
+because it could not stop reading, and then baked the book's moon cookies with a flower in the bowl in place of flour.
+She follows the clues through the wood (oo, ew, ou, oi, aw, kn, wr), the book comes back with a new bookmark in it, and
+everyone bakes the cookies again with real flour. Quests: *Who took the book?* and *The moon cookies*. The owl invites
+the Muddler to come and read every night.
+
+**Zone 10, Suffix Summit.** The trio's biggest show yet is on the snowy summit, and the Muddler has stuck "un" and
+"less" on every label: the snack shop is snackless, the singers are songless, the snowman is unhappy. She takes the
+extra bits off, puts the right endings back (hopping, not hoping) and sorts they're/their/there and we're/were on the
+show sheet. Then the Muddler admits it only wanted to be in the show. Quests: *Undo the mess* and *The biggest show
+yet*. The trio make it their drummer, and it is the happiest drummer in the world.
+
+**Zone 11, Explorer's Edge.** The Muddler finds an old map in its attic with a big red cross at the very edge. She, the
+unicorn and the trio follow the clues (the giraffes, eight shells by the ocean, a gold key) to a chest under a pine tree.
+Inside there are no coins, only books and a note: the best treasure is a story, so write your own. The Muddler tells
+them it muddled the words because it was lonely and wanted to be noticed, and the whole town throws a party at the edge
+of the map, where the trio sing a brand-new song, "My friend, the Muddler". Quests: *The map at the edge* and *A party
+for the Muddler*.

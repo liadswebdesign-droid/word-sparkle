@@ -45,6 +45,30 @@ export default defineConfig(({ command, isPreview }) => ({
         // A new deploy takes over at once; src/lib/swUpdate.js reloads the page onto it.
         skipWaiting: true,
         clientsClaim: true,
+        // Background music (public/music/*.ogg|mp3) is NOT precached (the install stays small); it is cached the
+        // first time it plays. CacheFirst: the files are versioned by name, so rename a track to change it.
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => /\/music\/[^/]+\.(ogg|mp3)$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'music-v1',
+              cacheableResponse: { statuses: [200] },
+              expiration: { maxEntries: 8 },
+            },
+          },
+          // The recorded voice (public/voice/<hash>.mp3, lib/voice.js): thousands of small clips, cached as they first
+          // play. CacheFirst is safe: the name is a hash of speaker + model + voice + text, so a changed line is a new file.
+          {
+            urlPattern: ({ url }) => /\/voice\/[0-9a-f]{16}\.mp3$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'voice-v1',
+              cacheableResponse: { statuses: [200] },
+              expiration: { maxEntries: 6000 },
+            },
+          },
+        ],
       },
     }),
   ],

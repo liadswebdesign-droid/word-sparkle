@@ -3,18 +3,19 @@
 // tick is dimmed and the narrator says where sparkles come from. Nothing is charged on the first tap, and a piece she
 // owns is never charged again (rewards.buy).
 import { artOf } from '../../lib/room.js';
+import { wearArt } from '../../lib/shop.js';
 import { Icon, Twinkle } from '../Icon.jsx';
 import '../../styles/rewards.css';
 
 const BASE = import.meta.env.BASE_URL;
 
 export function ShopConfirm({ item, balance, onYes, onNo }) {
-  const art = artOf({ kind: item.kind, id: item.id });
+  const art = item.kind === 'wear' ? wearArt(item.id) : artOf({ kind: item.kind, id: item.id });
   const can = balance >= item.price;
   return (
     <div class="shop-scrim" onClick={onNo}>
       <div class="shop-card" role="dialog" aria-label={`${item.label}, ${item.price} sparkles`} onClick={(e) => e.stopPropagation()}>
-        <div class={`shop-pic ${art.room ? 'is-room' : ''}`}>
+        <div class={`shop-pic ${art.room ? 'is-room' : ''} ${art.wear ? 'is-wear' : ''}`}>
           <img src={`${BASE}${art.src}`} alt="" draggable={false} style={art.filter ? { filter: art.filter } : undefined} />
         </div>
         <div class="shop-price" aria-label={`${item.price} sparkles`}>

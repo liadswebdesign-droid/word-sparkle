@@ -100,7 +100,7 @@ describe('playing and muting', () => {
     const spoken = [];
     globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
     globalThis.window = { speechSynthesis: { cancel() {}, speak: (u) => spoken.push(u.text) } };
-    saveSettings({ soundOn: false });
+    saveSettings({ soundOn: false, voice: 'device' }); // the device voice here; recorded clips: lib/voice.test.js
     audio.say('hello');
     expect(spoken).toEqual(['hello']);
   });

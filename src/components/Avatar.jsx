@@ -9,6 +9,8 @@ import { BOTTOMS, SHOES, TOPS } from '../avatar/parts/outfits.js';
 import { normalizeRecipe, splitEyes } from '../avatar/recipe.js';
 
 const W = 512, H = 768;
+// The image avatar the app draws is components/AvatarImg.jsx (it takes `blink`); the event -> expression table is shared.
+export { EXPRESSIONS, exprFor } from '../avatar/expr.js';
 
 function colourVars(r, size) {
   const [hair, hair2] = TWO_TONE[r.hairColor] || [r.hairColor];

@@ -11,6 +11,7 @@
 // bloop only ever rises (never a descending "fail" tune, never a buzzer).
 // Voice: { f0, f1 (glide to), at, dur, vol, type } = an oscillator; { noise: true, f0, f1 (band-pass sweep), ... } = air.
 import { audioContext, soundOn } from './audioCtx.js';
+import { duckSfx } from './music.js';
 
 export const MASTER_GAIN = 0.55; // under the narrator
 export const MAX_SFX_S = 0.8;
@@ -102,6 +103,7 @@ export function play(name) {
     out.connect(ctx.destination);
     const t0 = ctx.currentTime + 0.01;
     for (const v of spec) voice(ctx, out, v, t0);
+    duckSfx(soundDuration(name)); // the background music dips for the length of the sound
     return true;
   } catch {
     return false;

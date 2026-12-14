@@ -1,0 +1,49 @@
+{
+  "_comment": "Live play allow-lists (PLAN T5.1). pets = the pet ids a recipe may name (the same list as PETS in components/room/Stage.jsx; live-rules.test.js checks they agree). A chat message is only ever {from, phraseId, stickerId, ts}: these ids, never text. The app (lib/live.js, T5.2 chat UI) and the database rules (built from this file by lib/live-schema.js into database.rules.json) both read this list, so a phrase the rules do not know cannot be sent. To add one: append the id here, run `npm run rules`, deploy the rules, then ship the app. Never remove or rename an id that has been shipped (old messages carry it). The words each phrase shows and says belong to T5.2 (content, tagged at the sender's stage).",
+  "phrases": [
+    "hi",
+    "bye",
+    "yes",
+    "no",
+    "come-play",
+    "come-see-my-room",
+    "i-am-coming",
+    "wait-for-me",
+    "look",
+    "thank-you",
+    "i-love-it",
+    "wow",
+    "fun",
+    "you-are-the-best",
+    "i-got-a-gift",
+    "a-gift-for-you",
+    "lets-dance",
+    "lets-jump",
+    "lets-sing",
+    "lets-read",
+    "good-night",
+    "good-morning",
+    "hug",
+    "miss-you"
+  ],
+  "stickers": [
+    "heart",
+    "star",
+    "rainbow",
+    "unicorn",
+    "cake",
+    "music",
+    "flower",
+    "sparkle",
+    "smile",
+    "giggle",
+    "wave",
+    "gift"
+  ],
+  "pets": [
+    "kitty",
+    "puppy",
+    "bunny",
+    "dragon"
+  ]
+}

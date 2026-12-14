@@ -12,6 +12,7 @@ import { SCREENS, hasScreen } from './lib/screens.js';
 import { getProfile } from './lib/profiles.js';
 import { useDailyTimer } from './lib/useDailyTimer.js';
 import { setSafeToReload } from './lib/swUpdate.js';
+import { musicScreen } from './lib/music.js';
 import { PinFlow } from './screens/ParentGate.jsx';
 import { CompanionNote } from './components/CompanionNote.jsx';
 
@@ -63,6 +64,8 @@ export function App({ initial }) {
     setSafeToReload(screen.safeForUpdate);
     if (!screen.timed) setWarnKey(0); // the heads-up belongs to the play it warned about; it never comes back on the next screen
   }, [top, screen]);
+
+  useEffect(() => musicScreen(screen.id), [screen.id]); // background music follows the screen (lib/music.js)
 
   const Screen = screen.Component;
   const locked = screen.needsParent && !parentUnlocked;

@@ -1,0 +1,49 @@
+/* Story scenes behind the reading screens (components/scene/SceneBg.jsx). Every class starts with scene- or is
+   compounded with .has-scene (the screen's <main>). The pictures are pre-softened: no filter, blur or backdrop here.
+   Only opacity moves, and only while a scene changes. */
+
+.scene-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.scene-layer {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; /* the floor stays at the bottom */
+  opacity: 0; user-select: none;
+}
+/* an animation, not a transition: a picture decoded before the first style pass would skip a transition */
+.scene-layer.is-in { opacity: 1; animation: scene-in 600ms var(--ease-in-out); }
+@keyframes scene-in { from { opacity: 0; } }
+
+/* the place badge: beside the Back button, a Cream pill (Ink on Cream 13.4:1) */
+.scene-badge {
+  position: absolute; z-index: 4; top: calc(var(--sp-5) + 8px); left: calc(var(--sp-5) + var(--btn-icon) + var(--sp-3));
+  margin: 0; height: 48px; display: inline-flex; align-items: center; gap: var(--sp-2); padding: 0 var(--sp-4) 0 var(--sp-3);
+  border-radius: var(--r-pill); background: var(--c-cream); border: 3px solid var(--c-cloud); box-shadow: var(--sh-soft);
+  font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-ui-sm); color: var(--c-ink); white-space: nowrap;
+  animation: scene-badge-in var(--dur-panel) var(--ease-out) both;
+}
+.scene-badge::before { /* a little map pin in Wand, drawn by CSS */
+  content: ''; width: 16px; height: 16px; border-radius: 50% 50% 50% 0; rotate: -45deg; margin: 0 2px 4px;
+  background: radial-gradient(circle at 50% 50%, var(--c-cream) 0 3px, var(--c-wand) 3.5px);
+}
+@keyframes scene-badge-in { from { opacity: 0; } }
+
+/* panels on a picture get a 3 px Cloud ring (STYLE.md 5.2); they stay opaque, so the reading contrast is unchanged */
+.has-scene .game-panel, .has-scene .quest-magic, .has-scene .quest-note, .has-scene .game-silly-row {
+  box-shadow: 0 0 0 3px var(--c-cloud), var(--sh-soft);
+}
+.has-scene .quest-sign-board { box-shadow: inset 0 -10px 0 rgb(74 43 94 / 0.08), 0 0 0 3px var(--c-cloud), var(--sh-soft); }
+
+/* standing on the floor: a soft plum contact shadow under the companion, the avatar and a quest speaker (--sh-contact) */
+.has-scene .game-unicorn, .has-scene .game-avatar, .has-scene .quest-dialogue-speaker { position: relative; isolation: isolate; }
+.has-scene .game-unicorn::after, .has-scene .game-avatar::after, .has-scene .quest-dialogue-speaker::after {
+  content: ''; position: absolute; z-index: -1; left: 50%; bottom: -10px; width: 74%; max-width: 200px; height: 26px; translate: -50% 0;
+  border-radius: 50%; background: radial-gradient(closest-side, rgb(74 43 94 / 0.18), rgb(74 43 94 / 0.08) 60%, transparent);
+  pointer-events: none;
+}
+
+/* the Muddler's test: its title sits on the picture, so it gets a Cream ribbon */
+.has-scene .placement-title { padding: var(--sp-2) var(--sp-6); border-radius: var(--r-pill); background: var(--c-cream); box-shadow: 0 0 0 3px var(--c-cloud), var(--sh-soft); }
+.has-scene .placement-muddler, .has-scene .placement-unicorn { isolation: isolate; }
+.has-scene .placement-muddler::after, .has-scene .placement-unicorn::after {
+  content: ''; position: absolute; z-index: -1; left: 50%; bottom: -8px; width: 150px; height: 24px; translate: -50% 0;
+  border-radius: 50%; background: radial-gradient(closest-side, rgb(74 43 94 / 0.18), rgb(74 43 94 / 0.08) 60%, transparent);
+}
+.has-scene .placement-unicorn::after { left: 90px; }

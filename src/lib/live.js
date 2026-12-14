@@ -1,0 +1,489 @@
+// Live play client (PLAN T5.1). The ONLY module that imports Firebase; it is a lazy chunk, loaded through
+// lib/live-local.js loadLive() once a device has joined a family (or from the parent area to join one). Design, data
+// layout and rules: app/docs/live.md; the rules themselves are built by lib/live-schema.js.
+//
+//   const live = (await loadLive()).getLive();
+//   await live.createFamily({ role })            -> { familyCode, parentCode }  (shown once to the grown-up)
+//   await live.joinFamily(code, { parentCode })  -> { ok, role } | { ok:false, reason:'bad-code'|'wrong-code'|'wrong-parent-code'|'offline' }
+//   live.status() / live.onStatus(cb)            -> { joined, role, connected, uid, kids:{profileId: kidId} }
+//   await live.publishKid({ profileId, nick, recipe, kidId? })  -> kidId   (kidId given = link to that existing girl)
+//   live.kids.subscribe(cb)                      cb({ kidId: {nick, recipe} })  every girl in the family
+//   live.homes.publish(kidId, room) / live.homes.subscribe(kidId, cb)
+//   live.presence.enter(roomKidId, {kidId, x, y, expr, recipe}) / .move({x, y, expr, recipe?}) / .leave()
+//   live.presence.subscribe(roomKidId, cb)       cb({ kidId: {x, y, expr, recipe, t} })  fresh entries only
+//   await live.sendGift(fromKid, toKid, itemId) / await live.sendMsg(fromKid, toKid, {phraseId, stickerId})
+//   live.inbox(kidId, cb)                        cb({ msgs:[...], gifts:[...] }), oldest first; deletes msgs > 60 days
+//   await live.removeMsg(kidId, id) / await live.claimGift(kidId, id)
+//   live.progress.push(kidId, date, record)      local outbox first, then the server copy (retried when online)
+//   live.progress.readAll(cb)                    parent devices only: cb({ kidId: {date: mergedRecord} }, error?)
+//   await live.syncDevice()                      refresh everything this device owns (lib/live-local.js startLiveSync)
+//   await live.leaveFamily()
+// Every subscribe returns an unsubscribe function. Nothing here ever throws into the game: the UI awaits what it
+// needs and treats a rejection as "not now".
+import { initializeApp } from 'firebase/app';
+import { connectAuthEmulator, getAuth, signInAnonymously } from 'firebase/auth';
+import {
+  connectDatabaseEmulator, endAt, get, getDatabase, goOffline, goOnline, onDisconnect, onValue, orderByChild, push,
+  query, ref, remove, serverTimestamp, set, update,
+} from 'firebase/database';
+import { firebaseConfig } from './firebase-config.js';
+import { familyIdFor, formatCode, newCode, newKidId, parentKeyFor, KID_RE } from './live-code.js';
+import { allowLists, WEAR_SLOTS, COORD_MAX, HOME_MAX_ITEMS, ITEM_ID_RE, MSG_RETENTION_MS, NICK_RE, STAGE_MAX } from './live-schema.js';
+import { local as appLocal } from './live-local.js';
+import { normalizeRecipeV2 } from '../avatar/recipe.js';
+import { normalizeRoom } from './room.js';
+import { createHistory } from '../engine/history.js';
+
+export const PRESENCE_STALE_MS = 60 * 1000; // an entry not refreshed for this long is hidden (a crashed tab)
+export const HEARTBEAT_MS = 20 * 1000; // she stands still: refresh t so the sister keeps seeing her
+export const MOVE_EVERY_MS = 50; // at most 20 position writes a second; the last position always goes out
+const CONNECT_WAIT_MS = 8000;
+
+const LISTS = allowLists();
+const inList = (name, v) => typeof v === 'string' && LISTS[name].includes(v);
+const nowMs = () => Date.now();
+
+// ---- clean values: the client never sends what the rules would refuse ---------------------------------------------
+export function cleanNick(nick) {
+  const s = String(nick ?? '').replace(/[^A-Za-z0-9 .'-]/g, '').replace(/\s+/g, ' ').trim().replace(/^[^A-Za-z]+/, '').slice(0, 12).trim();
+  return NICK_RE.test(s) ? s : 'Friend';
+}
+export function cleanRecipe(recipe) {
+  const r = normalizeRecipeV2(recipe);
+  const out = { v: 2, skin: r.skin, hair: r.hair, hairColor: r.hairColor, outfit: r.outfit, face: r.face };
+  for (const s of WEAR_SLOTS) if (inList(s, r[s])) out[s] = r[s]; // worn pieces (hat, glasses, ...): only those she has on
+  if (inList('pets', r.pet)) out.pet = r.pet;
+  return out;
+}
+/**
+ * Her stored layout -> the home copy. lib/room.js owns the layout (its units, versions and item cap); normalizeRoom
+ * brings any stored version up to date, and this keeps only the fields the rules allow: {id, x, y, flip, uid?, z?}.
+ */
+export function cleanRoom(room) {
+  const r = normalizeRoom(room);
+  const coord = (n) => Math.max(0, Math.min(COORD_MAX, Number(n) || 0));
+  const items = (r.items || []).filter((it) => inList('furniture', it?.id)).slice(0, HOME_MAX_ITEMS).map((it) => {
+    const o = { id: it.id, x: coord(it.x), y: coord(it.y), flip: !!it.flip };
+    if (typeof it.uid === 'string' && /^i[0-9]{1,4}$/.test(it.uid)) o.uid = it.uid;
+    if (Number.isInteger(it.z) && it.z >= 0 && it.z <= 1000000) o.z = it.z;
+    return o;
+  });
+  return { v: Number.isInteger(r.v) && r.v >= 1 && r.v <= 99 ? r.v : 1, bg: inList('rooms', r.bg) ? r.bg : 'bedroom', items };
+}
+const clampInt = (v, hi) => Math.max(0, Math.min(hi, Math.round(Number(v) || 0)));
+/** A daily record (engine/history.js) -> exactly the fields and ranges the rules accept. */
+export function cleanRecord(date, rec) {
+  const out = {
+    date,
+    wordsMastered: clampInt(rec?.wordsMastered, 100000),
+    minutes: Math.max(0, Math.min(1440, Math.round((Number(rec?.minutes) || 0) * 100) / 100)),
+    items: clampInt(rec?.items, 100000),
+    firstTry: clampInt(rec?.firstTry, 100000),
+    hints: clampInt(rec?.hints, 1000000),
+  };
+  if (Number.isInteger(rec?.stage) && rec.stage >= 0 && rec.stage <= STAGE_MAX) out.stage = rec.stage;
+  for (const k of ['realAcc', 'nonsenseAcc']) if (Number.isFinite(rec?.[k])) out[k] = Math.max(0, Math.min(1, rec[k]));
+  const hardest = (Array.isArray(rec?.hardest) ? rec.hardest : []).filter((id) => typeof id === 'string' && ITEM_ID_RE.test(id)).slice(0, 5);
+  if (hardest.length) out.hardest = hardest;
+  return out;
+}
+
+/** Several devices' copies of one girl's day -> one record for the parent: counts add up, stage and words take the max. */
+export function mergeDay(copies) {
+  const list = Object.values(copies || {}).filter(Boolean);
+  if (!list.length) return null;
+  const sum = (k) => list.reduce((a, r) => a + (Number(r[k]) || 0), 0);
+  const max = (k) => (list.some((r) => Number.isFinite(r[k])) ? Math.max(...list.filter((r) => Number.isFinite(r[k])).map((r) => r[k])) : null);
+  const acc = (k) => {
+    const w = list.filter((r) => Number.isFinite(r[k]));
+    const n = w.reduce((a, r) => a + (r.items || 1), 0);
+    return w.length ? Math.round((w.reduce((a, r) => a + r[k] * (r.items || 1), 0) / n) * 1000) / 1000 : null;
+  };
+  return {
+    date: list[0].date, stage: max('stage'), wordsMastered: max('wordsMastered') ?? 0, minutes: Math.round(sum('minutes') * 100) / 100,
+    items: sum('items'), firstTry: sum('firstTry'), hints: sum('hints'), realAcc: acc('realAcc'), nonsenseAcc: acc('nonsenseAcc'),
+    hardest: [...new Set(list.flatMap((r) => r.hardest || []))].slice(0, 5), devices: list.length,
+  };
+}
+
+const isDenied = (e) => /permission[_ ]denied/i.test(String(e?.code || e?.message || e));
+const withTimeout = (p, ms, what) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(`timeout: ${what}`)), ms))]);
+
+/**
+ * One live client. The app uses getLive() (the real project, or the local emulator in dev when VITE_LIVE_EMULATOR is
+ * set). Tests make several, each with its own app name (= its own anonymous uid, like a separate tablet).
+ *   opts.config     Firebase web config            opts.emulator  {host, dbPort, authPort} or null
+ *   opts.local      lib/live-local.js createLocal() for this device (default: the app's own localStorage)
+ *   opts.appName    Firebase app name (default '[DEFAULT]')
+ */
+export function createLive({ config = firebaseConfig, emulator = null, local = appLocal, appName } = {}) {
+  const app = initializeApp(config, appName);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+  if (emulator) {
+    connectAuthEmulator(auth, `http://${emulator.host}:${emulator.authPort}`, { disableWarnings: true });
+    connectDatabaseEmulator(db, emulator.host, emulator.dbPort);
+  }
+
+  // ---- connection and status ---------------------------------------------------------------------------------------
+  let connected = false;
+  let offset = 0; // server clock - local clock
+  const statusSubs = new Set();
+  const serverNow = () => nowMs() + offset;
+  const status = () => {
+    const s = local.state();
+    return { joined: !!s, role: s?.role ?? null, connected, uid: auth.currentUser?.uid ?? null, kids: s?.kids ?? {} };
+  };
+  const emit = () => statusSubs.forEach((cb) => cb(status()));
+  const onConnected = new Set();
+  onValue(ref(db, '.info/connected'), (snap) => {
+    connected = !!snap.val();
+    emit();
+    if (connected) onConnected.forEach((fn) => fn());
+  });
+  onValue(ref(db, '.info/serverTimeOffset'), (snap) => {
+    offset = Number(snap.val()) || 0;
+  });
+  const waitConnected = (ms = CONNECT_WAIT_MS) =>
+    connected
+      ? Promise.resolve(true)
+      : new Promise((resolve) => {
+          const done = (v) => {
+            onConnected.delete(on);
+            clearTimeout(timer);
+            resolve(v);
+          };
+          const on = () => done(true);
+          const timer = setTimeout(() => done(false), ms);
+          onConnected.add(on);
+        });
+
+  let authing = null;
+  async function uid() {
+    await auth.authStateReady();
+    if (auth.currentUser) return auth.currentUser.uid;
+    authing ||= signInAnonymously(auth).finally(() => (authing = null));
+    return (await authing).user.uid;
+  }
+
+  const fam = (path = '') => {
+    const s = local.state();
+    if (!s) throw new Error('live: this device has not joined a family');
+    return ref(db, `families/${s.fid}${path ? '/' + path : ''}`);
+  };
+
+  // ---- joining -----------------------------------------------------------------------------------------------------
+  async function createFamily({ role = 'kid' } = {}) {
+    if (role !== 'kid' && role !== 'parent') throw new TypeError('createFamily: role is kid or parent');
+    const me = await uid();
+    if (!(await waitConnected())) throw new Error('offline');
+    const familyCode = newCode();
+    const parentCode = newCode();
+    const fid = await familyIdFor(familyCode);
+    const pk = await parentKeyFor(fid, parentCode);
+    const device = role === 'parent' ? { role, pk, t: serverTimestamp() } : { role, t: serverTimestamp() };
+    await update(ref(db, `families/${fid}`), { meta: { v: 1, by: me, t: serverTimestamp() }, [`pkeys/${pk}`]: true, [`devices/${me}`]: device });
+    local.save({ fid, role, code: familyCode, kids: {} });
+    emit();
+    return { familyCode, parentCode };
+  }
+
+  async function joinFamily(code, { parentCode } = {}) {
+    const fid = await familyIdFor(code);
+    if (!fid) return { ok: false, reason: 'bad-code' };
+    if (parentCode != null && !formatCode(parentCode)) return { ok: false, reason: 'bad-code' };
+    const me = await uid();
+    if (!(await waitConnected())) return { ok: false, reason: 'offline' };
+    const dev = ref(db, `families/${fid}/devices/${me}`);
+    const before = local.state();
+    const kids = before?.fid === fid && before.role === 'kid' ? before.kids : {};
+    try {
+      // A wrong code is refused here: its fid has no family, so the rules allow no write and nothing is created.
+      await set(dev, { role: 'kid', t: serverTimestamp(), ...(Object.keys(kids).length ? { kids: Object.fromEntries(Object.values(kids).map((k) => [k, true])) } : {}) });
+    } catch (e) {
+      if (isDenied(e)) return { ok: false, reason: 'wrong-code' };
+      throw e;
+    }
+    let role = 'kid';
+    if (parentCode != null) {
+      try {
+        await set(dev, { role: 'parent', pk: await parentKeyFor(fid, parentCode), t: serverTimestamp() });
+        role = 'parent';
+      } catch (e) {
+        await remove(dev).catch(() => {});
+        if (isDenied(e)) return { ok: false, reason: 'wrong-parent-code' };
+        throw e;
+      }
+    }
+    local.save({ fid, role, code: formatCode(code), kids: role === 'kid' ? kids : {} });
+    emit();
+    return { ok: true, role };
+  }
+
+  /** A parent device makes a new parent code (for another grown-up's device); the old ones keep working. */
+  async function addParentCode() {
+    const s = local.state();
+    if (s?.role !== 'parent') throw new Error('live: only a parent device can add a parent code');
+    const parentCode = newCode();
+    await set(fam(`pkeys/${await parentKeyFor(s.fid, parentCode)}`), true);
+    return { parentCode };
+  }
+
+  async function leaveFamily() {
+    const s = local.state();
+    if (!s) return;
+    await presence.leave();
+    try {
+      if (connected) await withTimeout(remove(ref(db, `families/${s.fid}/devices/${await uid()}`)), 5000, 'leave');
+    } finally {
+      local.clear();
+      emit();
+    }
+  }
+
+  // ---- girls -------------------------------------------------------------------------------------------------------
+  async function publishKid({ profileId, nick, recipe, kidId }) {
+    const s = local.state();
+    if (!s) throw new Error('live: not joined');
+    if (s.role !== 'kid') throw new Error('live: a parent device holds no girls');
+    if (kidId != null && !KID_RE.test(kidId)) throw new TypeError('publishKid: bad kidId');
+    const id = kidId || s.kids[profileId] || newKidId();
+    const me = await uid();
+    await update(fam(), { [`devices/${me}/kids/${id}`]: true, [`kids/${id}`]: { nick: cleanNick(nick), recipe: cleanRecipe(recipe), t: serverTimestamp() } });
+    const now = local.state();
+    local.save({ ...now, kids: { ...Object.fromEntries(Object.entries(now.kids).filter(([, k]) => k !== id)), [profileId]: id } });
+    emit();
+    return id;
+  }
+  /** Stops syncing a local profile (the family keeps her entry; another device may still play as her). */
+  async function unlinkKid(profileId) {
+    const s = local.state();
+    const id = s?.kids?.[profileId];
+    if (!id) return;
+    const kids = { ...s.kids };
+    delete kids[profileId];
+    local.save({ ...s, kids });
+    if (!Object.values(kids).includes(id)) await remove(fam(`devices/${await uid()}/kids/${id}`)).catch(() => {});
+    emit();
+  }
+
+  const listen = (r, cb, map = (v) => v) => onValue(r, (snap) => cb(map(snap.val())), (err) => cb(null, err));
+  const kids = {
+    subscribe: (cb) => listen(fam('kids'), cb, (v) => Object.fromEntries(Object.entries(v || {}).map(([k, x]) => [k, { nick: x.nick, recipe: normalizeRecipeV2(x.recipe) }]))),
+  };
+  const homes = {
+    publish: async (kidId, room) => set(fam(`homes/${kidId}`), { ...cleanRoom(room), t: serverTimestamp() }),
+    /** cb({v, bg, items:[...]}) or null; the caller passes it through lib/room.js normalizeRoom (which knows versions). */
+    subscribe: (kidId, cb) => listen(fam(`homes/${kidId}`), cb, (v) => (v ? { v: v.v, bg: v.bg, items: Object.values(v.items || {}) } : null)),
+  };
+
+  // ---- presence ----------------------------------------------------------------------------------------------------
+  const presence = (() => {
+    let cur = null; // { r, state, beat, pending, lastSent, timer }
+    const arm = async () => {
+      if (!cur) return;
+      const c = cur;
+      await onDisconnect(c.r).remove();
+      if (cur === c) await set(c.r, { ...c.state, t: serverTimestamp() });
+    };
+    onConnected.add(() => cur && arm().catch(() => {})); // the server removed her when the line dropped: put her back
+    const flush = () => {
+      if (!cur) return;
+      cur.timer = null;
+      cur.lastSent = nowMs();
+      const { x, y, expr, recipe } = cur.state;
+      const patch = { x, y, expr, t: serverTimestamp() };
+      if (cur.lookChanged) patch.recipe = recipe; // the look rides along only when it changed (about half of each write)
+      cur.lookChanged = false;
+      update(cur.r, patch).catch(() => {});
+    };
+    const api = {
+      async enter(roomKidId, { kidId, x = 1500, y = 560, expr = 'happy', recipe }) {
+        await api.leave();
+        const state = { x: clampX(x), y: clampY(y), expr: inList('faces', expr) ? expr : 'happy', recipe: cleanRecipe(recipe) };
+        cur = { r: fam(`presence/${roomKidId}/${kidId}`), state, lastSent: 0, timer: null };
+        cur.beat = setInterval(() => cur && update(cur.r, { t: serverTimestamp() }).catch(() => {}), HEARTBEAT_MS);
+        await arm();
+      },
+      move({ x, y, expr, recipe } = {}) {
+        if (!cur) return;
+        if (x != null) cur.state.x = clampX(x);
+        if (y != null) cur.state.y = clampY(y);
+        if (inList('faces', expr)) cur.state.expr = expr;
+        if (recipe) {
+          cur.state.recipe = cleanRecipe(recipe);
+          cur.lookChanged = true;
+        }
+        if (cur.timer) return;
+        const wait = MOVE_EVERY_MS - (nowMs() - cur.lastSent);
+        if (wait <= 0) flush();
+        else cur.timer = setTimeout(flush, wait);
+      },
+      async leave() {
+        if (!cur) return;
+        const c = cur;
+        cur = null;
+        clearInterval(c.beat);
+        clearTimeout(c.timer);
+        await onDisconnect(c.r).cancel().catch(() => {});
+        await remove(c.r).catch(() => {});
+      },
+      subscribe(roomKidId, cb) {
+        let last = {};
+        const fresh = () => Object.fromEntries(Object.entries(last).filter(([, p]) => p && serverNow() - (p.t || 0) < PRESENCE_STALE_MS));
+        const off = onValue(fam(`presence/${roomKidId}`), (snap) => {
+          last = snap.val() || {};
+          cb(fresh());
+        }, (err) => cb({}, err));
+        const tick = setInterval(() => cb(fresh()), 15000);
+        return () => {
+          off();
+          clearInterval(tick);
+        };
+      },
+    };
+    return api;
+  })();
+  // Room units (lib/room.js); rounded to 0.01 so a normalised 0..3 layout keeps its precision.
+  const clampX = (x) => Math.max(0, Math.min(COORD_MAX, Math.round((Number(x) || 0) * 100) / 100));
+  const clampY = clampX;
+
+  // ---- gifts and messages ------------------------------------------------------------------------------------------
+  async function sendGift(fromKid, toKid, itemId) {
+    if (!inList('giftItems', itemId)) throw new TypeError(`sendGift: unknown item ${itemId}`);
+    return (await push(fam(`gifts/${toKid}`), { from: fromKid, itemId, ts: serverTimestamp() })).key;
+  }
+  async function sendMsg(fromKid, toKid, { phraseId, stickerId } = {}) {
+    const m = { from: fromKid, ts: serverTimestamp() };
+    if (phraseId != null) {
+      if (!inList('phrases', phraseId)) throw new TypeError(`sendMsg: unknown phrase ${phraseId}`);
+      m.phraseId = phraseId;
+    }
+    if (stickerId != null) {
+      if (!inList('stickers', stickerId)) throw new TypeError(`sendMsg: unknown sticker ${stickerId}`);
+      m.stickerId = stickerId;
+    }
+    if (!m.phraseId && !m.stickerId) throw new TypeError('sendMsg: a phrase or a sticker');
+    return (await push(fam(`msgs/${toKid}`), m)).key;
+  }
+  /** Deletes her messages older than 60 days (the free plan has no server jobs, so the recipient's device does it). */
+  async function pruneMsgs(kidId) {
+    const old = await get(query(fam(`msgs/${kidId}`), orderByChild('ts'), endAt(serverNow() - MSG_RETENTION_MS)));
+    const del = {};
+    old.forEach((c) => {
+      del[c.key] = null;
+    });
+    if (Object.keys(del).length) await update(fam(`msgs/${kidId}`), del);
+    return Object.keys(del).length;
+  }
+  function inbox(kidId, cb) {
+    const box = { msgs: [], gifts: [] };
+    const list = (v) => Object.entries(v || {}).map(([id, x]) => ({ id, ...x })).sort((a, b) => a.ts - b.ts);
+    let pruned = false;
+    const offM = onValue(fam(`msgs/${kidId}`), (snap) => {
+      box.msgs = list(snap.val()).filter((m) => serverNow() - m.ts < MSG_RETENTION_MS);
+      cb({ ...box });
+      if (!pruned) {
+        pruned = true;
+        pruneMsgs(kidId).catch(() => {});
+      }
+    }, (err) => cb({ ...box }, err));
+    const offG = onValue(fam(`gifts/${kidId}`), (snap) => {
+      box.gifts = list(snap.val());
+      cb({ ...box });
+    }, (err) => cb({ ...box }, err));
+    return () => {
+      offM();
+      offG();
+    };
+  }
+  const removeMsg = (kidId, id) => remove(fam(`msgs/${kidId}/${id}`));
+  /** The app grants the item locally first (lib/shop.js grant), then calls this so no other device opens it again. */
+  const claimGift = (kidId, id) => remove(fam(`gifts/${kidId}/${id}`));
+
+  // ---- progress ----------------------------------------------------------------------------------------------------
+  let flushing = null;
+  const progress = {
+    /** Queues the day locally (survives a reload), then sends what is queued if the line is up. */
+    push(kidId, date, record) {
+      local.outboxPut(kidId, date, cleanRecord(date, record));
+      return progress.flush();
+    },
+    /** Sends every queued day; each leaves the queue only when the server confirmed it. */
+    flush() {
+      if (flushing) return flushing;
+      if (!connected || !local.state()) return Promise.resolve(0);
+      flushing = (async () => {
+        const me = await uid();
+        let n = 0;
+        for (const [key, rec] of Object.entries(local.outbox())) {
+          const [kidId, date] = key.split('|');
+          try {
+            await withTimeout(set(fam(`progress/${kidId}/${date}/${me}`), rec), 15000, 'progress');
+            local.outboxDone(kidId, date, rec);
+            n++;
+          } catch (e) {
+            if (isDenied(e)) local.outboxDone(kidId, date, rec); // she is no longer this device's: never retry
+            else break;
+          }
+        }
+        return n;
+      })().finally(() => (flushing = null));
+      return flushing;
+    },
+    pending: () => Object.keys(local.outbox()).length,
+    readAll(cb) {
+      return onValue(fam('progress'), (snap) => {
+        const v = snap.val() || {};
+        cb(Object.fromEntries(Object.entries(v).map(([kidId, days]) => [kidId, Object.fromEntries(Object.entries(days || {}).map(([d, copies]) => [d, mergeDay(copies)]))])));
+      }, (err) => cb(null, err));
+    },
+  };
+  onConnected.add(() => progress.flush().catch(() => {}));
+
+  // ---- one sync pass for everything this device owns -----------------------------------------------------------------
+  async function syncDevice({ days = 7 } = {}) {
+    const s = local.state();
+    if (!s || s.role !== 'kid') return progress.flush();
+    const st = local.store;
+    const profiles = st.get('profiles', []) || [];
+    for (const [profileId, kidId] of Object.entries(s.kids)) {
+      const p = profiles.find((x) => x && x.id === profileId);
+      if (!p) continue;
+      const ps = st.profileStore(profileId);
+      const h = createHistory({ storage: ps });
+      for (const date of h.dates().slice(-days)) local.outboxPut(kidId, date, cleanRecord(date, h.toSyncPayload(date)));
+      if (!connected) continue;
+      await publishKid({ profileId, nick: p.name, recipe: ps.get('recipe', null), kidId });
+      await homes.publish(kidId, ps.get('room', null));
+      await pruneMsgs(kidId).catch(() => {});
+    }
+    return progress.flush();
+  }
+
+  return {
+    app, db, auth, uid, serverNow,
+    status, onStatus: (cb) => (statusSubs.add(cb), cb(status()), () => statusSubs.delete(cb)),
+    createFamily, joinFamily, addParentCode, leaveFamily,
+    publishKid, unlinkKid, kids, homes, presence,
+    sendGift, sendMsg, inbox, removeMsg, claimGift, pruneMsgs,
+    progress, syncDevice,
+    /** Tests and the offline drill: drop and restore this client's connection. */
+    goOffline: () => goOffline(db), goOnline: () => goOnline(db),
+  };
+}
+
+const EMU_PROJECT = 'demo-word-sparkle';
+let instance = null;
+/** The app's live client. In `npm run dev` with VITE_LIVE_EMULATOR=127.0.0.1 it talks to the local emulator instead. */
+export function getLive() {
+  if (instance) return instance;
+  const host = import.meta.env.DEV ? import.meta.env.VITE_LIVE_EMULATOR : null;
+  instance = host
+    ? createLive({
+        config: { apiKey: 'demo-key', projectId: EMU_PROJECT, authDomain: `${EMU_PROJECT}.firebaseapp.com`, databaseURL: `https://${EMU_PROJECT}-default-rtdb.firebaseio.com` },
+        emulator: { host, dbPort: 9000, authPort: 9099 },
+      })
+    : createLive();
+  return instance;
+}

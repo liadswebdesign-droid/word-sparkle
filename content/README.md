@@ -85,7 +85,7 @@ A quest's `steps` are played in order by `src/engine/quest.js` (screen `src/scre
 item id string or a story-step object. Story steps that ask her to read are tagged like items: the quest's stage is the
 highest stage over its `title` and every story step's `text` and `choices`, so **the build fails on a step above the
 quest's zone** (the error names the step field, e.g. `[in steps[3].text]`). Item-id steps must name an existing,
-non-quest item at or below the quest's zone. Quests written as item ids only (zones 2–5 for now) stay valid.
+non-quest item at or below the quest's zone. A quest written as item ids only still builds.
 
 | Step | Fields | How it plays |
 |---|---|---|
@@ -115,3 +115,39 @@ Characters (names are placeholders until the girls choose, D5; real names go onl
 Contractions (planner decision 2026-12-13): `I'm`, `don't`, `can't`, `you're`, `I'll` are heart words at stage 3 so
 dialogue reads naturally; `it's` and `let's` already read at stage 1 (it/let + `'s`), so they are not listed as heart
 words (a heart entry would raise them to 3). Every other contraction stays stage 10.
+
+## Room steps (2026-12-14; design: `docs/escape-quests.md` "Quest formats")
+
+Every quest has a `format`: `show`, `hunt`, `escape`, `detective`, `errand` or `recipe` (`QUEST_FORMATS`); the
+tests check that all six appear and that no two neighbours on the map share one. A quest with room steps also
+declares `rooms` and `things`. The build checks every field below and fails on a reading field above the quest's
+zone, a hotspot or room id that does not exist, missing art, or a thing used before it is in her bag (the build
+walks the bag in step order, counting what explore finds, codes, locks, follow-directions, suspects, recipes and
+hunts give).
+
+- `rooms: { <id>: { art, counter?, hotspots } }`: `art` = `public/art/<art>.webp` (a 3:2 room or scene picture: it
+  is drawn full-screen as the story background, bottom-anchored, and the hotspots lie over it); `counter` =
+  `{ x1, x2, y }` (a shelf line in %, optional); `hotspots` (2–12) = `{ id, pic (emoji) | art (public/art name:
+  `prop-*`, `char-*`, `furn-*`), x, y (0–100, % of the picture), size? (0.5–2.5), name (*narrated*), peek? (emoji
+  or "muddler": pops out on a wrong tap), oops? (*narrated*) }`. Keep hotspots in the safe band (wall/shelf y 35–58,
+  floor y 72–82, x 26–70) so the companion, avatar, note and bag never cover them.
+- `things: { <id>: { pic (emoji), art? (painted, drawn instead of pic), name (*narrated*) } }`: what goes in her bag.
+
+| Step | Fields (`say` is always *narrated*) |
+|---|---|
+| `lock` | `lock` (`door`, `chest`, `gate`, `curtain`), `say`, `text` (the sign, tagged), `answer` (one word), `behind?` (room id: she walks into it; or a character: shown when it opens), `gives?`. **Spell**: `text` has exactly one `___`, `picture?`; the build adds `tiles` (scrambled, never a real or rude word). **Password**: `choices` (2–3 single words incl. `answer`), `oops?` per wrong choice. |
+| `explore` | `room`, `say?`, `finds` (1–4): `{ id, text (tagged), at (hotspot), gives? (thing), fx? (an effect: the prop performs; `glow` stays on), focus? (a word of text to glow at hint 1), say? }`; distinct ids and `at`. A find with `fx` is a show cue card. |
+| `use-item` | `room`, `say?`, `text` (tagged), `thing` (in her bag), `at` (hotspot), `becomes?` (emoji), `oops?` (`{ hotspot: line }`). |
+| `follow-directions` | `room`, `say?`, `text` (tagged), `taps` (2–3 distinct hotspots, in order), `gives?`. |
+| `code` | `lock`, `say?`, `text` (the code note, tagged), `order` (2–4 distinct emoji), `pictures` (≤5, includes all of `order`), `gives?`. |
+| `go` | `say?`, `room?`, `chase?` (true: the Muddler runs on from each right way), `legs` (1–3): `{ id, text (the clue, tagged), answer (a way id), ways (2–3): [{ id, pic \| art \| to (picture), to? (room id: she walks into it), name (*narrated*), oops? (*narrated*), dir? (left/right/up/down arrow) }], focus?, say? }`, `gives?`. |
+| `suspect` | `say?`, `text` (the clues, tagged), `suspects` (2–4): `[{ id, pic \| art, name (*narrated*), oops? (*narrated*: which clue it does not fit) }]`, `answer`, `explain?` (*narrated*: the silly mix-up), `gives?`. |
+| `recipe` | `room`, `say?`, `bowl` (hotspot), `lines` (1–4): `{ id, text (tagged), at (a hotspot, not the bowl, distinct), oops? ({ hotspot: line }), focus?, say? }`, `gives?` (given when the last line is done). |
+
+`magic-word` may also carry `art` (a painted picture of its target, drawn instead of the emoji).
+
+Each find (`explore`), line (`recipe`) and leg (`go`) is its own reading decision with id
+`<quest>#<step id>.<part id>`; every other room step is one decision `<quest>#<step id>`. The run stores `part` beside
+`step`; the world (`{ bag, found, placed, opened, used, fx, solved, room }`) is rebuilt from the content by
+`worldAt()` in `src/engine/quest.js`, never stored. `room` is the room she is in: a room step's `room`, a lock's
+`behind` room once it opens, or a hunt way's `to`; the quest screen draws it as the background.

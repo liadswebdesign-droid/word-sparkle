@@ -9,3 +9,9 @@ src/gen/
 .vscode/
 .idea/
 graphify-out/
+
+# Firebase emulator / CLI
+.firebase/
+firebase-debug.log*
+database-debug.log*
+ui-debug.log*

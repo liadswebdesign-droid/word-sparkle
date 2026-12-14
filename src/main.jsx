@@ -5,9 +5,12 @@ import './styles/app.css';
 import { App } from './App.jsx';
 import { initServiceWorker } from './lib/swUpdate.js';
 import { migrate, requestPersist } from './lib/store.js';
+import { startLiveSync } from './lib/live-local.js';
+import { initMusic } from './lib/music.js';
 
 migrate();
 requestPersist();
+initMusic(); // waits for the first tap, then plays the quiet background music (lib/music.js)
 
 const mount = (initial) => render(<App initial={initial} />, document.getElementById('app'));
 
@@ -17,6 +20,9 @@ if (import.meta.env.DEV && new URLSearchParams(location.search).has('seed')) {
 } else {
   mount();
 }
+
+// Live play (PLAN T5.1): only on a device that joined a family; loads the Firebase chunk after the first screen.
+startLiveSync();
 
 // Service worker (vite-plugin-pwa, generateSW). Production only. Update flow: lib/swUpdate.js.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

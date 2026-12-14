@@ -66,14 +66,17 @@ export function createSession({ items, storage, stages, timer, now = Date.now })
   }
 
   function finish(item, result) {
-    const evt = learner.record(item.id, { ...result, kind: item.kind, pattern: item.pattern });
+    const evt = learner.record(item.id, { ...result, kind: item.kind, pattern: item.pattern, stage: item.stage });
     history.onRecord(evt);
     // sparkles: only a newly mastered item pays (lib/rewards.js); never a tap, a try or the clock
     const { sparkles } = onItemResult(storage, evt);
     // the passage she just read had more than a third of its words tapped: quietly ease the rest of the session
     if ((result.totalWords | 0) >= PASSAGE_MIN_WORDS && learner.levelSignal() === 'down') drop++;
     if (item.game === 'scramble' && item.chain) followUp = item.chain;
-    return { ...evt, sparkles };
+    // 95%+ first try over 20 items at her stage: she moves up now, between items; the next next() uses the new pool
+    const levelUp = learner.advanceIfReady();
+    if (levelUp) drop = 0;
+    return { ...evt, sparkles, levelUp };
   }
 
   function leave() {

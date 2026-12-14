@@ -4,6 +4,9 @@
 //   - minigame steps play the existing games (GAMES) inside the same PlayerContext as Play; story steps render
 //     components/quest/*;
 //   - before each step the daily timer is asked; at the limit Rest opens (she picks up here another day);
+//   - a room step's room is the whole screen: its picture is the story background (SceneBg art), and the step lays
+//     its hotspots over it (components/quest/Room.jsx); other steps show the room she is in, else the zone's place;
+//   - a level-up earned on a step (run.answer -> levelUp) is celebrated as she moves on (components/LevelUp.jsx);
 //   - the end shows the payoff and what rewards.onQuestDone paid. No girl's numbers are shown here.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import content from '../gen/content.json';
@@ -22,6 +25,10 @@ import { QuestDialogue } from '../components/quest/QuestDialogue.jsx';
 import { ReadSign, PickObject } from '../components/quest/ReadSign.jsx';
 import { MagicWord } from '../components/quest/MagicWord.jsx';
 import { QuestEnd } from '../components/quest/QuestEnd.jsx';
+import { EscapeStep, isEscapeStep } from '../components/quest/EscapeStep.jsx';
+import { SCENES, sceneOfZone } from '../lib/scenes.js';
+import { SceneBg } from '../components/scene/SceneBg.jsx';
+import { LevelUp, levelUpLine } from '../components/LevelUp.jsx';
 import '../styles/games.css';
 import '../styles/quest.css';
 
@@ -42,6 +49,9 @@ export default function Quest({ params, items = content.items }) {
   const [sparkles, setSparkles] = useState(() => getSparkles(store));
   const active = useRef(false);
   const lastDone = useRef(null);
+  const pendingUp = useRef(null); // a level-up earned on the step in front of her: celebrated when she moves on
+  const [moment, setMoment] = useState(null); // { line } while the level-up celebration shows
+  const lastRoom = useRef(null); // the room behind the end screen
 
   const leave = () => {
     if (!active.current) return;
@@ -50,6 +60,13 @@ export default function Quest({ params, items = content.items }) {
   };
 
   const show = () => {
+    if (pendingUp.current) {
+      const to = pendingUp.current.to;
+      pendingUp.current = null;
+      leave();
+      setMoment({ line: levelUpLine(to) });
+      return;
+    }
     const c = run.current();
     if (!c) {
       // The end screen keeps the last step's item open: a limit reached during that step waits until she leaves
@@ -85,6 +102,7 @@ export default function Quest({ params, items = content.items }) {
   const onResult = (result) => {
     const r = run.answer(result);
     if (r.done) lastDone.current = r.reward;
+    if (r.levelUp) pendingUp.current = r.levelUp;
     setSparkles(getSparkles(store));
   };
   const onDialogueNext = () => {
@@ -94,7 +112,16 @@ export default function Quest({ params, items = content.items }) {
   };
 
   if (!run) return null;
-  if (import.meta.env.DEV) window.__questStep = cur?.c ?? null; // QA: the e2e walk reads the step, never the child
+  if (import.meta.env.DEV) {
+    window.__questStep = cur?.c ?? null; // QA: the e2e walk reads the step, never the child
+    // QA: the quest walk passes a minigame step (each game has its own QA) as a first-try answer
+    window.__questPassGame = () => {
+      if (cur?.c?.type !== 'minigame') return false;
+      onResult({ correct: true, firstTry: true, hintsUsed: 0, tappedWords: 0, totalWords: 1 });
+      show();
+      return true;
+    };
+  }
   const { done, total } = run.progress();
   const c = cur?.c;
   let body = null;
@@ -102,13 +129,24 @@ export default function Quest({ params, items = content.items }) {
     body = <QuestEnd quest={quest} reward={cur.reward} onDone={() => nav.back()} />;
   } else if (c?.type === 'dialogue') {
     body = <QuestDialogue key={`${c.index}:${cur.n}`} step={c.step} onNext={onDialogueNext} />;
+  } else if (c && isEscapeStep(c.type)) {
+    body = <EscapeStep key={`${c.index}:${cur.n}`} c={c} quest={quest} onResult={onResult} hint={run.hint} onNext={show} />;
   } else if (c) {
     const Step = c.type === 'minigame' ? GAMES[c.item.game] : STORY[c.type];
     body = Step && <Step key={`${c.index}:${cur.n}`} item={c.item} onResult={onResult} hint={run.hint} onNext={show} />;
   }
 
+  // the quest's place; a step may name another scene (`scene`), and the change crossfades as that step starts. In a
+  // room quest the room she is in is the background (its hotspots lie over it, so it is drawn whole, never a card)
+  const stepScene = c?.step?.scene ?? c?.item?.scene;
+  const scene = SCENES[stepScene] ? stepScene : sceneOfZone(quest?.zone);
+  const roomId = SCENES[stepScene] ? null : (c?.world?.room ?? (cur?.end ? lastRoom.current : null));
+  if (c?.world) lastRoom.current = c.world.room ?? lastRoom.current;
+  const roomArt = roomId ? quest.rooms?.[roomId]?.art : undefined;
+
   return (
-    <main class="screen-fill game-play quest-play">
+    <main class="screen-fill game-play quest-play has-scene">
+      <SceneBg scene={scene} art={roomArt} />
       <RoundButton class="corner-tl" icon="back" label="Back" onClick={() => { leave(); nav.back(); }} />
       {!cur?.end && (
         <div class="quest-progress" role="img" aria-label={`${done} of ${total}`}>
@@ -125,7 +163,8 @@ export default function Quest({ params, items = content.items }) {
           <span>{sparkles}</span>
         </span>
       </div>
-      <PlayerContext.Provider value={player}>{body}</PlayerContext.Provider>
+      <PlayerContext.Provider value={player}>{moment ? null : body}</PlayerContext.Provider>
+      {moment && <LevelUp line={moment.line} onDone={() => { setMoment(null); show(); }} />}
     </main>
   );
 }

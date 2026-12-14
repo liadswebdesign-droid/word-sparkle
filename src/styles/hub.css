@@ -1,17 +1,24 @@
-/* Hub (screens/Hub.jsx): her home room. The stage (components/room/Stage.jsx) is a 16:10 box covering the screen, on
-   its bottom edge; 1 room unit = 0.1cqw of the stage, so every size and move scales with the screen. */
+/* Hub (screens/Hub.jsx): her home room. One screen of room is a 16:10 box covering the screen, on its bottom edge;
+   the room (components/room/Stage.jsx) is three of them side by side, panned by one translate3d (camera.js).
+   .room-view = the screen (catches the pointer), .room-stage = the whole room; 1 room unit = --u = 1/3000 of the
+   stage's width, so every size and move scales with the screen. */
 .hub-screen { background-color: var(--c-petal-100); container-type: size; }
-.room-stage {
-  position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
-  width: max(100cqw, 160cqh); aspect-ratio: 1000 / 625; container-type: inline-size;
-  background-size: 100% 100%; background-repeat: no-repeat;
+.room-view {
+  position: absolute; inset: 0; overflow: hidden;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.room-stage {
+  position: absolute; left: 0; bottom: 0;
+  width: calc(3 * max(100cqw, 160cqh)); aspect-ratio: 3000 / 625; container-type: inline-size;
+  background-size: 100% 100%; background-repeat: no-repeat;
+  will-change: transform; /* the camera moves it; it stays one layer so a pan never repaints */
+  --u: calc(100cqw / 3000); /* resolved where it is used: the children, whose container is this stage */
 }
 .room-item, .room-pet, .room-me, .item-ctrl {
   position: absolute; left: 0; top: 0;
-  transform: translate3d(calc(var(--x) * 0.1cqw), calc(var(--y) * 0.1cqw), 0) translate(-50%, -100%);
+  transform: translate3d(calc(var(--x) * var(--u)), calc(var(--y) * var(--u)), 0) translate(-50%, -100%);
 }
-.room-item { width: calc(var(--w) * 0.1cqw); pointer-events: none; will-change: transform; }
+.room-item { width: calc(var(--w) * var(--u)); pointer-events: none; will-change: transform; }
 .room-item img, .room-pet img { display: block; width: 100%; height: auto; }
 .room-item.kind-floor::after {
   content: ''; position: absolute; left: 8%; right: 8%; bottom: -1.5%; height: 5%; border-radius: 50%;
@@ -20,11 +27,11 @@
 .is-decorating .room-item { pointer-events: auto; cursor: grab; }
 .room-item.is-selected { outline: 4px dashed var(--c-wand); outline-offset: 6px; border-radius: 20px; }
 .room-item.is-lifted { cursor: grabbing; }
-.room-item.is-lifted img { transform: translateY(-1.2cqw) scale(1.03); filter: drop-shadow(0 1.4cqw 1.4cqw rgb(74 43 94 / 0.25)); }
+.room-item.is-lifted img { transform: translateY(calc(-12 * var(--u))) scale(1.03); filter: drop-shadow(0 calc(14 * var(--u)) calc(14 * var(--u)) rgb(74 43 94 / 0.25)); }
 .room-item img { transition: transform var(--dur-press) var(--ease-out); }
-.item-ctrl { display: flex; gap: var(--sp-3); transform: translate3d(calc(var(--x) * 0.1cqw), calc(var(--y) * 0.1cqw), 0) translate(-50%, -100%); }
+.item-ctrl { display: flex; gap: var(--sp-3); }
 
-.room-pet { width: calc(var(--w) * 0.1cqw); transition: transform var(--dur) var(--ease-in-out); pointer-events: auto; }
+.room-pet { width: calc(var(--w) * var(--u)); transition: transform var(--dur) var(--ease-in-out); pointer-events: auto; }
 .is-decorating .room-pet, .is-decorating .room-me { pointer-events: none; }
 .pet-hop { animation: hop 520ms var(--ease-out); }
 
@@ -67,7 +74,22 @@
 @keyframes drawer-in { from { transform: translateY(40%); opacity: 0; } }
 .room-done { background: var(--c-wand); color: var(--c-on-action); border-color: var(--c-wand-deep); box-shadow: var(--sh-lip-wand); }
 .round-btn.is-quiet { opacity: 0.45; }
+/* "More room this way": soft chevrons at the screen edges, mid-wall, until her first pan (Stage.jsx Cue). */
+.room-cue {
+  position: absolute; top: 44%; width: 56px; height: 104px; margin-top: -52px; z-index: 2; pointer-events: none;
+  display: grid; place-items: center; border-radius: var(--r-pill); color: var(--c-line);
+  background: rgb(255 255 255 / 0.6); box-shadow: 0 6px 14px rgb(74 43 94 / 0.14);
+  animation: room-cue-in 600ms var(--ease-out) 400ms both;
+}
+.room-cue-l { left: var(--sp-3); }
+.room-cue-r { right: var(--sp-3); }
+.room-cue-l svg { animation: room-cue-l 1.4s var(--ease-in-out) 1s 3; }
+.room-cue-r svg { animation: room-cue-r 1.4s var(--ease-in-out) 1s 3; }
+@keyframes room-cue-in { from { opacity: 0; } }
+@keyframes room-cue-l { 50% { transform: translateX(-7px); } }
+@keyframes room-cue-r { 50% { transform: translateX(7px); } }
 @media (prefers-reduced-motion: reduce) {
+  .room-cue, .room-cue svg { animation: none; }
   .room-me, .room-pet { transition-duration: 1ms; }
   .room-me-bob.is-walking, .me-hop-a, .me-hop-b, .pet-hop, .room-drawer { animation: none; }
 }

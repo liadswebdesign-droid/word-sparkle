@@ -1,0 +1,179 @@
+// lib/live.js against the emulators (npm run test:rules): several clients in one process, each with its own Firebase
+// app (= its own anonymous uid) and its own local store, like separate tablets.
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { initializeTestEnvironment } from '@firebase/rules-unit-testing';
+import { createLive } from '../../src/lib/live.js';
+import { createLocal } from '../../src/lib/live-local.js';
+import { createStore, memoryBackend } from '../../src/lib/store.js';
+import { newCode } from '../../src/lib/live-code.js';
+
+const PROJECT = 'demo-word-sparkle';
+const config = { apiKey: 'demo-key', projectId: PROJECT, authDomain: `${PROJECT}.firebaseapp.com`, databaseURL: `https://${PROJECT}-default-rtdb.firebaseio.com` };
+const emulator = { host: '127.0.0.1', dbPort: 9000, authPort: 9099 };
+// The app's namespace on the emulator. rules-unit-testing defaults to a namespace named after the project, so this
+// file loads the rules into the app's namespace itself and points admin writes at it.
+const NS_URL = `http://127.0.0.1:9000/?ns=${PROJECT}-default-rtdb`;
+const RULES = readFileSync(fileURLToPath(new URL('../../database.rules.json', import.meta.url)), 'utf8');
+const recipe = { v: 2, skin: 'caramel', hair: 'wavy', hairColor: 'chocolate', outfit: 'popstar', face: 'happy' };
+const DAY = 24 * 60 * 60 * 1000;
+let n = 0;
+const device = () => {
+  const st = createStore(memoryBackend());
+  return createLive({ config, emulator, local: createLocal(st), appName: `device-${++n}-${Date.now()}` });
+};
+const until = async (fn, ms = 5000) => {
+  const t0 = Date.now();
+  for (;;) {
+    const v = await fn();
+    if (v) return v;
+    if (Date.now() - t0 > ms) throw new Error('until: timed out');
+    await new Promise((r) => setTimeout(r, 20));
+  }
+};
+const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+/** Resolves with the first value a subscribe function delivers that passes `pred` (callbacks may fire synchronously). */
+const first = (subscribe, pred = () => true) =>
+  new Promise((res) => {
+    let done = false;
+    let off = null;
+    off = subscribe((...args) => {
+      if (done || !pred(...args)) return;
+      done = true;
+      res(args.length > 1 && args[1] ? args[1] : args[0]);
+      if (off) off();
+    });
+    if (done) off();
+  });
+
+let env;
+let P; let A; let B;
+let codes;
+let KA; let KB;
+
+beforeAll(async () => {
+  env = await initializeTestEnvironment({ projectId: PROJECT, database: { rules: RULES } });
+  const put = await fetch(`http://127.0.0.1:9000/.settings/rules.json?ns=${PROJECT}-default-rtdb`, { method: 'PUT', headers: { Authorization: 'Bearer owner' }, body: RULES });
+  expect(put.ok).toBe(true);
+  await env.withSecurityRulesDisabled((ctx) => ctx.database(NS_URL).ref().set(null));
+  P = device();
+  A = device();
+  B = device();
+});
+afterAll(async () => env?.cleanup());
+
+describe('lib/live.js on the emulator', () => {
+  it('a parent creates the family; kid devices join with the code; wrong codes are refused', async () => {
+    codes = await P.createFamily({ role: 'parent' });
+    expect(codes.familyCode).toMatch(/^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/);
+    expect(P.status()).toMatchObject({ joined: true, role: 'parent' });
+    expect(await A.joinFamily(codes.familyCode.toLowerCase().replace(/-/g, ' '))).toEqual({ ok: true, role: 'kid' });
+    expect(await B.joinFamily(codes.familyCode)).toEqual({ ok: true, role: 'kid' });
+    const X = device();
+    expect(await X.joinFamily(newCode())).toEqual({ ok: false, reason: 'wrong-code' });
+    expect(await X.joinFamily('abc')).toEqual({ ok: false, reason: 'bad-code' });
+    expect(await X.joinFamily(codes.familyCode, { parentCode: newCode() })).toEqual({ ok: false, reason: 'wrong-parent-code' });
+    expect(X.status().joined).toBe(false);
+    const P2 = device();
+    expect(await P2.joinFamily(codes.familyCode, { parentCode: codes.parentCode })).toEqual({ ok: true, role: 'parent' });
+  });
+
+  it('publishes each girl; everyone sees nicknames and looks', async () => {
+    KA = await A.publishKid({ profileId: 'pA', nick: 'Star!!', recipe });
+    KB = await B.publishKid({ profileId: 'pB', nick: 'Moon', recipe: { ...recipe, outfit: 'witch', pet: 'dragon' } });
+    const seen = await first((cb) => A.kids.subscribe(cb), (k) => k && k[KB]);
+    expect(seen[KA].nick).toBe('Star');
+    expect(seen[KB]).toMatchObject({ nick: 'Moon', recipe: { outfit: 'witch', pet: 'dragon' } });
+    await expect(P.publishKid({ profileId: 'pX', nick: 'X', recipe })).rejects.toThrow(/parent device/);
+  });
+
+  it('presence: each sees the other move in well under 0.5 s; leaving removes her', async () => {
+    const seenByB = [];
+    const offB = B.presence.subscribe(KA, (p) => p[KA] && seenByB.push({ x: p[KA].x, at: performance.now() }));
+    await A.presence.enter(KA, { kidId: KA, x: 100, y: 560, expr: 'happy', recipe });
+    await B.presence.enter(KA, { kidId: KB, x: 900, y: 560, expr: 'happy', recipe });
+    const seenByA = [];
+    const offA = A.presence.subscribe(KA, (p) => p[KB] && seenByA.push({ x: p[KB].x, at: performance.now() }));
+    await until(() => seenByB.some((s) => s.x === 100) && seenByA.some((s) => s.x === 900));
+    const lat = [];
+    for (let i = 1; i <= 15; i++) {
+      for (const [who, list, kid] of [[A, seenByB, KA], [B, seenByA, KB]]) {
+        const x = 100 + i * 37 + (kid === KB ? 1 : 0);
+        await new Promise((r) => setTimeout(r, 60)); // past the move throttle, like a walking step
+        const t0 = performance.now();
+        who.presence.move({ x });
+        const hit = await until(() => list.find((s) => s.x === x));
+        lat.push(hit.at - t0);
+      }
+    }
+    console.log(`presence latency (ms) over ${lat.length} moves: median ${median(lat).toFixed(1)}, max ${Math.max(...lat).toFixed(1)}`);
+    expect(Math.max(...lat)).toBeLessThan(500);
+    // A's line drops (tablet closed): the server runs her onDisconnect and B sees her gone.
+    const t0 = performance.now();
+    let goneAt = 0;
+    const offGone = B.presence.subscribe(KA, (p) => { if (!p[KA] && !goneAt) goneAt = performance.now(); });
+    A.goOffline();
+    await until(() => goneAt);
+    console.log(`presence removed after disconnect in ${(goneAt - t0).toFixed(0)} ms`);
+    offGone();
+    // Back online: she is put back without the game doing anything.
+    A.goOnline();
+    await first((cb) => B.presence.subscribe(KA, cb), (p) => !!p[KA]);
+    await A.presence.leave();
+    await first((cb) => B.presence.subscribe(KA, cb), (p) => !p[KA]);
+    offA();
+    offB();
+    await B.presence.leave();
+  });
+
+  it('progress: queued while offline, sent when back; the parent reads it, a kid device cannot', async () => {
+    A.goOffline();
+    await until(() => !A.status().connected);
+    await A.progress.push(KA, '2026-12-13', { date: '2026-12-13', stage: 2, wordsMastered: 9, minutes: 12.345, items: 20, firstTry: 15, hints: 3, realAcc: 0.8, nonsenseAcc: null, hardest: ['msg-z0-1-unicorn', 'bad id!'] });
+    expect(A.progress.pending()).toBe(1);
+    A.goOnline();
+    await until(() => A.progress.pending() === 0);
+    const all = await first((cb) => P.progress.readAll(cb), (v, err) => err || (v && v[KA]));
+    expect(all[KA]['2026-12-13']).toMatchObject({ stage: 2, minutes: 12.35, items: 20, hardest: ['msg-z0-1-unicorn'], devices: 1 });
+    const denied = await first((cb) => B.progress.readAll(cb), (v, err) => !!err);
+    expect(String(denied)).toMatch(/permission/i);
+  });
+
+  it('the same girl on a second device: both copies of a day are kept and the parent sees the sum', async () => {
+    const A2 = device();
+    expect((await A2.joinFamily(codes.familyCode)).ok).toBe(true);
+    expect(await A2.publishKid({ profileId: 'pA-tablet2', nick: 'Star', recipe, kidId: KA })).toBe(KA);
+    await A2.progress.push(KA, '2026-12-13', { date: '2026-12-13', stage: 3, wordsMastered: 11, minutes: 5, items: 6, firstTry: 6, hints: 0, realAcc: 1, nonsenseAcc: null, hardest: [] });
+    const all = await first((cb) => P.progress.readAll(cb), (v) => v?.[KA]?.['2026-12-13']?.devices === 2);
+    expect(all[KA]['2026-12-13']).toMatchObject({ stage: 3, wordsMastered: 11, minutes: 17.35, items: 26, firstTry: 21, hints: 3, devices: 2 });
+  });
+
+  it('messages and gifts: only the recipient gets them; old messages are cleaned up', async () => {
+    const box = [];
+    const off = B.inbox(KB, (b) => box.push(b));
+    await A.sendMsg(KA, KB, { phraseId: 'come-play', stickerId: 'heart' });
+    await A.sendGift(KA, KB, 'rug-mint');
+    await expect(A.sendMsg(KA, KB, { phraseId: 'free text' })).rejects.toThrow(/unknown phrase/);
+    const got = await until(() => box.find((b) => b.msgs.length === 1 && b.gifts.length === 1));
+    expect(got.msgs[0]).toMatchObject({ from: KA, phraseId: 'come-play', stickerId: 'heart' });
+    await B.claimGift(KB, got.gifts[0].id);
+    await until(() => box.at(-1).gifts.length === 0);
+    off();
+    const denied = await first((cb) => A.inbox(KB, cb), (b, err) => !!err);
+    expect(String(denied)).toMatch(/permission/i);
+    // a 61-day-old message (written as the server would have, 61 days ago) is deleted by the recipient's device
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const fams = (await ctx.database(NS_URL).ref('families').once('value')).val();
+      const f = Object.keys(fams)[0];
+      await ctx.database(NS_URL).ref(`families/${f}/msgs/${KB}/-Nold00000000000000a`).set({ from: KA, phraseId: 'hi', ts: Date.now() - 61 * DAY });
+    });
+    expect(await B.pruneMsgs(KB)).toBe(1);
+    expect(await B.pruneMsgs(KB)).toBe(0);
+  });
+
+  it('leaving the family removes the device and the local state', async () => {
+    await B.leaveFamily();
+    expect(B.status().joined).toBe(false);
+  });
+});

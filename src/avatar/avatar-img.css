@@ -16,6 +16,10 @@
   user-select: none;
   pointer-events: none;
 }
+/* Blink (AvatarImg `blink`): the eyelid layer flashes on for ~3 % of a 3.6-5.8 s cycle. */
+.avatar-img > img.avatar-blink { opacity: 0; animation: avatar-blink 4.5s steps(1, end) infinite; }
+@keyframes avatar-blink { 0%, 96.5% { opacity: 0; } 97% { opacity: 1; } 99.5% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .avatar-img { transition: none; }
+  .avatar-img > img.avatar-blink { animation: none; }
 }

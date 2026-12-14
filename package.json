@@ -8,15 +8,22 @@
     "dev": "node scripts/content.mjs && vite",
     "build": "node scripts/content.mjs && vite build",
     "preview": "vite preview",
-    "test": "node scripts/content.mjs && vitest run"
+    "test": "node scripts/content.mjs && vitest run",
+    "rules": "UPDATE_RULES=1 vitest run src/lib/live-rules.test.js",
+    "test:rules": "JAVA_HOME=${JAVA_HOME:-/opt/homebrew/opt/openjdk@21} PATH=${JAVA_HOME:-/opt/homebrew/opt/openjdk@21}/bin:$PATH firebase emulators:exec --only database,auth --project demo-word-sparkle \"vitest run --config vitest.rules.config.js\"",
+    "emulators": "JAVA_HOME=${JAVA_HOME:-/opt/homebrew/opt/openjdk@21} PATH=${JAVA_HOME:-/opt/homebrew/opt/openjdk@21}/bin:$PATH firebase emulators:start --only database,auth --project demo-word-sparkle",
+    "dev:live": "node scripts/content.mjs && VITE_LIVE_EMULATOR=127.0.0.1 vite"
   },
   "dependencies": {
+    "firebase": "^13.5.0",
     "preact": "^11.2.0"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@fontsource/andika": "^5.3.0",
     "@fontsource/fredoka": "^5.3.0",
     "@preact/preset-vite": "^2.10.6",
+    "firebase-tools": "^15.39.0",
     "vite": "^8.3.8",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.0"

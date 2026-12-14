@@ -30,7 +30,9 @@ export function MagicWord({ item, onResult, hint, onNext }) {
         <div class={`quest-target ${fx ? `quest-fx-${fx}` : ''} ${f.rightKey ? 'is-spelled' : ''}`} key={fx || 'still'}>
           {isCharacter(item.target)
             ? <CharArt id={item.target} height={190} />
-            : <span class="quest-target-emoji" aria-hidden="true">{item.target}</span>}
+            : item.art
+              ? <img class="quest-target-art" src={`${import.meta.env.BASE_URL}art/${item.art}.webp`} alt="" width="200" height="200" draggable={false} />
+              : <span class="quest-target-emoji" aria-hidden="true">{item.target}</span>}
           <span class="quest-fx-layer" aria-hidden="true" />
         </div>
       </div>

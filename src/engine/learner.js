@@ -14,7 +14,7 @@ export const PASSAGE_MIN_WORDS = 3;
 const REQUEUE_GAP = 2; // a re-queued item comes back after at least this many other items
 const KEY = 'learner';
 const clone = (x) => JSON.parse(JSON.stringify(x));
-const fresh = () => ({ v: 1, stage: 0, count: 0, lastId: null, items: {}, patterns: {}, recent: [], lastPassage: null, requeue: [] });
+const fresh = () => ({ v: 1, stage: 0, count: 0, lastId: null, items: {}, patterns: {}, recent: [], lastPassage: null, requeue: [], levelUps: [] });
 const pushDay = (days, d) => (days.includes(d) ? days : [...days, d].slice(-7));
 
 /**
@@ -100,7 +100,9 @@ export function createLearner({ storage, stages, now = Date.now }) {
       }
     }
 
-    state.recent = [...state.recent, ok].slice(-ROLLING);
+    // the level window counts only items at her CURRENT stage: a review of a lower-stage item (r.stage below hers)
+    // is easy by design and must not inflate the 95% that moves her up. No r.stage = counted.
+    if (!Number.isInteger(r.stage) || r.stage >= state.stage) state.recent = [...state.recent, ok].slice(-ROLLING);
     const total = r.totalWords | 0;
     if (total >= PASSAGE_MIN_WORDS) state.lastPassage = { itemId, tapped: Math.max(0, r.tappedWords | 0), total, date };
     state.lastId = itemId;
@@ -122,6 +124,25 @@ export function createLearner({ storage, stages, now = Date.now }) {
     const rate = rolling();
     if (state.recent.length >= ROLLING && rate >= ADVANCE_AT && state.stage < maxStage) return 'up';
     return 'stay';
+  }
+
+  /**
+   * advanceIfReady() -> { from, to } | null. If levelSignal() is 'up' (20 items at her stage, 95%+ first try), moves her
+   * up one stage (setStage clears the window, so it fires once per 20 fresh items), logs { date, to } in
+   * state.levelUps for the parent area and returns the move. Otherwise null. Call it BETWEEN items, never mid-item:
+   * lib/session.js finish() does, and the escape-room quest steps may call it after a step too. Show the child no
+   * numbers or stage names (the twins must not compare levels).
+   */
+  function advanceIfReady() {
+    if (levelSignal() !== 'up') return null;
+    const from = state.stage;
+    const to = from + 1;
+    state.levelUps = [...(state.levelUps ?? []), { date: today(), to }];
+    state.stage = to;
+    state.lastPassage = null;
+    state.recent = [];
+    save();
+    return { from, to };
   }
 
   /**
@@ -202,6 +223,9 @@ export function createLearner({ storage, stages, now = Date.now }) {
     nextItem,
     isMastered,
     levelSignal,
+    advanceIfReady,
+    /** [{ date, to }]: when she moved up (for the parent area). */
+    levelUps: () => clone(state.levelUps ?? []),
     hintLadder,
     /** The Israel-local date the item is next due for review, or null (not seen yet, or graduated). */
     dueDate: (itemId) => state.items[itemId]?.due ?? null,

@@ -69,3 +69,14 @@
   background: var(--c-cloud); color: var(--c-ink); font-family: var(--font-read); font-size: var(--fs-ui-lg);
 }
 .text-input.small { min-height: var(--tap-min); font-size: var(--fs-ui-md); width: 12ch; }
+
+/* Family play (components/parent/FamilyPanel.jsx) */
+.family-form { display: flex; flex-direction: column; gap: var(--sp-3); align-items: flex-start; }
+.family-input { width: 16ch; letter-spacing: 0.06em; text-transform: uppercase; }
+.family-check { display: flex; gap: var(--sp-2); align-items: center; min-height: var(--tap-min); font-size: 18px; color: var(--c-ink); }
+.family-check input { width: 28px; height: 28px; }
+.family-code { margin: 0 0 var(--sp-2); font-size: 18px; color: var(--c-ink-soft); }
+.family-code strong { font-family: var(--font-ui); font-size: var(--fs-ui-md); color: var(--c-ink); letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+.family-kids { list-style: none; margin: 0 0 var(--sp-4); padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.family-kid { font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-ui-sm); min-width: 6ch; }
+.family-on { margin: 0; }

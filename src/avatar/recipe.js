@@ -5,6 +5,7 @@ import { EYE_COLORS, EYE_STYLES } from './parts/eyes.js';
 import { HAIR_COLORS, HAIRS } from './parts/hair.js';
 import { BOTTOMS, SHOES, TOPS } from './parts/outfits.js';
 import manifest from './manifest.json';
+import { BLINKS } from './expr.js';
 
 export const SKINS = ['caramel', 'pearl', 'espresso', 'golden', 'rose', 'cocoa', 'almond', 'peach', 'cinnamon', 'honey'];
 /** Accessory ids by slot; none drawn yet (the layers exist in Avatar.jsx). */
@@ -60,10 +61,15 @@ export function parse(json) {
   }
 }
 
-// ---- Route C (image layers, PLAN.md T1.4): {v:2, skin, hair, hairColor, outfit, face, pet}.
+// ---- Route C (image layers, PLAN.md T1.4): {v:2, skin, hair, hairColor, outfit, face, hat, glasses, vest, pants, shoes,
+// necklace, bracelets, pet}.
 // The part ids come from manifest.json, written by art/pipeline/build_avatar.py. `face` is the resting expression.
 const idsOf = (kind) => [...new Set(manifest.parts.filter((p) => p.kind === kind).map((p) => p.id))];
 const coloursOf = (kind) => [...new Set(manifest.parts.filter((p) => p.kind === kind).map((p) => p.colour))];
+
+/** The separate wearable pieces (art/pipeline/accessories.py): recipe field = manifest kind = closet tab. Each is
+ *  optional (null = none). 12 per slot; the last 3 of each slot are special pieces (lib/shop.js). */
+export const WEAR_SLOTS = Object.freeze(['hat', 'glasses', 'vest', 'pants', 'shoes', 'necklace', 'bracelets']);
 
 export const PARTS_V2 = Object.freeze({
   skins: idsOf('base'),
@@ -71,6 +77,7 @@ export const PARTS_V2 = Object.freeze({
   hairColors: coloursOf('hair-front'),
   outfits: idsOf('outfit'),
   faces: idsOf('face'),
+  ...Object.fromEntries(WEAR_SLOTS.map((s) => [s, idsOf(s)])),
 });
 
 const first = (list, preferred) => (list.includes(preferred) ? preferred : list[0]);
@@ -82,44 +89,64 @@ export const defaultRecipeV2 = Object.freeze({
   hairColor: first(PARTS_V2.hairColors, 'chocolate'),
   outfit: first(PARTS_V2.outfits, 'popstar'),
   face: first(PARTS_V2.faces, 'happy'),
+  ...Object.fromEntries(WEAR_SLOTS.map((s) => [s, null])),
   pet: null,
 });
 
-/** Any object (a v1 recipe included) -> a valid v2 recipe; unknown or missing ids fall back to the default. */
+/** A worn piece: a known id of that slot, else null (none). */
+const piece = (value, slot) => (typeof value === 'string' && PARTS_V2[slot].includes(value) ? value : null);
+
+/** Any object (a v1 recipe included) -> a valid v2 recipe; unknown or missing ids fall back to the default, an unknown
+ *  piece to none. Migration: before the hat slot the witch hat came with the witch outfit, so a recipe with no `hat`
+ *  key at all and the witch outfit keeps its hat (an explicit null stays none). */
 export function normalizeRecipeV2(r) {
   const src = r && typeof r === 'object' && !Array.isArray(r) ? r : {};
   const d = defaultRecipeV2;
+  const outfit = pick(src.outfit, PARTS_V2.outfits, d.outfit);
+  const hat = !('hat' in src) && outfit === 'witch' ? 'witch' : src.hat;
   return {
     v: 2,
     skin: pick(src.skin, PARTS_V2.skins, d.skin),
     hair: pick(src.hair, PARTS_V2.hairs, d.hair),
     hairColor: pick(src.hairColor, PARTS_V2.hairColors, d.hairColor),
-    outfit: pick(src.outfit, PARTS_V2.outfits, d.outfit),
+    outfit,
     face: pick(src.face, PARTS_V2.faces, d.face),
+    ...Object.fromEntries(WEAR_SLOTS.map((s) => [s, piece(s === 'hat' ? hat : src[s], s)])),
     pet: typeof src.pet === 'string' && src.pet ? src.pet : null,
   };
 }
 
 const byKey = new Map(manifest.parts.map((p) => [`${p.kind}|${p.id}|${p.colour ?? ''}`, p]));
+// Draw order (manifest.order, back to front): hair-back, base, outfit-skin, pants, outfit, outfit-legs, outfit-feet,
+// shoes, vest, necklace, bracelets, face, blink (closed eyelids, only when asked), glasses, hair-front, hat. Pants lie under the outfit (a dress or a hoodie
+// covers their top, like leggings); an outfit's full-length legwear (`outfit-legs`: pyjama trousers, witch tights) is
+// left out when she wears pants, and its own shoes (`outfit-feet`) when she wears shoes, so a big slipper never sticks
+// out around a ballet flat; vest, necklace and bracelets go over the outfit; glasses sit on the
+// face under the fringe; a hat goes over the hair.
 const LAYER_KEYS = {
   'hair-back': (r) => [r.hair, r.hairColor],
   base: (r) => [r.skin, ''],
   'outfit-skin': (r) => [r.outfit, r.skin],
   outfit: (r) => [r.outfit, ''],
+  'outfit-legs': (r) => [r.pants ? null : r.outfit, ''],
+  'outfit-feet': (r) => [r.shoes ? null : r.outfit, ''],
   face: (r, expr) => [expr, r.skin],
+  blink: (r, expr, blink) => [blink && BLINKS.includes(expr) ? 'blink' : null, r.skin],
   'hair-front': (r) => [r.hair, r.hairColor],
-  hat: (r) => [r.outfit, ''],
+  ...Object.fromEntries(WEAR_SLOTS.map((s) => [s, (r) => [r[s], '']])),
 };
 
-/** The image layers for a recipe, back to front: [{kind, file}] (file relative to the public root). */
-export function avatarLayers(recipe, expr) {
+/** The image layers for a recipe, back to front: [{kind, file}] (file relative to the public root). `blink`: add the
+ *  closed-eyelid layer (kind 'blink', right over the face) when this expression's eyes are open (expr.js BLINKS); the
+ *  renderer shows it only for a moment now and then. */
+export function avatarLayers(recipe, expr, { blink = false } = {}) {
   const r = normalizeRecipeV2(recipe);
   const face = PARTS_V2.faces.includes(expr) ? expr : r.face;
   return manifest.order.flatMap((kind) => {
-    const [id, colour] = LAYER_KEYS[kind](r, face);
+    const [id, colour] = LAYER_KEYS[kind](r, face, blink);
     const p = byKey.get(`${kind}|${id}|${colour}`);
     if (!p) return [];
-    // A tall layer (the witch hat) rises above the canvas: `top` < 0 and `height` > canvas, in canvas px.
+    // A tall layer (a hat) rises above the canvas: `top` < 0 and `height` > canvas, in canvas px.
     return [p.top ? { kind, file: p.file, top: p.top, height: p.height } : { kind, file: p.file }];
   });
 }

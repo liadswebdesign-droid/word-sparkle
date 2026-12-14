@@ -11,7 +11,11 @@ import { AvatarImg, thumbFile } from '../components/AvatarImg.jsx';
 import { RoundButton } from '../components/RoundButton.jsx';
 import { Icon, Twinkle } from '../components/Icon.jsx';
 import { ClosetIcon } from '../components/closet/ClosetIcon.jsx';
-import { CATEGORIES, itemsOf, saveLook, wear } from '../components/closet/catalog.js';
+import { CATEGORIES, itemsOf, lockOf, saveLook, tapItem, wear } from '../components/closet/catalog.js';
+import { ShopConfirm } from '../components/rewards/ShopConfirm.jsx';
+import { buy, getSparkles } from '../lib/rewards.js';
+import { profileStore } from '../lib/store.js';
+import { play } from '../lib/sfx.js';
 import { canRedo, canUndo, change, redo, startHistory, undo } from '../components/closet/history.js';
 import '../styles/closet.css';
 
@@ -98,15 +102,19 @@ function AvatarCrop({ recipe, crop, box }) {
   );
 }
 
-function Tile({ cat, id, look, selected, onPick, onWarm, box }) {
+function Tile({ cat, id, look, selected, lock, fresh, onPick, onWarm, box }) {
   const preview = cat.preview === 'swatch'
     ? <span class={`tile-swatch swatch-${cat.field}`} style={{ background: `var(--${cat.field === 'skin' ? 'skin' : 'hair'}-${id})` }} />
     : <AvatarCrop recipe={wear(look, cat, id)} crop={cat.crop} box={box} />;
+  const name = id ?? 'none';
   return (
     <li>
-      <button type="button" class={`closet-tile ${selected ? 'is-selected' : ''}`} aria-pressed={selected}
-        aria-label={`${cat.say} ${id}`} onPointerDown={() => onWarm(id)} onClick={() => onPick(id)}>
+      <button type="button" class={`closet-tile ${selected ? 'is-selected' : ''} ${lock ? 'is-shop' : ''} ${fresh ? 'shop-fresh' : ''}`}
+        aria-pressed={selected} aria-label={lock ? `${cat.say} ${name}, ${lock.price} sparkles` : `${cat.say} ${name}`}
+        onPointerDown={() => { if (!lock) onWarm(id); }} onClick={() => onPick(id, lock)}>
         {preview}
+        {id === null && <span class="tile-none" aria-hidden="true"><ClosetIcon name="none" size={box.w < 120 ? 30 : 40} /></span>}
+        {lock && <span class="closet-price" aria-hidden="true"><Twinkle size={20} /><span>{lock.price}</span></span>}
         {selected && <Twinkle size={box.w < 120 ? 22 : 30} class="tile-twinkle" />}
       </button>
     </li>
@@ -130,6 +138,9 @@ export default function Closet() {
   const [hist, setHist] = useState(() => startHistory(getRecipe(id)));
   const [catId, setCatId] = useState(CATEGORIES[0].id);
   const [burst, setBurst] = useState(null); // {n, at}
+  const [ask, setAsk] = useState(null); // a special piece she is looking at (two-tap buy: the tile, then the tick)
+  const [fresh, setFresh] = useState(null); // the piece just bought (a small pop)
+  const store = profileStore(id);
   const hop = useRef(null);
   const look = hist.present;
   const cat = CATEGORIES.find((c) => c.id === catId);
@@ -153,9 +164,10 @@ export default function Closet() {
     ], { duration: 420, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
   };
 
-  const warm = (item) => { warmFull(wear(look, cat, item)); };
-  const pick = (item) => {
-    const next = wear(look, cat, item);
+  const warm = (item) => { warmFull(tapItem(look, cat, item)); };
+  const pick = (item, lock) => {
+    if (lock) { setAsk({ item: lock, piece: item }); return; }
+    const next = tapItem(look, cat, item);
     const apply = () => {
       setHist((h) => change(h, next));
       bounce(cat.burst);
@@ -174,6 +186,24 @@ export default function Closet() {
   const done = () => {
     saveLook(id, look);
     leave();
+  };
+  // The tick of the shop card: buys the piece (rewards.buy never charges twice or below 0) and puts it on.
+  const confirmBuy = () => {
+    const { item, piece } = ask;
+    if (getSparkles(store) < item.price) {
+      say('Read more words to earn sparkles!');
+      setAsk(null);
+      return;
+    }
+    if (buy(store, item.id).ok) {
+      play('gift');
+      say('Yours!');
+      setFresh(`${cat.field}:${piece}`);
+      setAsk(null);
+      pick(piece, null);
+      return;
+    }
+    setAsk(null);
   };
   const chooseCat = (c) => {
     setCatId(c.id);
@@ -223,11 +253,16 @@ export default function Closet() {
 
       <div class="closet-panel">
         <ul key={catId} class={`closet-grid grid-${cat.preview}`} role="list" aria-label={cat.say}>
-          {itemsOf(cat).map((item) => (
-            <Tile key={item} cat={cat} id={item} look={look} box={box} selected={look[cat.field] === item} onPick={pick} onWarm={warm} />
-          ))}
+          {itemsOf(cat).map((item) => {
+            const lock = lockOf(store, cat, item);
+            return (
+              <Tile key={item ?? 'none'} cat={cat} id={item} look={look} box={box} selected={look[cat.field] === item}
+                lock={lock} fresh={fresh === `${cat.field}:${item}`} onPick={pick} onWarm={warm} />
+            );
+          })}
         </ul>
       </div>
+      {ask && <ShopConfirm item={ask.item} balance={getSparkles(store)} onYes={confirmBuy} onNo={() => setAsk(null)} />}
     </main>
   );
 }
