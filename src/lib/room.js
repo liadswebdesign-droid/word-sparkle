@@ -25,7 +25,7 @@ export const WALL_BOTTOM = SEAM - 20;
  * is and a plant is smaller); ratio = image height / image width. kind: 'floor' stands on the floor strip, 'wall'
  * hangs on the back wall, 'rug' is a floor item that always lies under everything else.
  */
-const piece = (id, label, w, imgW, imgH, kind = 'floor') => ({ id, label, w, h: Math.round((w * imgH) / imgW), kind, src: `art/furn-${id}.webp` });
+const piece = (id, label, w, imgW, imgH, kind = 'floor') => ({ id, label, w, h: Math.round((w * imgH) / imgW), kind, src: `art/furn-${id}.webp`, thumb: `art/thumb/${id}.webp` });
 export const FURNITURE = Object.freeze([
   piece('bed', 'Bed', 400, 1024, 806),
   piece('egg-chair', 'Egg chair', 245, 884, 1024),
@@ -42,10 +42,11 @@ export const FURNITURE = Object.freeze([
 ]);
 // T4.2: recoloured pieces that cost sparkles or arrive as gifts (lib/shop-data.json): the same art as their base piece
 // seen through a CSS filter. They are known to every layout (so a saved room always loads) but owned only when bought.
+// `thumb` = the small drawer picture (art/pipeline/perf_art.py), the recolour baked in so the tile needs no filter.
 export const EXTRA_FURNITURE = Object.freeze(
   SHOP_ITEMS.filter((it) => it.kind === 'furniture').map((it) => {
     const base = FURNITURE.find((f) => f.id === it.base);
-    return Object.freeze({ ...base, id: it.id, label: it.label, filter: it.filter ?? null, base: base.id });
+    return Object.freeze({ ...base, id: it.id, label: it.label, filter: it.filter ?? null, base: base.id, thumb: `art/thumb/${it.id}.webp` });
   }),
 );
 const BY_ID = Object.freeze(Object.fromEntries([...FURNITURE, ...EXTRA_FURNITURE].map((f) => [f.id, f])));
@@ -66,8 +67,8 @@ export const shopFurniture = (profileId) => {
 };
 
 /** Wall-and-floor backdrops: the bedroom is always hers, the others (shop kind 'room') are bought or given. */
-export const BEDROOM = { id: 'bedroom', label: 'Bedroom', src: 'art/room-bedroom.webp' };
-export const ROOMS = Object.freeze([BEDROOM, ...SHOP_ITEMS.filter((it) => it.kind === 'room').map((it) => ({ id: it.id, label: it.label, src: it.src }))]);
+export const BEDROOM = { id: 'bedroom', label: 'Bedroom', src: 'art/room-bedroom.webp', thumb: 'art/thumb/room-bedroom.webp' };
+export const ROOMS = Object.freeze([BEDROOM, ...SHOP_ITEMS.filter((it) => it.kind === 'room').map((it) => ({ id: it.id, label: it.label, src: it.src, thumb: `art/thumb/room-${it.id}.webp` }))]);
 export const ownedRooms = (profileId) => {
   const mine = new Set(ownedIds(profileStore(profileId)));
   return ROOMS.filter((r) => r.id === 'bedroom' || mine.has(r.id));

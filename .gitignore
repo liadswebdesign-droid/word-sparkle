@@ -8,3 +8,4 @@ src/gen/
 .claude/
 .vscode/
 .idea/
+graphify-out/

@@ -3,6 +3,7 @@
 // the drawer slides out of the way, so the front of the floor is reachable.
 // T4.2: two tabs on the left (furniture / walls). After the pieces she owns come the ones she could still get, shown
 // with a price; a tap asks (tick / cross, rewards/ShopConfirm.jsx) and only the tick buys. The basics are all free.
+// Tiles show the small `thumb` pictures (recolours baked in): the full 1024 px art was decoded at 6x its drawn size, 24 times.
 import { useState } from 'preact/hooks';
 import { inventory, ownedRooms, ROOMS, shopFurniture } from '../../lib/room.js';
 import { buy, getSparkles } from '../../lib/rewards.js';
@@ -64,12 +65,12 @@ export function Drawer({ profileId, r, onBought }) {
             {inventory(profileId).map((f) => (
               <button key={f.id} type="button" class={`drawer-tile ${fresh === f.id ? 'shop-fresh' : ''}`} aria-label={f.label} onPointerDown={(e) => r.pickTile(e, f.id)}
                 onClick={(e) => { if (e.detail === 0) r.addTile(f.id); }}>
-                <img src={`${BASE}${f.src}`} alt="" draggable={false} loading="lazy" style={f.filter ? { filter: f.filter } : undefined} />
+                <img src={`${BASE}${f.thumb}`} alt="" draggable={false} loading="lazy" />
               </button>
             ))}
             {shopFurniture(profileId).map((f) => (
               <button key={f.id} type="button" class="drawer-tile is-shop" aria-label={`${f.label}, ${shopItem(f.id).price} sparkles`} onClick={() => setAsk(shopItem(f.id))}>
-                <img src={`${BASE}${f.src}`} alt="" draggable={false} loading="lazy" style={f.filter ? { filter: f.filter } : undefined} />
+                <img src={`${BASE}${f.thumb}`} alt="" draggable={false} loading="lazy" />
                 <Price n={shopItem(f.id).price} />
               </button>
             ))}
@@ -80,7 +81,7 @@ export function Drawer({ profileId, r, onBought }) {
             aria-label={owned ? room.label : `${room.label}, ${shopItem(room.id).price} sparkles`}
             aria-pressed={owned ? r.room.bg === room.id : undefined}
             onClick={() => (owned ? (r.setBg(room.id), say(room.label)) : setAsk(shopItem(room.id)))}>
-            <img src={`${BASE}${room.src}`} alt="" draggable={false} loading="lazy" />
+            <img src={`${BASE}${room.thumb}`} alt="" draggable={false} loading="lazy" />
             {!owned && <Price n={shopItem(room.id).price} />}
           </button>
         ))}

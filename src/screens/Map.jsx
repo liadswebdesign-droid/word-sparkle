@@ -64,7 +64,10 @@ export default function TownMap({ items = content.items }) {
             style={{ left: `${p.x - p.w / 2}%`, top: `${p.y - p.h / 2}%`, width: `${p.w}%`, height: `${p.h}%` }}>
             <button type="button" class="map-spot" onClick={() => tapPlace(p)}
               aria-label={p.open ? `${p.name}${p.isNew ? ', new' : ''}` : p.clue}>
-              {!p.open && <span class="map-mist" aria-hidden="true"><Swirl /></span>}
+              {/* the pale look is a baked picture (art/pipeline/perf_art.py), not a backdrop-filter, and the swirl turns
+                  outside the masked mist: a live filter under a turning swirl was redrawn on every frame */}
+              {!p.open && <span class="map-mist" aria-hidden="true" style={{ '--mist': `url(${BASE}art/map-mist-${p.zone}.webp)` }} />}
+              {!p.open && <span class="map-swirl-box" aria-hidden="true"><Swirl zone={p.zone} fade={swirlFade(p)} /></span>}
             </button>
             <span class="map-tag" aria-hidden="true">
               {p.open ? <span class="map-label">{p.name}</span> : clue === p.zone && <span class="map-clue">{p.clue}</span>}
@@ -119,14 +122,33 @@ function PlayMark() {
   );
 }
 
+// The mist fades out from 62 % of its half-size (an ellipse) to its edge. The swirl turns, so its own fade is the circle
+// of the same area, in viewBox units (the 100-unit square is drawn at 86 % of the mist's shorter side).
+const swirlFade = (p) => {
+  const w = p.w * 18, h = p.h * 12; // the place on the 1800 x 1200 map
+  return (50 * Math.sqrt(w * h)) / (0.86 * Math.min(w, h));
+};
+
 // The Muddler's jumble round a locked place (STYLE.md 6.3): a slow lilac swirl, never a padlock.
-function Swirl() {
+function Swirl({ zone, fade }) {
+  const id = `map-fade-${zone}`;
   return (
     <svg class="map-swirl" viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <radialGradient id={`${id}-g`} cx="50" cy="50" r={fade} gradientUnits="userSpaceOnUse">
+          <stop offset="0.62" stop-color="#fff" />
+          <stop offset="1" stop-color="#fff" stop-opacity="0" />
+        </radialGradient>
+        <mask id={id} maskUnits="userSpaceOnUse" x="-50" y="-50" width="200" height="200">
+          <rect x="-50" y="-50" width="200" height="200" fill={`url(#${id}-g)`} />
+        </mask>
+      </defs>
+      <g mask={`url(#${id})`}>
       <path d="M50 50c0-6 9-6 9 0 0 10-17 10-17 0 0-15 25-15 25 0 0 20-33 20-33 0 0-25 41-25 41 0"
         fill="none" stroke="var(--c-lilac-300)" stroke-width="5" stroke-linecap="round" opacity="0.85" />
       <path d="M50 50c0 6-9 6-9 0 0-10 17-10 17 0 0 15-25 15-25 0 0-20 33-20 33 0"
         fill="none" stroke="var(--c-cloud)" stroke-width="3" stroke-linecap="round" opacity="0.9" />
+      </g>
     </svg>
   );
 }

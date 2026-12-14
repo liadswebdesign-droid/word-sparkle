@@ -41,13 +41,16 @@
 .map-new .twinkle { position: absolute; right: -12px; top: -12px; }
 @keyframes map-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 
-/* a locked place: the building pale and wrapped in the Muddler's slow lilac swirl; the clue in a Cream panel on tap */
+/* a locked place: the building pale and wrapped in the Muddler's slow lilac swirl; the clue in a Cream panel on tap.
+   The pale building is --mist, the same spot of the map with grayscale(0.55) brightness(1.14) blur(1px) baked in
+   (art/pipeline/perf_art.py, one file per zone): a live backdrop-filter here was re-run on every frame of the swirl. */
 .map-mist {
   position: absolute; inset: 4%; border-radius: 45%; overflow: hidden;
-  -webkit-backdrop-filter: grayscale(0.55) brightness(1.14) blur(1px); backdrop-filter: grayscale(0.55) brightness(1.14) blur(1px);
   -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent); mask-image: radial-gradient(closest-side, #000 62%, transparent);
-  background: radial-gradient(closest-side, rgb(236 224 255 / 0.55), rgb(236 224 255 / 0.25) 70%, transparent);
+  background: radial-gradient(closest-side, rgb(236 224 255 / 0.55), rgb(236 224 255 / 0.25) 70%, transparent), var(--mist) center / 100% 100% no-repeat;
 }
+/* the swirl turns on its own layer beside the mist (not inside its mask); Swirl in Map.jsx fades its own edge */
+.map-swirl-box { position: absolute; inset: 4%; pointer-events: none; }
 .map-swirl { position: absolute; left: 50%; top: 50%; width: 86%; height: 86%; translate: -50% -50%; animation: map-swirl 14s linear infinite; }
 @keyframes map-swirl { to { transform: rotate(360deg); } }
 .map-clue {
