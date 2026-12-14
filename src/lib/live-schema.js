@@ -7,11 +7,16 @@
 //   meta                      {v:1, by:uid, t}                  written once, when the family is created
 //   pkeys/{parentKey}         true                              nobody can read it; proves the parent code
 //   devices/{uid}             {role:'kid'|'parent', kids:{kidId:true}, pk?, t}
-//   kids/{kidId}              {nick, recipe, t}                 written by a device registered for that kid
+//   kids/{kidId}              {nick, recipe, owned?, t}         written by a device registered for that kid; owned =
+//                             {shopItemId: true}, the pieces she has, so her sister's gift list leaves them out (T5.2)
 //   homes/{kidId}             {v, bg, items:{0..HOME_MAX_ITEMS-1: {id, x, y, flip, uid?, z?}}, seat?, t}   (opaque to live play:
 //                             lib/room.js owns the layout and its versions; the rules only bound its shape)
-//   presence/{roomKidId}/{kidId}  {x, y, expr, recipe, seat?, t}  removed by onDisconnect; seat = the uid of the piece
-//                             she sits or lies on in that room (lib/room.js seats), absent when she stands
+//   presence/{roomKidId}/{kidId}  {x, y, expr, recipe, seat?, hop?, t}  removed by onDisconnect; seat = the uid of the
+//                             piece she sits or lies on in that room (lib/room.js seats), absent when she stands; hop =
+//                             a counter, each new value is one hop. In her own room any time; in her sister's only
+//                             while the sister's "come in" pass exists (knocks below). The room's girl may remove a guest.
+//   knocks/{hostKid}/{guestKid}   {t, ans?}  the guest knocks (creates it, no ans); the host answers ans 'in' (the pass
+//                             for the whole visit) or 'no'; either girl removes it. Both sides arm onDisconnect removes.
 //   gifts/{toKid}/{pushId}    {from, itemId, ts}
 //   msgs/{toKid}/{pushId}     {from, phraseId?, stickerId?, ts} (at least one of the two)
 //   progress/{kidId}/{date}/{uid}  the daily record (engine/history.js), one copy per device; parent devices only read
@@ -89,6 +94,13 @@ const PK_RE = /^[0-9a-f]{64}$/;
 const DATE_RE = /^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/;
 const fromIsMine = `newData.child('from').isString() && newData.child('from').val().matches(${KID_ID_RE}) && ${OWNS("newData.child('from').val()")}`;
 const kidExists = (k) => `${FAM}.child('kids').child(${k}).exists()`;
+/** The host let this guest in: her answer on the guest's knock is 'in' (before the write). */
+const LET_IN = (host, guest) => `${FAM}.child('knocks').child(${host}).child(${guest}).child('ans').val() === 'in'`;
+/** A key (not a value) on an allow-list. */
+const keyOneOf = (key, list) => {
+  oneOf(list); // same id checks
+  return `${key}.matches(/^(${list.map(esc).join('|')})$/)`;
+};
 
 function recipeRule(L) {
   return {
@@ -183,6 +195,10 @@ export function buildRules(L = allowLists()) {
               '.validate': "newData.hasChildren(['nick', 'recipe', 't'])",
               nick: { '.validate': re(NICK_RE) },
               recipe,
+              // the shop pieces she owns (ids only): her sister's "send a gift" list leaves these out
+              owned: {
+                $item: { '.validate': `newData.val() === true && ${keyOneOf('$item', L.giftItems)}` },
+              },
               t: { '.validate': TS },
               ...NO_OTHER,
             },
@@ -215,15 +231,44 @@ export function buildRules(L = allowLists()) {
             $roomKidId: {
               '.read': MEMBER,
               $kidId: {
-                // Only her own device moves her, and only in a home that exists in this family.
-                '.write': `(${OWNS('$kidId')} && (!newData.exists() || ${kidExists('$roomKidId')})) || (!newData.exists() && ${PARENT})`,
+                // Only her own device moves her, in a home that exists in this family: her own any time, her sister's
+                // only while the sister's "come in" pass is there (nobody lands in a room by surprise). She may always
+                // leave; the room's girl may see a guest out; a parent may clean up.
+                '.write': [
+                  `(${OWNS('$kidId')} && (!newData.exists() || (${kidExists('$roomKidId')} && ($kidId === $roomKidId || ${LET_IN('$roomKidId', '$kidId')}))))`,
+                  `(!newData.exists() && (${OWNS('$roomKidId')} || ${PARENT}))`,
+                ].join(' || '),
                 '.validate': "newData.hasChildren(['x', 'y', 'expr', 'recipe', 't'])",
                 x: { '.validate': num(0, COORD_MAX) },
                 y: { '.validate': num(0, COORD_MAX) },
                 expr: { '.validate': oneOf(L.faces) },
                 recipe,
                 seat: { '.validate': re(ITEM_UID_RE) }, // optional (T4.10); null = removed = standing
+                hop: { '.validate': int(0, 1000000) }, // optional (T5.2): a new value = she hopped
                 t: { '.validate': TS },
+                ...NO_OTHER,
+              },
+            },
+          },
+          knocks: {
+            $hostKid: {
+              // The host's devices see who is at her door; the guest's devices see their own knock (and the answer).
+              '.read': OWNS('$hostKid'),
+              $guestKid: {
+                '.read': OWNS('$guestKid'),
+                // The guest knocks (a new knock, never with an answer) or takes it back; the host may remove it (the
+                // visit is over). A parent may clean up.
+                '.write': [
+                  `(${OWNS('$guestKid')} && $guestKid !== $hostKid && $guestKid.matches(${KID_ID_RE}) && ((!data.exists() && newData.exists() && !newData.hasChild('ans') && ${kidExists('$hostKid')}) || !newData.exists()))`,
+                  `(!newData.exists() && (${OWNS('$hostKid')} || ${PARENT}))`,
+                ].join(' || '),
+                '.validate': "newData.hasChild('t')",
+                t: { '.validate': TS },
+                // only the host answers, once there is a knock: 'in' = come in (the pass), 'no' = not now
+                ans: {
+                  '.write': `${OWNS('$hostKid')} && data.parent().exists() && newData.exists()`,
+                  '.validate': "newData.val() === 'in' || newData.val() === 'no'",
+                },
                 ...NO_OTHER,
               },
             },

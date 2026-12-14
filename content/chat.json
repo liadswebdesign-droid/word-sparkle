@@ -1,0 +1,29 @@
+{
+  "_comment": "Picture messages the twins send each other (PLAN T5.2): preset phrases only, never typed text. live = the phrase id in src/lib/live-ids.json (the database rules accept only those ids; never rename or remove one that has shipped). The tagger gives each its stage; a girl is offered only the phrases at or below her own stage, and a sister below a phrase's stage sees its picture and hears it instead of reading it. zone = the phrase's stage.",
+  "items": [
+    {"id":"chat-hi","zone":5,"kind":"real","game":"chat","src":"new","live":"hi","text":"Hi!","picture":"👋"},
+    {"id":"chat-bye","zone":6,"kind":"real","game":"chat","src":"new","live":"bye","text":"Bye!","picture":"👋"},
+    {"id":"chat-yes","zone":1,"kind":"real","game":"chat","src":"new","live":"yes","text":"Yes!","picture":"👍"},
+    {"id":"chat-no","zone":1,"kind":"real","game":"chat","src":"new","live":"no","text":"No!","picture":"🙅"},
+    {"id":"chat-come-play","zone":8,"kind":"real","game":"chat","src":"new","live":"come-play","text":"Come and play!","picture":"🧸"},
+    {"id":"chat-come-see-my-room","zone":9,"kind":"real","game":"chat","src":"new","live":"come-see-my-room","text":"Come see my room!","picture":"🏠"},
+    {"id":"chat-i-am-coming","zone":10,"kind":"real","game":"chat","src":"new","live":"i-am-coming","text":"I am coming!","picture":"🏃"},
+    {"id":"chat-wait-for-me","zone":8,"kind":"real","game":"chat","src":"new","live":"wait-for-me","text":"Wait for me!","picture":"✋"},
+    {"id":"chat-look","zone":1,"kind":"real","game":"chat","src":"new","live":"look","text":"Look!","picture":"👀"},
+    {"id":"chat-thank-you","zone":3,"kind":"real","game":"chat","src":"new","live":"thank-you","text":"Thank you!","picture":"💐"},
+    {"id":"chat-i-love-it","zone":10,"kind":"real","game":"chat","src":"new","live":"i-love-it","text":"I love it!","picture":"😍"},
+    {"id":"chat-wow","zone":9,"kind":"real","game":"chat","src":"new","live":"wow","text":"Wow!","picture":"🤩"},
+    {"id":"chat-fun","zone":1,"kind":"real","game":"chat","src":"new","live":"fun","text":"Fun!","picture":"🎉"},
+    {"id":"chat-you-are-the-best","zone":2,"kind":"real","game":"chat","src":"new","live":"you-are-the-best","text":"You are the best!","picture":"🏆"},
+    {"id":"chat-i-got-a-gift","zone":2,"kind":"real","game":"chat","src":"new","live":"i-got-a-gift","text":"I got a gift!","picture":"🎁"},
+    {"id":"chat-a-gift-for-you","zone":2,"kind":"real","game":"chat","src":"new","live":"a-gift-for-you","text":"A gift for you!","picture":"🎀"},
+    {"id":"chat-lets-dance","zone":4,"kind":"real","game":"chat","src":"new","live":"lets-dance","text":"Let's dance!","picture":"💃"},
+    {"id":"chat-lets-jump","zone":2,"kind":"real","game":"chat","src":"new","live":"lets-jump","text":"Let's jump!","picture":"🦘"},
+    {"id":"chat-lets-sing","zone":3,"kind":"real","game":"chat","src":"new","live":"lets-sing","text":"Let's sing!","picture":"🎤"},
+    {"id":"chat-lets-read","zone":8,"kind":"real","game":"chat","src":"new","live":"lets-read","text":"Let's read!","picture":"📖"},
+    {"id":"chat-good-night","zone":9,"kind":"real","game":"chat","src":"new","live":"good-night","text":"Good night!","picture":"🌙"},
+    {"id":"chat-good-morning","zone":9,"kind":"real","game":"chat","src":"new","live":"good-morning","text":"Good morning!","picture":"🌞"},
+    {"id":"chat-hug","zone":1,"kind":"real","game":"chat","src":"new","live":"hug","text":"Hug!","picture":"🤗"},
+    {"id":"chat-miss-you","zone":3,"kind":"real","game":"chat","src":"new","live":"miss-you","text":"I miss you!","picture":"💌"}
+  ]
+}

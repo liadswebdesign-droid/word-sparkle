@@ -121,6 +121,8 @@ describe('a member on its own paths', () => {
   it('writes her own girl, home, presence and progress', async () => {
     await assertSucceeds(at('A', `kids/${KA}`).set({ nick: "Star-Bo", recipe: { ...recipe, pet: 'kitty', ...Object.fromEntries(WEAR_SLOTS.map((s) => [s, allowLists()[s][0]])) }, t: TS }));
     await assertSucceeds(at('A', `homes/${KA}`).set({ v: 2, bg: 'bedroom', items: [{ uid: 'i1', id: 'bed', x: 2100.5, y: 545, z: 15450, flip: false }, { id: 'rug-mint', x: 0.5, y: 0.9, flip: true }], t: TS }));
+    await assertSucceeds(at('A', `knocks/${KB}/${KA}`).set({ t: TS })); // a visit: she knocks, her sister lets her in
+    await assertSucceeds(at('B', `knocks/${KB}/${KA}/ans`).set('in'));
     await assertSucceeds(at('A', `presence/${KB}/${KA}`).set({ x: 400, y: 560, expr: 'giggle', recipe, t: TS }));
     await assertSucceeds(at('A', `presence/${KB}/${KA}`).update({ x: 2900, t: TS }));
     await assertSucceeds(at('A', `progress/${KA}/2026-12-14/A`).set(record('2026-12-14')));
@@ -139,6 +141,91 @@ describe('a member on its own paths', () => {
     await assertFails(at('P', `devices/P/kids/${KA}`).set(true));
     await assertFails(at('P', `progress/${KA}/2026-12-14/P`).set(record('2026-12-14')));
     await assertFails(at('P', `presence/${KA}/${KA}`).set({ x: 1, y: 1, expr: 'happy', recipe, t: TS }));
+  });
+});
+
+describe('visits: she knocks, and only her sister lets her in (T5.2)', () => {
+  const pres = { x: 400, y: 560, expr: 'happy', recipe, t: TS };
+  it('without a "come in" she cannot be in her sister’s room', async () => {
+    await assertFails(at('A', `presence/${KB}/${KA}`).set(pres));
+    await assertSucceeds(at('A', `knocks/${KB}/${KA}`).set({ t: TS }));
+    await assertFails(at('A', `presence/${KB}/${KA}`).set(pres)); // knocking is not being let in
+    await assertSucceeds(at('B', `knocks/${KB}/${KA}/ans`).set('no'));
+    await assertFails(at('A', `presence/${KB}/${KA}`).set(pres)); // "not now"
+  });
+  it('she knocks only as herself, on a sister’s door, with no answer of her own', async () => {
+    await assertFails(at('A', `knocks/${KA}/${KB}`).set({ t: TS })); // as her sister
+    await assertFails(at('A', `knocks/${KA}/${KA}`).set({ t: TS })); // on her own door
+    await assertFails(at('A', `knocks/${newKidId()}/${KA}`).set({ t: TS })); // no such girl
+    await assertFails(at('A', `knocks/${KB}/${KA}`).set({ t: TS, ans: 'in' })); // letting herself in
+    await assertFails(at('A', `knocks/${KB}/${KA}`).set({ t: TS, note: 'x' }));
+    await assertFails(at('A', `knocks/${KB}/${KA}`).set({ t: Date.now() - 60 * 60 * 1000 }));
+    await assertFails(at('X', `knocks/${KB}/${KA}`).set({ t: TS })); // not in the family
+    await assertFails(at('P', `knocks/${KB}/${KA}`).set({ t: TS })); // a parent device holds no girl
+    await assertSucceeds(at('A', `knocks/${KB}/${KA}`).set({ t: TS }));
+    await assertFails(at('A', `knocks/${KB}/${KA}/ans`).set('in')); // still no answering her own knock
+    await assertFails(at('A', `knocks/${KB}/${KA}`).update({ ans: 'in' }));
+    await assertFails(at('A', `knocks/${KB}/${KA}`).set({ t: TS })); // a knock is not rewritten (take it back first)
+  });
+  it('only the host answers, only in or no, only to a knock that is there', async () => {
+    await assertFails(at('B', `knocks/${KB}/${KA}/ans`).set('in')); // nobody knocked
+    await assertSucceeds(at('A', `knocks/${KB}/${KA}`).set({ t: TS }));
+    await assertFails(at('B', `knocks/${KB}/${KA}/ans`).set('maybe'));
+    await assertFails(at('X', `knocks/${KB}/${KA}/ans`).set('in'));
+    await assertFails(at('P', `knocks/${KB}/${KA}/ans`).set('in'));
+    await assertSucceeds(at('B', `knocks/${KB}/${KA}/ans`).set('in'));
+    await assertFails(at('B', `knocks/${KB}/${KA}/t`).set(TS)); // the host answers; she does not rewrite the knock
+  });
+  it('who reads a knock: the host’s and the guest’s devices only', async () => {
+    await assertSucceeds(at('A', `knocks/${KB}/${KA}`).set({ t: TS }));
+    await assertSucceeds(at('B', `knocks/${KB}`).once('value'));
+    await assertSucceeds(at('A', `knocks/${KB}/${KA}`).once('value'));
+    await assertFails(at('A', `knocks/${KB}`).once('value'));
+    await assertFails(at('X', `knocks/${KB}/${KA}`).once('value'));
+  });
+  it('let in, she moves in her sister’s room; either girl ends it, and then she cannot come back without a knock', async () => {
+    await assertSucceeds(at('A', `knocks/${KB}/${KA}`).set({ t: TS }));
+    await assertSucceeds(at('B', `knocks/${KB}/${KA}/ans`).set('in'));
+    await assertSucceeds(at('A', `presence/${KB}/${KA}`).set({ ...pres, seat: 'i3', hop: 2 }));
+    await assertSucceeds(at('A', `presence/${KB}/${KA}`).update({ x: 900, hop: 3, t: TS }));
+    await assertFails(at('A', `presence/${KB}/${KA}`).update({ hop: -1, t: TS }));
+    await assertFails(at('A', `presence/${KB}/${KA}`).update({ hop: 1.5, t: TS }));
+    await assertFails(at('B', `presence/${KB}/${KA}`).set(pres)); // the host cannot move her guest
+    await assertFails(at('A', `presence/${KB}/${KB}`).update({ x: 1, t: TS })); // nor the guest the host
+    await assertSucceeds(at('B', `presence/${KB}/${KA}`).remove()); // the host sees her out
+    await assertSucceeds(at('B', `knocks/${KB}/${KA}`).remove());
+    await assertFails(at('A', `presence/${KB}/${KA}`).set(pres));
+    // the guest may always leave and take her knock back; a non-member may not
+    await assertSucceeds(at('A', `knocks/${KB}/${KA}`).set({ t: TS }));
+    await assertFails(at('X', `knocks/${KB}/${KA}`).remove());
+    await assertSucceeds(at('A', `knocks/${KB}/${KA}`).remove());
+    await assertSucceeds(at('A', `presence/${KB}/${KA}`).remove());
+  });
+  it('a guest cannot remove the host from her own room; the host keeps her presence', async () => {
+    await assertSucceeds(at('B', `presence/${KB}/${KB}`).set(pres));
+    await assertFails(at('A', `presence/${KB}/${KB}`).remove());
+  });
+});
+
+describe('her owned pieces, for her sister’s gift list (T5.2)', () => {
+  it('her device publishes known ids only; nobody else writes them; the family reads them', async () => {
+    await assertSucceeds(at('A', `kids/${KA}/owned`).set({ 'rug-mint': true, [allowLists().giftItems.at(-1)]: true }));
+    await assertFails(at('A', `kids/${KA}/owned`).set({ bed: true })); // a basic is never a shop piece
+    await assertFails(at('A', `kids/${KA}/owned`).set({ 'rug-mint': 'yes' }));
+    await assertFails(at('A', `kids/${KA}/owned/nope`).set(true));
+    await assertFails(at('B', `kids/${KA}/owned/rug-mint`).set(true)); // her sister cannot write them
+    const snap = await assertSucceeds(at('B', `kids/${KA}/owned`).once('value'));
+    expect(Object.keys(snap.val())).toContain('rug-mint');
+  });
+});
+
+describe('gifts and messages are sent only as herself', () => {
+  it('a kid cannot write a gift or message from her sister, nor into her own inbox as her sister', async () => {
+    await assertFails(at('A', `gifts/${KB}/${pid()}`).set({ from: KB, itemId: 'rug-mint', ts: TS }));
+    await assertFails(at('A', `gifts/${KA}/${pid()}`).set({ from: KB, itemId: 'rug-mint', ts: TS }));
+    await assertFails(at('A', `msgs/${KA}/${pid()}`).set({ from: KB, phraseId: 'hi', ts: TS }));
+    await assertFails(at('P', `gifts/${KB}/${pid()}`).set({ from: KA, itemId: 'rug-mint', ts: TS }));
+    await assertSucceeds(at('A', `gifts/${KB}/${pid()}`).set({ from: KA, itemId: 'rug-mint', ts: TS }));
   });
 });
 

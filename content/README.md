@@ -75,6 +75,7 @@ companion and are NOT tagged (any words allowed); everything the child reads is 
 | `riddle` | `text` ("I am…" riddle, read), `choices`, `answer`, `explain?` (*narrated*) | Riddle Door. |
 | `silly` | `sentences` (2–3, tagged), `silly` (index of the silly one), `explain` (*narrated*) | Silly Sentence Spotter. |
 | `message` | `from` (`friend-1`..`friend-3`, `unicorn`, `muddler`), `text`, `reply?` `{ choices, answer }`, `reward?` (sparkles) | A phone text from a friend. |
+| `chat` | `text`, `live` (its phrase id in `src/lib/live-ids.json`), `picture` (emoji) | A preset phrase one twin sends the other (PLAN T5.2, `src/lib/chat.js`). Offered to a sender at or above its stage; a reader below it sees the picture and hears it. |
 | `quest` | `steps` (ordered list; each an item id or a story step, see "Quest steps" below), `title` (tagged), `payoff?` `{ speaker, say }` (*narrated*), `reward?` | A 3–5-minute story played on the town map (screen `quest`, `src/engine/quest.js`). |
 
 Emoji fields (`pictures`, `picture`) must hold emoji, never words. An unknown `game` fails the build.

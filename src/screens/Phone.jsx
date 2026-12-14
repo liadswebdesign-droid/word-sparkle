@@ -2,9 +2,11 @@
 // the dimmed room (STYLE.md 5.4); a friend stands beside it. Five apps, each a big tile that SAYS its name when tapped:
 //   Messages  texts from friends, read at her stage, answered with preset buttons (components/phone/MessagesApp.jsx,
 //             rules and pacing in lib/messages.js)       Quests  collections "0/10"       Map  screen 'map' if it exists
-//   Closet    screen 'closet'                            Friends  placeholder until live play (PLAN Phase 5)
+//   Closet    screen 'closet'                            Friends  her sister (live play, T5.2: components/phone/
+//             FriendsApp.jsx): visit, picture messages, gifts; the old placeholder when this tablet plays alone
+// T5.2: the phone counts as "home" for live play (lib/family.js), so a knock rings here too and a visit goes on.
 // No text field exists anywhere in here: she only ever taps preset buttons (PLAN constraint 10).
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { useNav } from '../lib/nav.js';
 import { profileStore } from '../lib/store.js';
 import { say } from '../lib/audio.js';
@@ -16,6 +18,9 @@ import { AppIcon, Speaker } from '../components/phone/PhoneIcons.jsx';
 import { Face } from '../components/phone/Face.jsx';
 import { ThreadList, Chat } from '../components/phone/MessagesApp.jsx';
 import { QuestsApp } from '../components/phone/QuestsApp.jsx';
+import { FriendsApp } from '../components/phone/FriendsApp.jsx';
+import { Doorbell, Knocking } from '../components/family/Family.jsx';
+import { useFamily } from '../lib/family.js';
 import '../styles/phone.css';
 
 export const meta = { id: 'phone', needsProfile: true, safeForUpdate: true };
@@ -37,7 +42,10 @@ export default function Phone() {
   // inbox() delivers today's new messages once; later calls just re-read read/reply state.
   const [msgs, setMsgs] = useState(() => inbox(profileId, learner.current.getStage()));
   const refresh = () => setMsgs(inbox(profileId, learner.current.getStage()));
-  const [view, setView] = useState({ name: 'home' }); // home | messages | thread{from} | quests | friends
+  const [view, setView] = useState({ name: 'home' }); // home | messages | thread{from} | quests | friends{sub, to}
+  const fam = useFamily(profileId, 'home');
+  const [, bump] = useState(0); // a gift she sent changed her sparkles
+  useEffect(() => { if (fam.out?.phase === 'in') nav.navigate('visit', { host: fam.out.host }); }, [fam.out?.phase]);
   const [soon, setSoon] = useState(null);
   const [actor, setActor] = useState(null); // 'yay' | 'oops' for the friend beside the phone
   const actorTimer = useRef(0);
@@ -53,8 +61,8 @@ export default function Phone() {
   const openApp = (app) => {
     say(app.label);
     if (app.id === 'messages' || app.id === 'quests' || app.id === 'friends') {
-      if (app.id === 'friends') setTimeout(() => say('Your sister can visit soon!'), 700);
-      return setView({ name: app.id });
+      if (app.id === 'friends' && !fam.on) setTimeout(() => say('Your sister can visit soon!'), 700);
+      return setView(app.id === 'friends' ? { name: 'friends', sub: 'list' } : { name: app.id });
     }
     if (nav.hasScreen(app.id)) return nav.navigate(app.id);
     setSoon(app.id);
@@ -64,6 +72,7 @@ export default function Phone() {
 
   const back = () => {
     if (view.name === 'thread') return setView({ name: 'messages' });
+    if (view.name === 'friends' && view.sub !== 'list') return setView({ name: 'friends', sub: 'list' });
     if (view.name === 'home') return nav.back();
     setView({ name: 'home' });
   };
@@ -94,6 +103,7 @@ export default function Phone() {
                   <span class="app-tile" style={{ '--tint': app.tint }}>
                     <AppIcon name={app.id} />
                     {app.id === 'messages' && unread > 0 && <span class="count-badge corner" aria-label={`${unread} new messages`}>{unread}</span>}
+                    {app.id === 'friends' && fam.unread > 0 && <span class="count-badge corner" aria-label={`${fam.unread} new messages`}>{fam.unread}</span>}
                     {soon === app.id && <span class="soon-bubble soon-above">Coming soon!</span>}
                   </span>
                   <span class="app-name">{app.label}</span>
@@ -116,7 +126,13 @@ export default function Phone() {
             <div class="phone-body"><QuestsApp profileId={profileId} /></div>
           )}
 
-          {view.name === 'friends' && (
+          {view.name === 'friends' && fam.on && (
+            <div class="phone-body">
+              <FriendsApp fam={fam} profileId={profileId} stage={learner.current.getStage()} view={view}
+                go={(sub, to) => setView({ name: 'friends', sub, to })} onSparkles={() => bump((n) => n + 1)} />
+            </div>
+          )}
+          {view.name === 'friends' && !fam.on && (
             <div class="phone-body">
               <div class="friends-card">
                 <span class="friends-faces"><Face from="friend-1" size={84} /><Face from="friend-2" size={84} /></span>
@@ -127,6 +143,8 @@ export default function Phone() {
           )}
         </div>
       </section>
+      <Doorbell fam={fam} />
+      <Knocking fam={fam} />
     </main>
   );
 }

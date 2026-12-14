@@ -2,6 +2,8 @@
 // wobbling gift box she taps to open; the lid pops, twinkles burst and the new piece shows, named out loud. A big tick
 // closes it (onDone). No words to read, no timer, nothing to fail. The gift is already hers when this shows
 // (rewards.onQuestDone grants it), so leaving never loses it. Reusable: the quest screen shows it after a first finish.
+// T5.2: a gift from her sister is a wrapped box in her room (GiftBox, drawn by components/room/Stage.jsx); she already
+// tapped that box, so `startOpen` opens it at once.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { artOf } from '../../lib/room.js';
 import { wearArt } from '../../lib/shop.js';
@@ -12,7 +14,7 @@ import '../../styles/rewards.css';
 
 const BASE = import.meta.env.BASE_URL;
 
-function Box() {
+export function GiftBox() {
   // A plump pastel box with a ribbon: lid and body drawn apart so the lid can pop off. Plum line, gold bow = reading magic.
   return (
     <svg class="gift-box" viewBox="0 0 220 220" width="100%" height="100%" aria-hidden="true">
@@ -30,19 +32,21 @@ function Box() {
   );
 }
 
-export function GiftReveal({ gift, onDone }) {
+export function GiftReveal({ gift, onDone, startOpen = false }) {
   const [open, setOpen] = useState(false);
   const art = gift?.kind === 'wear' ? wearArt(gift.id) : artOf(gift);
   const btn = useRef(null);
-  useEffect(() => { btn.current?.focus?.(); }, []);
-  if (!art) return null;
-
   const openIt = () => {
-    if (open) return;
+    if (open || !art) return;
     setOpen(true);
     play('gift');
     setTimeout(() => say(art.label), 500);
   };
+  useEffect(() => {
+    btn.current?.focus?.();
+    if (startOpen) openIt();
+  }, []);
+  if (!art) return null;
 
   return (
     <div class="gift-overlay" role="dialog" aria-label="A surprise gift">
@@ -51,7 +55,7 @@ export function GiftReveal({ gift, onDone }) {
           {[0, 1, 2, 3, 4, 5].map((i) => <Twinkle key={i} size={i % 2 ? 30 : 42} class={`gift-twinkle gt${i}`} />)}
         </div>
         <button type="button" ref={btn} class={`gift-tap ${open ? 'is-open' : ''}`} aria-label={open ? art.label : 'Open the gift'} onClick={openIt} disabled={open}>
-          <Box />
+          <GiftBox />
         </button>
         {open && (
           <div class={`gift-prize ${art.room ? 'is-room' : ''} ${art.wear ? 'is-wear' : ''}`}>

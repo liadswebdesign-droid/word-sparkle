@@ -25,6 +25,34 @@ const PATHS = {
     </>
   ),
   moon: <path d="M21 5a11 11 0 1 0 6 18A9 9 0 0 1 21 5z" />,
+  // T5.2 live play: a door (visit, come in), a house (go home), a gift, a paper plane (send), an open hand (not now)
+  door: (
+    <>
+      <rect x="8" y="4" width="16" height="24" rx="3" />
+      <path d="M19.5 15.5v2" />
+    </>
+  ),
+  house: (
+    <>
+      <path d="M4.5 15 16 5l11.5 10" />
+      <path d="M8 12.5V27h16V12.5" />
+      <path d="M13.5 27v-6.5h5V27" />
+    </>
+  ),
+  gift: (
+    <>
+      <rect x="5.5" y="13" width="21" height="14" rx="3" />
+      <path d="M4 13h24M16 13v14" />
+      <path d="M16 12.5c-2.5-5.5-8.5-5.5-7.5-2 .8 2.6 4.5 2 7.5 2zM16 12.5c2.5-5.5 8.5-5.5 7.5-2-.8 2.6-4.5 2-7.5 2z" />
+    </>
+  ),
+  send: (
+    <>
+      <path d="M4.5 15.5 27 6l-7 21-5-8.5z" />
+      <path d="M15 18.5 27 6" />
+    </>
+  ),
+  hand: <path d="M10 17V9.5a2 2 0 0 1 4 0V15m0-.5V7a2 2 0 0 1 4 0v7.5m0-.5V8.5a2 2 0 0 1 4 0V19c0 5.5-3.5 8.5-8 8.5-3.5 0-5.5-2-7.5-5.5l-2.5-4.5a2 2 0 0 1 3.4-2.1L10 17" />,
 };
 
 export function Icon({ name, size = 32, class: cls = '' }) {

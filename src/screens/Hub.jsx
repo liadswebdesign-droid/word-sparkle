@@ -8,7 +8,11 @@
 //   Everything she owned before is free; nothing here is needed to play.
 //   Wide room (2026-12-14): the room is three screens wide and she drags empty space to pan it (components/room/
 //   camera.js, inside Stage). The buttons here are siblings of the room, so they stay fixed to the screen.
-import { useMemo, useState } from 'preact/hooks';
+//   T5.2 live play (lib/family.js; only on a tablet in the family with this girl linked, else none of it shows): a
+//   sister who is home lights up at the top (tap her face, then the door, to knock); a knock on her own door rings the
+//   doorbell; a sister she let in walks her room with her (a wave button sees her out); wrapped gifts from her sister
+//   wait on the floor; her room is published for a visiting sister whenever it is saved.
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useNav } from '../lib/nav.js';
 import { profileStore } from '../lib/store.js';
 import { getRecipe } from '../lib/profiles.js';
@@ -24,6 +28,9 @@ import { SpellBook } from '../components/rewards/SpellBook.jsx';
 import { Stage } from '../components/room/Stage.jsx';
 import { Drawer } from '../components/room/Drawer.jsx';
 import { useRoom } from '../components/room/useRoom.js';
+import { GiftReveal } from '../components/rewards/GiftReveal.jsx';
+import { Doorbell, Knocking, SisterBadges } from '../components/family/Family.jsx';
+import { family, useFamily } from '../lib/family.js';
 import '../styles/hub.css';
 
 // T2.4 phone worker: lib/messages.js exports unreadCountFor(profileId) (unreadCount needs her stage). A glob (not a
@@ -65,6 +72,23 @@ export default function Hub() {
   const [spell, setSpell] = useState(null); // { action, n }: the spell she just cast
   const spells = useMemo(() => (booking ? knownSpells(profileStore(id), content.items) : []), [booking, id]);
   const r = useRoom(id);
+  const fam = useFamily(id, 'home');
+  const [reveal, setReveal] = useState(null); // a sister's gift being unwrapped: { kind, id }
+  // her room, for a visiting sister: once on start and whenever it is saved (lib/family.js waits a moment between)
+  useEffect(() => { if (fam.ready) family.publishHome(r.room); }, [r.room, fam.ready]);
+  // her sister let her in: off to the visit
+  useEffect(() => { if (fam.out?.phase === 'in') nav.navigate('visit', { host: fam.out.host }); }, [fam.out?.phase]);
+  const guests = useMemo(
+    () => Object.entries(fam.guests).map(([gid, p]) => ({ id: gid, ...p, nick: fam.sisters.find((x) => x.kidId === gid)?.nick })),
+    [fam.guests, fam.sisters],
+  );
+  const openGift = (giftId) => {
+    const g = fam.inbox.gifts.find((x) => x.id === giftId);
+    if (!g) return;
+    const res = family.openGift(g);
+    setBought((n) => n + 1);
+    if (!res.already) setReveal({ kind: res.kind, id: res.id });
+  };
 
   const open = (screenId) => {
     if (nav.hasScreen(screenId)) return nav.navigate(screenId);
@@ -79,7 +103,9 @@ export default function Hub() {
 
   return (
     <main class={`screen-fill hub-screen ${decorating ? 'is-decorating' : ''}`} data-sparkles-tick={bought}>
-      <Stage r={r} decorating={decorating} recipe={recipe} petId={recipe?.pet} spell={spell} />
+      <Stage r={r} decorating={decorating} recipe={recipe} petId={recipe?.pet} spell={spell}
+        others={guests} onPresence={family.move} gifts={decorating ? [] : fam.inbox.gifts} onGift={openGift} />
+      {!decorating && !booking && <SisterBadges fam={fam} />}
 
       <RoundButton class="corner-tl" icon="back" label="Players" onClick={() => nav.reset('profiles', { profileId: null })} />
       <div class="corner-tr hub-top">
@@ -118,7 +144,7 @@ export default function Hub() {
         </button>
       )}
       {decorating ? (
-        <Drawer profileId={id} r={r} onBought={() => setBought((n) => n + 1)} />
+        <Drawer profileId={id} r={r} onBought={() => { setBought((n) => n + 1); family.ownedChanged(); }} />
       ) : booking ? (
         <SpellBook spells={spells} onCast={(sp) => { say(sp.word); setSpell((c) => ({ action: sp.action, n: (c?.n ?? 0) + 1 })); }} onClose={() => { setBooking(false); setSpell(null); }} />
       ) : (
@@ -130,11 +156,14 @@ export default function Hub() {
             {soon === 'map' && <span class="soon-bubble soon-left">Coming soon!</span>}
           </span>
           <span class="soon-anchor">
-            <PhoneButton unread={unreadCount(id)} onClick={() => open('phone')} />
+            <PhoneButton unread={unreadCount(id) + fam.unread} onClick={() => open('phone')} />
             {soon === 'phone' && <span class="soon-bubble soon-left">Coming soon!</span>}
           </span>
         </div>
       )}
+      <Doorbell fam={fam} />
+      <Knocking fam={fam} />
+      {reveal && <GiftReveal gift={reveal} startOpen onDone={() => setReveal(null)} />}
     </main>
   );
 }

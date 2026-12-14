@@ -92,6 +92,9 @@ describe('lib/live.js on the emulator', () => {
     const seenByB = [];
     const offB = B.presence.subscribe(KA, (p) => p[KA] && seenByB.push({ x: p[KA].x, at: performance.now() }));
     await A.presence.enter(KA, { kidId: KA, x: 100, y: 560, expr: 'happy', recipe });
+    await expect(B.presence.enter(KA, { kidId: KB, x: 900, y: 560, expr: 'happy', recipe })).rejects.toThrow(); // knock first
+    await B.knocks.knock(KA, KB);
+    await A.knocks.answer(KA, KB, 'in');
     await B.presence.enter(KA, { kidId: KB, x: 900, y: 560, expr: 'happy', recipe });
     const seenByA = [];
     const offA = A.presence.subscribe(KA, (p) => p[KB] && seenByA.push({ x: p[KB].x, at: performance.now() }));
@@ -125,6 +128,43 @@ describe('lib/live.js on the emulator', () => {
     offA();
     offB();
     await B.presence.leave();
+    await B.knocks.end(KA, KB);
+  });
+
+  it('knocks: the host sees the knock, "not now" reaches the guest, a dropped line takes the knock away, the host ends a visit', async () => {
+    const atDoor = [];
+    const offDoor = A.knocks.subscribe(KA, (k) => atDoor.push(k));
+    await B.knocks.knock(KA, KB);
+    await until(() => atDoor.some((k) => k[KB] && !k[KB].ans));
+    await A.knocks.answer(KA, KB, 'no');
+    expect(await first((cb) => B.knocks.watch(KA, KB, cb), (v) => v?.ans === 'no')).toMatchObject({ ans: 'no' });
+    await B.knocks.end(KA, KB);
+    await until(() => atDoor.at(-1)[KB] === undefined);
+    // a knock that is never answered: her tablet closes, the server removes it
+    await B.knocks.knock(KA, KB);
+    await until(() => atDoor.at(-1)[KB]);
+    B.goOffline();
+    await until(() => atDoor.at(-1)[KB] === undefined);
+    B.goOnline();
+    // let in, then the host ends the visit: the pass and the guest both go, and the guest cannot come back in
+    await B.knocks.knock(KA, KB);
+    await A.knocks.answer(KA, KB, 'in');
+    await B.presence.enter(KA, { kidId: KB, x: 700, y: 560, expr: 'happy', recipe, seat: null, hop: 1 });
+    await first((cb) => A.presence.subscribe(KA, cb), (p) => p[KB]?.hop === 1);
+    await A.knocks.end(KA, KB);
+    await first((cb) => A.presence.subscribe(KA, cb), (p) => !p[KB]);
+    expect(await first((cb) => B.knocks.watch(KA, KB, cb), (v) => v === null)).toBe(null);
+    await B.presence.leave();
+    offDoor();
+  });
+
+  it('owned pieces: published with the girl and on their own, read by the sister', async () => {
+    await A.publishOwned(KA, ['rug-mint', 'not-a-piece']);
+    const k = await first((cb) => B.kids.subscribe(cb), (v) => v?.[KA]?.owned?.length === 1);
+    expect(k[KA].owned).toEqual(['rug-mint']);
+    await A.publishKid({ profileId: 'pA', nick: 'Star', recipe, kidId: KA }); // no owned given: the list stays
+    const k2 = await first((cb) => B.kids.subscribe(cb), (v) => v?.[KA]?.nick === 'Star');
+    expect(k2[KA].owned).toEqual(['rug-mint']);
   });
 
   it('progress: queued while offline, sent when back; the parent reads it, a kid device cannot', async () => {

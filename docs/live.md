@@ -74,9 +74,10 @@ area keeps showing each tablet's own local numbers (T6.1).
 | `meta` | `{v:1, by:uid, t}` | members | once, at creation |
 | `pkeys/{pk}` | `true` | **nobody** | the creator at creation; parent devices later |
 | `devices/{uid}` | `{role, kids:{kidId:true}?, pk?, t}` | that device and parent devices | that device only, and only if `meta` exists |
-| `kids/{kidId}` | `{nick, recipe, t}` | members | a device registered for her (claim and create in one write) |
+| `kids/{kidId}` | `{nick, recipe, owned?:{itemId:true}, t}` | members | a device registered for her (claim and create in one write). `owned` = her shop pieces, so her sister's gift list leaves them out (T5.2) |
 | `homes/{kidId}` | `{v, bg, items:{0..99: {id, x, y, flip, uid?, z?}}, t}` | members | a device registered for her |
-| `presence/{roomKidId}/{kidId}` | `{x, y, expr, recipe, t}` | members | a device registered for `kidId`, in a home that exists |
+| `presence/{roomKidId}/{kidId}` | `{x, y, expr, recipe, seat?, hop?, t}` | members | a device registered for `kidId`, in a home that exists: her own room, or her sister's while `knocks/{roomKidId}/{kidId}/ans` is `'in'` (the pass). Removing it: her own device, or the room's owner (seeing a guest out), or a parent |
+| `knocks/{hostKid}/{guestKid}` | `{t, ans?: 'in'\|'no'}` | the host's and the guest's devices | create `{t}` only: the guest's device (≠ host, host exists, no knock there yet). `ans`: only the host's device, on a knock that exists. Delete: either girl's device or a parent. Never edited otherwise (T5.2) |
 | `gifts/{toKid}/{pushId}` | `{from, itemId, ts}` | devices registered for `toKid` | create: a device registered for `from` (≠ `toKid`). Delete: the recipient or a parent. Never edited. |
 | `msgs/{toKid}/{pushId}` | `{from, phraseId?, stickerId?, ts}` | devices registered for `toKid` | same as gifts |
 | `progress/{kidId}/{date}/{uid}` | the day's record (`engine/history.js` `toSyncPayload`) | **parent devices only** | that device (`uid`), for a girl it is registered for |
@@ -119,6 +120,23 @@ area keeps showing each tablet's own local numbers (T6.1).
   wrote last put her. If one of the two devices leaves, its `onDisconnect` removes the node, and the other device's
   next move or heartbeat (≤ 20 s) puts it back. Nothing breaks, and no data belongs to the other device.
 
+## Visits (T5.2)
+
+- **Online** is the sister's own presence entry `presence/{sister}/{sister}`: she is "home" while her room or her
+  phone is on screen. No other online signal exists. Parent devices hold no girl, so they are never visitable.
+- **Knock first.** The guest writes `knocks/{host}/{guest} = {t}` (with an `onDisconnect` remove). The host's
+  doorbell rings for a fresh unanswered knock (≤ 60 s old). "Come in" writes `ans:'in'`, "Not now" `ans:'no'`. No
+  answer: the guest's tablet gives up after 40 s, never showing a clock, and removes the knock.
+- **The pass.** `ans:'in'` is what the rules check before the guest may write her presence into the host's room. It
+  lasts the whole visit. Ending the visit (either girl, or either tablet going away: both arm `onDisconnect`
+  removes) deletes the knock, and the host's device also removes the guest's presence. A guest can't re-enter
+  without knocking again.
+- **Look, don't touch.** The guest reads `homes/{host}` and draws it. She can walk, hop, sit on a free seat and tap
+  things; her seat lives only in her own presence. She has no write access to the host's home at all.
+- **Client:** `src/lib/family.js` (main bundle; loads this chunk only on a joined device) keeps one session per girl
+  across the room and the phone, so opening the phone never ends a visit; leaving both (a quest, the map) or putting
+  the tablet away ends it after 3 s.
+
 ## Messages, gifts, 60-day retention
 
 - `sendMsg` and `sendGift` check the allow-lists before writing, and the rules check them again.
@@ -130,6 +148,10 @@ area keeps showing each tablet's own local numbers (T6.1).
 - **Limitation:** an inbox on a tablet that never opens again keeps its old messages until a parent deletes them.
 - **Gifts are claimed** by `claimGift`: the app grants the item locally first, then deletes the gift. If the same
   girl plays on two tablets, the gift lands on whichever opens it first.
+- **Paying for a gift (T5.2):** the sender's device writes the gift first and takes her sparkles only after the
+  server confirmed it (no charge when offline or refused), and remembers the piece so it can't be sent twice. The
+  receiver's device remembers opened gift ids, so a gift that comes back (the delete had not reached the server) is
+  cleared, never granted twice. A piece she already owns turns into another of the same kind at that price or less.
 
 ## Progress: local first, server copy, offline
 

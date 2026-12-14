@@ -90,6 +90,7 @@ const GOOD = {
   silly: base('sl', 'silly', { kind: 'meaning', sentences: ['A frog can hop.', 'A plum can swim.'], silly: 1, explain: 'Plums cannot swim, they just float about thoughtfully.' }),
   message: base('ms', 'message', { from: 'unicorn', text: 'Can you help me?', reply: { choices: ['Yes!', 'No, I am a fish.'], answer: 'Yes!' }, reward: 2 }),
   quest: base('qs', 'quest', { title: 'The ship shop', steps: ['rp', 'hp', 'sc'] }),
+  chat: base('ct', 'chat', { text: 'Let\'s sing!', live: 'lets-sing', picture: '🎤' }),
 };
 const BAD = {
   'read-pick': [{ picture: '🐶' }, /picture must be one of pictures/],
@@ -103,6 +104,7 @@ const BAD = {
   silly: [{ silly: 2 }, /silly must be the index/],
   message: [{ from: 'teacher' }, /from must be/],
   quest: [{ steps: ['rp', 'nope'] }, /step "nope" is not an item/],
+  chat: [{ picture: 'mic' }, /picture must be an emoji/],
 };
 
 describe('game validator', () => {

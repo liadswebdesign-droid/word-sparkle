@@ -8,7 +8,7 @@ import { createTagger, UndecodableWordError } from './tagger.mjs';
 
 export const KINDS = ['real', 'nonsense', 'heart', 'meaning']; // same set as src/engine/learner.js
 export const GAMES = ['read-pick', 'hear-pick', 'trap', 'chain', 'scramble', 'hink-pink', 'joke', 'riddle', 'silly',
-  'message', 'quest'];
+  'message', 'quest', 'chat'];
 /** The quest formats (docs/escape-quests.md "Quest formats"). */
 export const QUEST_FORMATS = ['show', 'hunt', 'escape', 'detective', 'errand', 'recipe'];
 export const SENDERS = ['friend-1', 'friend-2', 'friend-3', 'unicorn', 'muddler'];
@@ -106,6 +106,13 @@ const SHAPE = {
       else if (!it.reply.choices.includes(it.reply.answer)) bad.push('reply.answer must be one of reply.choices');
     }
     if (it.reward !== undefined && !(Number.isInteger(it.reward) && it.reward > 0)) bad.push('reward must be a positive whole number of sparkles');
+  },
+  // a preset phrase the twins send each other (PLAN T5.2): live = its id in lib/live-ids.json (the database allows only
+  // those ids), picture = what the bubble shows when the reader is not at its stage yet (then it is narrated)
+  chat(it, bad) {
+    if (!str(it.text)) bad.push('text must be a non-empty string');
+    if (!(typeof it.live === 'string' && /^[a-z0-9-]+$/.test(it.live))) bad.push('live must be the phrase id in lib/live-ids.json');
+    if (!isEmoji(it.picture)) bad.push('picture must be an emoji');
   },
   quest(it, bad) {
     if (!str(it.title)) bad.push('title must be a non-empty string');

@@ -4,6 +4,7 @@
 //   play('sparkle');   // a sparkle earned           play('gift');    // a gift opens
 //   play('tap');       // a soft tap                 play('oops');    // the gentle bloop of the oops gag
 //   play('burst' | 'confetti' | 'wave' | 'hop' | 'dash' | 'pop');   // the six celebrations (games/celebrations.js maps them)
+//   play('doorbell');  // her sister knocks (T5.2): a soft two-note ding-dong
 //
 // play() returns true if it started a sound. It is silent (false) when the parent turned Sounds off, before the first
 // tap has unlocked audio (audioCtx.js), or for an unknown name. It never throws. The voice is not affected by the mute.
@@ -41,6 +42,8 @@ export const SOUNDS = {
   // sparkle earned: a glassy two-note chime with a high shimmer
   sparkle: [o(E6, E6, 0, 0.7, 0.11), o(C7, C7, 0.09, 0.7, 0.09), o(G6 * 2, G6 * 2, 0.18, 0.55, 0.035)],
   // gift opens: a ribbon rustle, then a warm "ta-da" triad
+  // a soft ding-dong, the friendly doorbell: two round bell notes, the second lower and longer
+  doorbell: [o(E5 * 2, E5 * 2, 0, 0.32, 0.12, 'triangle'), o(E5, E5, 0, 0.32, 0.05), o(C5 * 2, C5 * 2, 0.3, 0.48, 0.12, 'triangle'), o(C5, C5, 0.3, 0.48, 0.05)],
   gift: [air(1800, 5000, 0, 0.2, 0.06), o(C5, C5, 0.2, 0.55, 0.12, 'triangle'), o(E5, E5, 0.25, 0.5, 0.12, 'triangle'), o(G5, G5, 0.3, 0.45, 0.12, 'triangle'), o(C6, C6, 0.3, 0.45, 0.07)],
 };
 export const SOUND_NAMES = Object.keys(SOUNDS);

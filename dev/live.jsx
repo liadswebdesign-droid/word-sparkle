@@ -49,7 +49,10 @@ function Harness() {
     live.presence.move({ x, y });
   };
   window.__move = move;
+  window.__letIn = (guestKid) => live.knocks.answer(myKid, guestKid, 'in'); // the host side of the knock, by hand
   const enter = async (roomKid) => {
+    // T5.2: a sister's room needs her "come in" first (knocks/{host}/{guest}/ans = 'in'); this harness only knocks
+    if (roomKid !== myKid) await live.knocks.knock(roomKid, myKid).catch(() => {});
     await live.presence.enter(roomKid, { kidId: myKid, x: me.x, y: me.y, expr: 'happy', recipe: { ...defaultRecipeV2, outfit: NICK === 'Moon' ? 'witch' : 'popstar' } });
     setRoom(roomKid);
   };

@@ -1,0 +1,108 @@
+/* Live play between the twins (PLAN T5.2): components/family/Family.jsx, screens/Visit.jsx,
+   components/phone/FriendsApp.jsx. Every class is prefixed (sister-, family-, visit-, sis-, knock-, doorbell-) because
+   screen CSS is global. Calm: soft scrims, no clocks, no counters of the sister's anything. */
+
+/* A sister's round face: her own avatar, drawn large in a circle so the head fills it. */
+.sister-face {
+  --face: 72px;
+  position: relative; display: inline-flex; justify-content: center; flex: 0 0 auto;
+  width: var(--face); height: var(--face); border-radius: 50%; overflow: hidden;
+  background: var(--c-lilac-100); border: 4px solid var(--c-lilac-300);
+  filter: grayscale(0.55); opacity: 0.7;
+  transition: filter var(--dur-ui, 200ms) var(--ease-out), opacity var(--dur-ui, 200ms) var(--ease-out);
+}
+.sister-face > * { margin-top: calc(var(--face) * -0.12); flex: 0 0 auto; }
+.sister-face.is-lit { filter: none; opacity: 1; border-color: var(--c-gold); box-shadow: 0 0 0 5px var(--c-gold-glow); }
+
+/* Top of the room: each sister who is home, lit (Hub.jsx). */
+.sister-badges {
+  position: absolute; top: var(--sp-5); left: 50%; transform: translateX(-50%); z-index: 6;
+  display: flex; gap: var(--sp-4); align-items: flex-start;
+}
+.sister-badge { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); }
+.sister-face-btn { padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; animation: sister-hi 2.4s var(--ease-in-out) 2; }
+.sister-face-btn:disabled { cursor: default; animation: none; }
+.sister-visit {
+  display: flex; align-items: center; gap: var(--sp-2); min-height: 64px; padding: 0 var(--sp-5) 0 var(--sp-4);
+  font: 600 var(--fs-ui-md) var(--font-ui); color: var(--c-on-action); background: var(--c-leaf);
+  border: 3px solid var(--c-leaf-deep); border-radius: var(--r-pill); box-shadow: var(--sh-lip-leaf); cursor: pointer;
+  animation: family-pop 220ms var(--ease-out) both;
+}
+.sister-badge.is-guest { flex-direction: row; }
+.sister-bye { width: 56px; height: 56px; }
+@keyframes sister-hi { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-6px); } 90% { transform: translateY(0) scale(1.03); } }
+@keyframes family-pop { from { transform: scale(0.85); opacity: 0; } }
+
+/* The doorbell (host) and the knock (guest): a soft card over a dimmed room. */
+.family-scrim { position: fixed; inset: 0; z-index: 140; display: grid; place-items: center; background: rgb(74 43 94 / 0.32); animation: family-fade 180ms var(--ease-out) both; }
+.family-card {
+  display: grid; justify-items: center; gap: var(--sp-4); min-width: 360px; padding: var(--sp-6) var(--sp-7);
+  background: var(--c-cream); border-radius: var(--r-xl); box-shadow: var(--sh-float); color: var(--c-ink);
+  animation: family-pop 240ms var(--ease-out) both;
+}
+.family-line { margin: 0; font: 600 var(--fs-ui-lg) var(--font-ui); color: var(--c-wand-deep); }
+.family-actions { display: flex; gap: var(--sp-5); }
+.family-btn {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1);
+  min-width: 96px; min-height: 96px; padding: var(--sp-3) var(--sp-4);
+  font: 600 var(--fs-ui-sm) var(--font-ui); color: var(--c-ink); background: var(--c-cloud);
+  border: 3px solid var(--c-lilac-200); border-radius: var(--r-lg); box-shadow: var(--sh-lip-lilac); cursor: pointer;
+}
+.family-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--c-lilac-300); }
+.family-btn:disabled { opacity: 0.45; cursor: default; }
+.family-btn.is-yes { color: var(--c-on-action); background: var(--c-leaf); border-color: var(--c-leaf-deep); box-shadow: var(--sh-lip-leaf); }
+.doorbell-door { display: grid; place-items: center; color: var(--c-wand-deep); }
+.doorbell .doorbell-door { animation: door-ring 700ms var(--ease-out) 2; }
+.knock-row { display: flex; align-items: center; gap: var(--sp-3); }
+.knock-dots { display: inline-flex; gap: 6px; }
+.knock-dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--c-wand); animation: knock-dot 1.2s var(--ease-in-out) infinite; }
+.knock-dots i:nth-child(2) { animation-delay: 0.2s; }
+.knock-dots i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes knock-dot { 0%, 60%, 100% { transform: none; opacity: 0.5; } 30% { transform: translateY(-6px); opacity: 1; } }
+@keyframes door-ring { 25% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } 75% { transform: rotate(-3deg); } }
+@keyframes family-fade { from { opacity: 0; } }
+
+/* A wrapped gift from her sister, waiting on the floor of her room (Stage.jsx). */
+.room-gift {
+  position: absolute; left: 0; top: 0; width: calc(120 * var(--u)); aspect-ratio: 1; padding: 0; border: 0; background: none;
+  transform: translate3d(calc(var(--x) * var(--u)), calc(var(--y) * var(--u)), 0) translate(-50%, -100%);
+  pointer-events: auto; cursor: pointer;
+}
+.room-gift svg { display: block; width: 100%; height: 100%; animation: room-gift-wiggle 2.6s var(--ease-in-out) infinite; transform-origin: 50% 100%; }
+@keyframes room-gift-wiggle { 0%, 80%, 100% { transform: none; } 86% { transform: rotate(-5deg); } 92% { transform: rotate(5deg); } }
+
+/* The visit screen: whose room this is, top centre; the house button takes her home. */
+.visit-host { position: absolute; top: var(--sp-5); left: 50%; transform: translateX(-50%); z-index: 6; }
+.visit-wait { position: absolute; inset: 0; display: grid; place-items: center; }
+
+/* The phone's Friends app. */
+.sis-app { display: flex; flex-direction: column; gap: var(--sp-4); }
+/* the phone is narrow: her face and name on one row, the three big buttons on the next */
+.sis-card { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); padding: var(--sp-3) var(--sp-4); background: var(--c-lilac-100); border-radius: var(--r-lg); }
+.sis-nick { padding: 0; border: 0; background: none; font: 600 var(--fs-ui-lg) var(--font-ui); color: var(--c-wand-deep); cursor: pointer; }
+.sis-acts { display: flex; gap: var(--sp-3); flex: 1 0 100%; justify-content: center; }
+.sis-acts .family-btn { min-width: 72px; min-height: 72px; }
+.sis-sent { margin: 0; display: grid; place-items: center; color: var(--c-leaf); animation: family-pop 220ms var(--ease-out) both; }
+.sis-inbox { padding: 0; }
+.sis-row { align-items: center; }
+.sis-bubble { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); max-width: 75%; }
+.sis-pic, .sis-sticker { font-size: 44px; line-height: 1; }
+.sis-compose { display: flex; flex-direction: column; gap: var(--sp-4); }
+.sis-phrases { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--sp-3); }
+.sis-phrase {
+  display: flex; align-items: center; gap: var(--sp-2); min-height: 72px; padding: var(--sp-2) var(--sp-3); text-align: left;
+  background: var(--c-cloud); border: 3px solid var(--c-lilac-200); border-radius: var(--r-md); cursor: pointer;
+}
+.sis-phrase.is-on, .sis-stk.is-on { background: var(--c-wand-100); border-color: var(--c-wand); }
+.sis-phrase-pic { font-size: 34px; line-height: 1; }
+.sis-phrase .bubble-text { font-size: var(--fs-read-md); }
+.sis-stickers { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.sis-stk { width: 64px; height: 64px; font-size: 36px; line-height: 1; background: var(--c-cloud); border: 3px solid var(--c-lilac-200); border-radius: var(--r-md); cursor: pointer; }
+/* the phrases can run past the phone screen: the send button stays in reach at its bottom edge */
+.sis-send { align-self: flex-end; position: sticky; bottom: 0; z-index: 1; }
+.sis-gifts { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.sis-gift { cursor: pointer; position: relative; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sister-face-btn, .knock-dots i, .doorbell .doorbell-door, .room-gift svg, .family-card, .family-scrim, .sister-visit, .sis-sent { animation: none; }
+}

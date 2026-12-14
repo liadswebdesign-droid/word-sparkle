@@ -6,12 +6,20 @@
 //   await live.createFamily({ role })            -> { familyCode, parentCode }  (shown once to the grown-up)
 //   await live.joinFamily(code, { parentCode })  -> { ok, role } | { ok:false, reason:'bad-code'|'wrong-code'|'wrong-parent-code'|'offline' }
 //   live.status() / live.onStatus(cb)            -> { joined, role, connected, uid, kids:{profileId: kidId} }
-//   await live.publishKid({ profileId, nick, recipe, kidId? })  -> kidId   (kidId given = link to that existing girl)
-//   live.kids.subscribe(cb)                      cb({ kidId: {nick, recipe} })  every girl in the family
+//   await live.publishKid({ profileId, nick, recipe, kidId?, owned? })  -> kidId   (kidId given = link to that existing girl)
+//   await live.publishOwned(kidId, ids)          the shop pieces she owns (so her sister's gift list leaves them out)
+//   live.kids.subscribe(cb)                      cb({ kidId: {nick, recipe, owned:[ids]} })  every girl in the family
 //   live.homes.publish(kidId, room) / live.homes.subscribe(kidId, cb)
-//   live.presence.enter(roomKidId, {kidId, x, y, expr, recipe, seat?}) / .move({x, y, expr, recipe?, seat?}) / .leave()
-//                                                seat = the uid of the piece she sits on (lib/room.js), null = standing
-//   live.presence.subscribe(roomKidId, cb)       cb({ kidId: {x, y, expr, recipe, seat?, t} })  fresh entries only
+//   live.presence.enter(roomKidId, {kidId, x, y, expr, recipe, seat?, hop?}) / .move({x, y, expr, recipe?, seat?, hop?})
+//                                                / .leave()   seat = the uid of the piece she sits on (lib/room.js), null =
+//                                                standing; hop = a counter (a new value is one hop). In her sister's room
+//                                                only after the sister let her in (knocks below), else the server refuses.
+//   live.presence.subscribe(roomKidId, cb)       cb({ kidId: {x, y, expr, recipe, seat?, hop?, t} })  fresh entries only
+//   live.knocks.knock(hostKid, guestKid)         she knocks on her sister's door (removed if her line drops)
+//   live.knocks.watch(hostKid, guestKid, cb)     cb({t, ans} | null): her own knock and the answer
+//   live.knocks.subscribe(hostKid, cb)           cb({ guestKid: {t, ans?} }): who is at the door / let in
+//   live.knocks.answer(hostKid, guestKid, ans)   'in' (come in: the pass for the whole visit) | 'no' (not now)
+//   live.knocks.end(hostKid, guestKid)           takes the knock / pass away (either girl), and the host sees a guest out
 //   await live.sendGift(fromKid, toKid, itemId) / await live.sendMsg(fromKid, toKid, {phraseId, stickerId})
 //   live.inbox(kidId, cb)                        cb({ msgs:[...], gifts:[...] }), oldest first; deletes msgs > 60 days
 //   await live.removeMsg(kidId, id) / await live.claimGift(kidId, id)
@@ -33,6 +41,7 @@ import { allowLists, WEAR_SLOTS, COORD_MAX, HOME_MAX_ITEMS, ITEM_ID_RE, MSG_RETE
 import { local as appLocal } from './live-local.js';
 import { normalizeRecipeV2 } from '../avatar/recipe.js';
 import { normalizeRoom } from './room.js';
+import { ownedIds } from './shop.js';
 import { createHistory } from '../engine/history.js';
 
 export const PRESENCE_STALE_MS = 60 * 1000; // an entry not refreshed for this long is hidden (a crashed tab)
@@ -76,6 +85,9 @@ export function cleanRoom(room) {
 }
 /** A seat as the rules accept it (a piece uid), else null. */
 const cleanSeat = (seat) => (typeof seat === 'string' && /^i[0-9]{1,4}$/.test(seat) ? seat : null);
+const cleanHop = (n) => (Number.isInteger(n) && n >= 0 ? n % 1000000 : 0);
+/** Owned shop ids -> {id: true}, known giftable ids only. */
+export const cleanOwned = (ids) => Object.fromEntries((Array.isArray(ids) ? ids : []).filter((id) => inList('giftItems', id)).map((id) => [id, true]));
 const clampInt = (v, hi) => Math.max(0, Math.min(hi, Math.round(Number(v) || 0)));
 /** A daily record (engine/history.js) -> exactly the fields and ranges the rules accept. */
 export function cleanRecord(date, rec) {
@@ -248,14 +260,17 @@ export function createLive({ config = firebaseConfig, emulator = null, local = a
   }
 
   // ---- girls -------------------------------------------------------------------------------------------------------
-  async function publishKid({ profileId, nick, recipe, kidId }) {
+  async function publishKid({ profileId, nick, recipe, kidId, owned }) {
     const s = local.state();
     if (!s) throw new Error('live: not joined');
     if (s.role !== 'kid') throw new Error('live: a parent device holds no girls');
     if (kidId != null && !KID_RE.test(kidId)) throw new TypeError('publishKid: bad kidId');
     const id = kidId || s.kids[profileId] || newKidId();
     const me = await uid();
-    await update(fam(), { [`devices/${me}/kids/${id}`]: true, [`kids/${id}`]: { nick: cleanNick(nick), recipe: cleanRecipe(recipe), t: serverTimestamp() } });
+    // field by field, so a publish never wipes what it does not carry (her owned list when `owned` is not given)
+    const kid = { [`kids/${id}/nick`]: cleanNick(nick), [`kids/${id}/recipe`]: cleanRecipe(recipe), [`kids/${id}/t`]: serverTimestamp() };
+    if (owned) kid[`kids/${id}/owned`] = cleanOwned(owned);
+    await update(fam(), { [`devices/${me}/kids/${id}`]: true, ...kid });
     const now = local.state();
     local.save({ ...now, kids: { ...Object.fromEntries(Object.entries(now.kids).filter(([, k]) => k !== id)), [profileId]: id } });
     emit();
@@ -273,9 +288,14 @@ export function createLive({ config = firebaseConfig, emulator = null, local = a
     emit();
   }
 
+  /** Her owned shop pieces for her sister's gift list; a known id only, so the rules never refuse the write. */
+  async function publishOwned(kidId, ids) {
+    await set(fam(`kids/${kidId}/owned`), cleanOwned(ids));
+  }
+
   const listen = (r, cb, map = (v) => v) => onValue(r, (snap) => cb(map(snap.val())), (err) => cb(null, err));
   const kids = {
-    subscribe: (cb) => listen(fam('kids'), cb, (v) => Object.fromEntries(Object.entries(v || {}).map(([k, x]) => [k, { nick: x.nick, recipe: normalizeRecipeV2(x.recipe) }]))),
+    subscribe: (cb) => listen(fam('kids'), cb, (v) => Object.fromEntries(Object.entries(v || {}).map(([k, x]) => [k, { nick: x.nick, recipe: normalizeRecipeV2(x.recipe), owned: Object.keys(x.owned || {}) }]))),
   };
   const homes = {
     publish: async (kidId, room) => set(fam(`homes/${kidId}`), { ...cleanRoom(room), t: serverTimestamp() }),
@@ -297,23 +317,26 @@ export function createLive({ config = firebaseConfig, emulator = null, local = a
       if (!cur) return;
       cur.timer = null;
       cur.lastSent = nowMs();
-      const { x, y, expr, recipe, seat } = cur.state;
-      const patch = { x, y, expr, seat, t: serverTimestamp() }; // seat null removes it: she stands
+      const { x, y, expr, recipe, seat, hop } = cur.state;
+      const patch = { x, y, expr, seat, hop, t: serverTimestamp() }; // seat null removes it: she stands
       if (cur.lookChanged) patch.recipe = recipe; // the look rides along only when it changed (about half of each write)
       cur.lookChanged = false;
       update(cur.r, patch).catch(() => {});
     };
     const api = {
-      async enter(roomKidId, { kidId, x = 1500, y = 560, expr = 'happy', recipe, seat = null }) {
+      async enter(roomKidId, { kidId, x = 1500, y = 560, expr = 'happy', recipe, seat = null, hop = 0 }) {
         await api.leave();
-        const state = { x: clampX(x), y: clampY(y), expr: inList('faces', expr) ? expr : 'happy', recipe: cleanRecipe(recipe), seat: cleanSeat(seat) };
-        cur = { r: fam(`presence/${roomKidId}/${kidId}`), state, lastSent: 0, timer: null };
+        const state = { x: clampX(x), y: clampY(y), expr: inList('faces', expr) ? expr : 'happy', recipe: cleanRecipe(recipe), seat: cleanSeat(seat), hop: cleanHop(hop) };
+        cur = { r: fam(`presence/${roomKidId}/${kidId}`), room: roomKidId, kidId, state, lastSent: 0, timer: null };
         cur.beat = setInterval(() => cur && update(cur.r, { t: serverTimestamp() }).catch(() => {}), HEARTBEAT_MS);
         await arm();
       },
-      move({ x, y, expr, recipe, seat } = {}) {
+      /** Where she is now (room, kid id), or null. */
+      where: () => (cur ? { room: cur.room, kidId: cur.kidId } : null),
+      move({ x, y, expr, recipe, seat, hop } = {}) {
         if (!cur) return;
         if (seat !== undefined) cur.state.seat = cleanSeat(seat);
+        if (hop !== undefined) cur.state.hop = cleanHop(hop);
         if (x != null) cur.state.x = clampX(x);
         if (y != null) cur.state.y = clampY(y);
         if (inList('faces', expr)) cur.state.expr = expr;
@@ -332,8 +355,8 @@ export function createLive({ config = firebaseConfig, emulator = null, local = a
         cur = null;
         clearInterval(c.beat);
         clearTimeout(c.timer);
-        await onDisconnect(c.r).cancel().catch(() => {});
-        await remove(c.r).catch(() => {});
+        // both go out at once: a tablet put away may be frozen before a second round trip (T5.2, "is she home")
+        await Promise.all([onDisconnect(c.r).cancel().catch(() => {}), remove(c.r).catch(() => {})]);
       },
       subscribe(roomKidId, cb) {
         let last = {};
@@ -351,6 +374,37 @@ export function createLive({ config = firebaseConfig, emulator = null, local = a
     };
     return api;
   })();
+  // ---- knocks: a visit starts with a knock and the host's "come in" -----------------------------------------------------
+  // knocks/{host}/{guest} = {t, ans?}. The guest arms onDisconnect on her knock as she knocks, the host on the pass and on
+  // the guest's presence as she lets her in, so a tablet that closes or drops its line leaves nothing behind.
+  const knocks = {
+    async knock(hostKid, guestKid) {
+      const r = fam(`knocks/${hostKid}/${guestKid}`);
+      await remove(r).catch(() => {}); // an old answered knock (a "not now") must go before a new one
+      await onDisconnect(r).remove();
+      await set(r, { t: serverTimestamp() });
+    },
+    watch: (hostKid, guestKid, cb) => listen(fam(`knocks/${hostKid}/${guestKid}`), cb),
+    subscribe: (hostKid, cb) => listen(fam(`knocks/${hostKid}`), cb, (v) => v || {}),
+    async answer(hostKid, guestKid, ans) {
+      if (ans !== 'in' && ans !== 'no') throw new TypeError('knocks.answer: in | no');
+      if (ans === 'in') {
+        await onDisconnect(fam(`knocks/${hostKid}/${guestKid}`)).remove();
+        await onDisconnect(fam(`presence/${hostKid}/${guestKid}`)).remove();
+      }
+      await set(fam(`knocks/${hostKid}/${guestKid}/ans`), ans);
+    },
+    async end(hostKid, guestKid) {
+      const k = fam(`knocks/${hostKid}/${guestKid}`);
+      const p = fam(`presence/${hostKid}/${guestKid}`);
+      await Promise.all([onDisconnect(k).cancel().catch(() => {}), onDisconnect(p).cancel().catch(() => {})]);
+      await remove(k).catch(() => {});
+      // the host sees her guest out (the guest's own leave() removes it too; whichever comes first)
+      const s = local.state();
+      if (s && Object.values(s.kids).includes(hostKid)) await remove(p).catch(() => {});
+    },
+  };
+
   // Room units (lib/room.js); rounded to 0.01 so a normalised 0..3 layout keeps its precision.
   const clampX = (x) => Math.max(0, Math.min(COORD_MAX, Math.round((Number(x) || 0) * 100) / 100));
   const clampY = clampX;
@@ -461,7 +515,7 @@ export function createLive({ config = firebaseConfig, emulator = null, local = a
       const h = createHistory({ storage: ps });
       for (const date of h.dates().slice(-days)) local.outboxPut(kidId, date, cleanRecord(date, h.toSyncPayload(date)));
       if (!connected) continue;
-      await publishKid({ profileId, nick: p.name, recipe: ps.get('recipe', null), kidId });
+      await publishKid({ profileId, nick: p.name, recipe: ps.get('recipe', null), kidId, owned: ownedIds(ps) });
       await homes.publish(kidId, ps.get('room', null));
       await pruneMsgs(kidId).catch(() => {});
     }
@@ -472,7 +526,7 @@ export function createLive({ config = firebaseConfig, emulator = null, local = a
     app, db, auth, uid, serverNow,
     status, onStatus: (cb) => (statusSubs.add(cb), cb(status()), () => statusSubs.delete(cb)),
     createFamily, joinFamily, addParentCode, leaveFamily,
-    publishKid, unlinkKid, kids, homes, presence,
+    publishKid, publishOwned, unlinkKid, kids, homes, presence, knocks,
     sendGift, sendMsg, inbox, removeMsg, claimGift, pruneMsgs,
     progress, syncDevice,
     /** Tests and the offline drill: drop and restore this client's connection. */

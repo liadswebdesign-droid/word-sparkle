@@ -107,6 +107,11 @@
                 ".validate": false
               }
             },
+            "owned": {
+              "$item": {
+                ".validate": "newData.val() === true && $item.matches(/^(nightlight-lantern|rug-mint|beanbag-bun|toy-chest-gift|pet-bed-pond|vanity-star|wardrobe-gig|beanbag-sky|bookshelf-magic|plant-blossom|egg-chair-picnic|desk-lemon|bakery|magic-school|wear-hat-crown|wear-hat-unicorn|wear-hat-tiara|wear-glasses-heartshades|wear-glasses-butterfly|wear-glasses-starshades|wear-vest-sequins|wear-vest-rainbow|wear-vest-unicorn|wear-pants-sequins|wear-pants-rainbow|wear-pants-galaxy|wear-shoes-skates|wear-shoes-glitter|wear-shoes-lightup|wear-necklace-gem|wear-necklace-crystal|wear-necklace-medal|wear-bracelets-cuffs|wear-bracelets-rainbow|wear-bracelets-stars)$/)"
+              }
+            },
             "t": {
               ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() >= now - 300000"
             },
@@ -167,7 +172,7 @@
           "$roomKidId": {
             ".read": "(auth != null && root.child('families').child($fid).child('devices').child(auth.uid).exists())",
             "$kidId": {
-              ".write": "((auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($kidId).exists()) && (!newData.exists() || root.child('families').child($fid).child('kids').child($roomKidId).exists())) || (!newData.exists() && (auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('role').val() === 'parent'))",
+              ".write": "((auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($kidId).exists()) && (!newData.exists() || (root.child('families').child($fid).child('kids').child($roomKidId).exists() && ($kidId === $roomKidId || root.child('families').child($fid).child('knocks').child($roomKidId).child($kidId).child('ans').val() === 'in')))) || (!newData.exists() && ((auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($roomKidId).exists()) || (auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('role').val() === 'parent')))",
               ".validate": "newData.hasChildren(['x', 'y', 'expr', 'recipe', 't'])",
               "x": {
                 ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
@@ -229,8 +234,31 @@
               "seat": {
                 ".validate": "newData.isString() && newData.val().matches(/^i[0-9]{1,4}$/)"
               },
+              "hop": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"
+              },
               "t": {
                 ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() >= now - 300000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "knocks": {
+          "$hostKid": {
+            ".read": "(auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($hostKid).exists())",
+            "$guestKid": {
+              ".read": "(auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($guestKid).exists())",
+              ".write": "((auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($guestKid).exists()) && $guestKid !== $hostKid && $guestKid.matches(/^k[0-9a-hjkmnp-tv-z]{16}$/) && ((!data.exists() && newData.exists() && !newData.hasChild('ans') && root.child('families').child($fid).child('kids').child($hostKid).exists()) || !newData.exists())) || (!newData.exists() && ((auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($hostKid).exists()) || (auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('role').val() === 'parent')))",
+              ".validate": "newData.hasChild('t')",
+              "t": {
+                ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() >= now - 300000"
+              },
+              "ans": {
+                ".write": "(auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($hostKid).exists()) && data.parent().exists() && newData.exists()",
+                ".validate": "newData.val() === 'in' || newData.val() === 'no'"
               },
               "$other": {
                 ".validate": false

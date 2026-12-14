@@ -17,6 +17,12 @@
 // A soft arrow at each edge says there is more room, until the first time she pans.
 // T4.2 word-spells: `spell` = { action, n } (a new n casts it): she plays the action (CSS spell-<action>), a small emote
 // floats over her, and the pet joins in where it fits (lib/spells.js ACTIONS).
+// T5.2 live play: `others` = the sister in the same room ([{ id, x, y, expr, recipe, seat, hop, nick }], from presence),
+// drawn like her: she walks (eased over the distance, the way a tap-walk eases here), hops on a new `hop`, wears her
+// expression and sits on her seat. A seat someone else holds is refused (takenSeats); a guest (`yieldSeats`) gets up
+// when the host takes the seat she is on at the same moment. `onPresence` hears where she is, her face, seat and hop
+// counter, for the sister's tablet. `petFollows` = an other's id: the pet is that girl's (a visit shows the host's pet
+// only). `gifts` = wrapped boxes from her sister on the floor ([{ id }]); a tap on one calls onGift(id).
 import { Fragment } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { AvatarImg } from '../AvatarImg.jsx';
@@ -25,6 +31,7 @@ import { EXPRESSIONS, exprFor } from '../../avatar/expr.js';
 import { RoundButton } from '../RoundButton.jsx';
 import { RoomIcon } from './RoomIcons.jsx';
 import { MID_X, ROOM_W, SEAM, WIDE_W, clampFloorPoint, furniture, roomBg, seatAt, seatSpot, sortedItems, takenSeats } from '../../lib/room.js';
+import { GiftBox } from '../rewards/GiftReveal.jsx';
 import { MOVE_PX } from './useRoom.js';
 import { ACTIONS } from '../../lib/spells.js';
 import { Twinkle } from '../Icon.jsx';
@@ -87,7 +94,79 @@ function bgStyle(id) {
   return { backgroundImage: `url(${BASE}${bg.src}), ${bg.fill}`, backgroundSize: '33.33334% 100%, 100% 100%', backgroundPosition: '50% 0, 0 0' };
 }
 
-export function Stage({ r, decorating, recipe, petId, spell }) {
+/** How long a walk over `dist` room units takes (s). Here and for a sister's avatar, so both tablets ease alike. */
+const walkDur = (dist) => Math.min(1.8, Math.max(0.35, dist / 330));
+const NO_OTHERS = [];
+
+// The sister's avatar as presence reports it: each new position eases from the last one like a tap-walk; positions
+// that stream in quickly (she is being carried) follow closely instead. dir = the way she last moved.
+function useRemote(others) {
+  const [drawn, setDrawn] = useState({});
+  const prev = useRef({});
+  const timers = useRef({});
+  useEffect(() => () => Object.values(timers.current).forEach(clearTimeout), []);
+  useEffect(() => {
+    const now = Date.now();
+    const next = {};
+    for (const o of others) {
+      const p = prev.current[o.id];
+      if (!p) { next[o.id] = { x: o.x, y: o.y, dur: 0, dir: 1, walking: false, at: now, hop0: o.hop ?? 0 }; continue; }
+      const dist = Math.hypot(o.x - p.x, o.y - p.y);
+      if (dist < 1) { next[o.id] = p; continue; }
+      const quick = now - p.at < 250;
+      const dur = quick ? 0.12 : walkDur(dist);
+      next[o.id] = { ...p, x: o.x, y: o.y, dur, dir: Math.abs(o.x - p.x) > 2 ? (o.x >= p.x ? 1 : -1) : p.dir, walking: !quick && !o.seat, at: now };
+      clearTimeout(timers.current[o.id]);
+      timers.current[o.id] = setTimeout(() => setDrawn((d) => (d[o.id] ? { ...d, [o.id]: { ...d[o.id], walking: false } } : d)), dur * 1000);
+    }
+    prev.current = next;
+    setDrawn(next);
+  }, [others]);
+  return drawn;
+}
+
+/**
+ * One avatar in the room: hers or her sister's. pose = { kind, x, y, z, pivot, scale, rot, clip, fold, dur }; dir = the
+ * way she faces; hop = a counter (a new odd/even value replays the hop); act = a spell playing.
+ */
+function Figure({ recipe, face, size, pose, dir, walking, lifted, hop, act, onClick, onPointerDown, title, other }) {
+  // Sitting on the floor: her figure down to the hips, and a second copy of her from the hips down squashed to `fold`
+  // (legs pointing at us). Its contact shadow goes under the folded feet.
+  const folded = pose.fold < 1;
+  const feetAt = folded ? HIPS_IMG + pose.fold * (1 - FEET - HIPS_IMG) + FEET : 1; // in her box
+  const cut = folded ? HIPS_IMG : pose.clip; // her picture is drawn down to here
+  const figure = { transform: `scaleX(${dir}) translateY(${Math.round(size * FEET)}px)`, ...(cut < 1 ? { clipPath: `inset(-30% -60% ${((1 - cut) * 100).toFixed(1)}% -60%)` } : null) };
+  const seated = pose.kind === 'sit' || pose.kind === 'lie' || pose.kind === 'floor';
+  return (
+    <div class={`room-me pose-${pose.kind} ${other ? 'room-other' : ''}`}
+      style={{ ...place(pose.x, pose.y), '--dur': `${pose.dur}s`, '--av-size': `${size}px`, '--pivot': pose.pivot, zIndex: pose.z }}>
+      <div class={`room-me-bob ${walking && !seated && !lifted ? 'is-walking' : ''} ${lifted ? 'is-lifted' : ''}`}>
+        <div class="room-me-pose" style={{ transform: `rotate(${pose.rot}deg) scale(${pose.scale})` }}>
+          <div class={`${hop ? (hop % 2 ? 'me-hop-a' : 'me-hop-b') : ''} ${act ? `spell-${act.action}` : ''}`} onClick={onClick} onPointerDown={onPointerDown}>
+            <span class="contact-shadow" aria-hidden="true" style={folded ? { bottom: `${Math.round(size * (1 - feetAt - 0.025))}px` } : undefined} />
+            {act && ACTIONS[act.action].emote && <Emote kind={ACTIONS[act.action].emote} key={act.n} />}
+            <div style={figure}>
+              <AvatarImg recipe={recipe} expr={face || undefined} blink size={size} title={title} />
+            </div>
+            {folded && (
+              <div class="me-legs" aria-hidden="true" style={{
+                transform: `translateY(${Math.round(size * FEET)}px) scale(${dir}, ${pose.fold})`, transformOrigin: `50% ${HIPS_IMG * 100}%`,
+                clipPath: `inset(${(HIPS_IMG * 100 - 0.4).toFixed(1)}% -60% -10% -60%)`,
+              }}>
+                <AvatarImg recipe={recipe} size={size} title="" />
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Her pose on a seat (spot = lib/room.js seatSpot). */
+const seatPose = (spot) => ({ kind: spot.pose, x: spot.x, y: spot.y, z: spot.z, pivot: spot.pose === 'lie' ? MIDDLE : HIPS, scale: spot.scale, rot: spot.rot, clip: spot.clip, fold: spot.fold, dur: SEAT_S });
+
+export function Stage({ r, decorating, recipe, petId, spell, others = NO_OTHERS, onPresence, yieldSeats = false, petFollows = null, gifts = NO_OTHERS, onGift, startAt = null }) {
   const { room, selected, dragging, stageRef, cam } = r;
   const viewRef = useRef(null);
   const u = useUnitPx(stageRef);
@@ -119,7 +198,7 @@ export function Stage({ r, decorating, recipe, petId, spell }) {
   // While she is seated, (x, y) is where she will stand when she gets up (seatSpot().stand), kept in step below.
   const seatItem = room.seat ? room.items.find((i) => i.uid === room.seat) : null;
   const spot = seatSpot(seatItem);
-  const [me, setMe] = useState(() => ({ ...(spot ? spot.stand : { x: MID_X + 380, y: 560 }), dur: 0, dir: 1, ps: 1, walking: false }));
+  const [me, setMe] = useState(() => ({ ...(spot ? spot.stand : startAt || { x: MID_X + 380, y: 560 }), dur: 0, dir: 1, ps: 1, walking: false }));
   useEffect(() => {
     if (spot) setMe((m) => ({ ...m, ...spot.stand, dur: 0, walking: false }));
   }, [spot?.stand.x, spot?.stand.y]);
@@ -165,7 +244,7 @@ export function Stage({ r, decorating, recipe, petId, spell }) {
     const p = clampFloorPoint(t.x, t.y);
     const dist = Math.hypot(p.x - me.x, p.y - me.y);
     if (dist < 8) return;
-    const dur = Math.min(1.8, Math.max(0.35, dist / 330));
+    const dur = walkDur(dist);
     const dir = p.x >= me.x ? 1 : -1;
     setMe({ ...p, dur, dir, ps: -dir, walking: true });
     cam.follow(p.x, dur * 1000);
@@ -197,12 +276,14 @@ export function Stage({ r, decorating, recipe, petId, spell }) {
     const s0 = cam.toUnits(e.clientX, e.clientY);
     // standing, the finger keeps the grip it took; seated, she comes up standing with the finger on her middle
     const off = spot ? { x: 0, y: AVATAR_UNITS * (1 - HOLD_Y) } : { x: me.x - s0.x, y: me.y - s0.y };
-    const taken = takenSeats([]); // the seats other avatars hold (none until a sister visits, T5.2)
+    const taken = takenRef.current; // the seats other avatars hold (a visiting sister's, T5.2), read as she moves
     const d = { id: e.pointerId, sx: e.clientX, sy: e.clientY, cx: e.clientX, cy: e.clientY, started: false, last: null };
     const follow = () => {
       const a = cam.toUnits(d.cx, d.cy);
       const over = seatAt(room, a.x, a.y, taken);
-      d.last = { x: a.x + off.x, y: a.y + off.y, over: over?.uid ?? null };
+      // over a seat her sister sits on: she will land beside it, not inside her sister (T5.2)
+      const held = !over && taken.size ? seatAt(room, a.x, a.y) : null;
+      d.last = { x: a.x + off.x, y: a.y + off.y, over: over?.uid ?? null, held };
       setLift(d.last);
     };
     const move = (ev) => {
@@ -228,7 +309,9 @@ export function Stage({ r, decorating, recipe, petId, spell }) {
       if (l.over) r.setSeat(l.over);
       else {
         r.setSeat(null);
-        setMe((m) => ({ ...m, ...clampFloorPoint(l.x, l.y), dur: SEAT_S, walking: false }));
+        const w = l.held ? furniture(l.held.id).w / 2 + AVATAR_UNITS * 0.3 : 0;
+        const at = l.held ? { x: l.held.x + (l.x >= l.held.x ? w : -w), y: l.held.y + 20 } : l;
+        setMe((m) => ({ ...m, ...clampFloorPoint(at.x, at.y), dur: SEAT_S, walking: false }));
       }
       faces([[exprFor('arrive'), 1200]]);
     };
@@ -245,6 +328,22 @@ export function Stage({ r, decorating, recipe, petId, spell }) {
     window.addEventListener('pointercancel', up);
   };
   const [petHop, setPetHop] = useState(0);
+
+  // T5.2: the seats the others hold (her sister's): never hers to take; a guest gets up if the host sits on hers.
+  const taken = takenSeats(others);
+  const takenKey = [...taken].sort().join(',');
+  const takenRef = useRef(taken);
+  takenRef.current = taken;
+  useEffect(() => {
+    if (yieldSeats && room.seat && taken.has(room.seat)) r.setSeat(null);
+  }, [takenKey, room.seat]);
+  const remote = useRemote(others);
+  // T5.2: where she is, her face, her seat and her hop counter, for the sister's tablet (lib/family.js throttles).
+  useEffect(() => {
+    if (!onPresence) return;
+    const at = lift ? clampFloorPoint(lift.x, lift.y) : me;
+    onPresence({ x: at.x, y: at.y, seat: lift ? null : room.seat ?? null, expr: face || recipe?.face || 'happy', hop });
+  }, [me.x, me.y, lift?.x, lift?.y, room.seat, face, hop]);
 
   // A spell: a new `spell.n` plays the action once. run also moves her across the floor (towards the middle of the
   // screen, so she stays in view) and back.
@@ -269,26 +368,33 @@ export function Stage({ r, decorating, recipe, petId, spell }) {
 
   // The pet: on the pet bed when one is placed, otherwise it trots along at her side (behind her once she walks, the
   // side she came from, which is on screen); against an end wall it goes to her other side.
+  // On a visit the pet is the host's and trots along at the host's side (petFollows); with no host in view it waits.
   const petBed = room.items.find((i) => i.id === 'pet-bed');
   const pet = PETS.includes(petId) ? petId : 'kitty';
   const bedF = petBed && furniture('pet-bed');
-  let trail = clampFloorPoint(me.x + me.ps * 150, me.y + 4);
-  if (Math.abs(trail.x - me.x) < 100) trail = clampFloorPoint(me.x - me.ps * 150, me.y + 4);
+  const owner = petFollows ? (remote[petFollows] ? { ...remote[petFollows], ps: -remote[petFollows].dir } : null) : me;
+  let trail = owner && clampFloorPoint(owner.x + owner.ps * 150, owner.y + 4);
+  if (owner && Math.abs(trail.x - owner.x) < 100) trail = clampFloorPoint(owner.x - owner.ps * 150, owner.y + 4);
   const petPos = petBed
     ? { x: petBed.x, y: petBed.y - bedF.h * 0.1, z: petBed.z + 1 }
-    : { ...trail, z: 10000 + Math.round((me.y + 4) * 10) };
+    : owner ? { ...trail, z: 10000 + Math.round((owner.y + 4) * 10) } : null;
   // Her pose this frame: carried (standing, over everything), seated (on the piece, between it and its front) or
   // standing where `me` says. `pivot` = the point of her box that sits on (x, y), and that she turns and scales about.
   let pose = { kind: 'stand', x: me.x, y: me.y, z: 10000 + Math.round(me.y * 10), pivot: 1, scale: 1, rot: 0, clip: 1, fold: 1, dur: me.dur };
   if (lift) pose = { ...pose, kind: 'lifted', x: lift.x, y: lift.y, z: 29000, dur: 0 };
-  else if (spot) pose = { kind: spot.pose, x: spot.x, y: spot.y, z: spot.z, pivot: spot.pose === 'lie' ? MIDDLE : HIPS, scale: spot.scale, rot: spot.rot, clip: spot.clip, fold: spot.fold, dur: SEAT_S };
-  // Sitting on the floor: her figure down to the hips, and a second copy of her from the hips down squashed to `fold`
-  // (legs pointing at us). Its contact shadow goes under the folded feet.
-  const folded = pose.fold < 1;
-  const feetAt = folded ? HIPS_IMG + pose.fold * (1 - FEET - HIPS_IMG) + FEET : 1; // in her box
-  const cut = folded ? HIPS_IMG : pose.clip; // her picture is drawn down to here
-  const figure = { transform: `scaleX(${me.dir}) translateY(${Math.round(size * FEET)}px)`, ...(cut < 1 ? { clipPath: `inset(-30% -60% ${((1 - cut) * 100).toFixed(1)}% -60%)` } : null) };
+  else if (spot) pose = seatPose(spot);
   const seated = pose.kind === 'sit' || pose.kind === 'lie' || pose.kind === 'floor';
+  // The others: seated on their seat (a piece of this room), else standing where presence says, easing there.
+  const otherFigs = others.map((o) => {
+    const d = remote[o.id] || { x: o.x, y: o.y, dur: 0, dir: 1, walking: false, hop0: o.hop ?? 0 };
+    const oSpot = o.seat ? seatSpot(room.items.find((i) => i.uid === o.seat)) : null;
+    const p = oSpot ? seatPose(oSpot) : { kind: 'stand', x: d.x, y: d.y, z: 10000 + Math.round(d.y * 10), pivot: 1, scale: 1, rot: 0, clip: 1, fold: 1, dur: d.dur };
+    return { o, d, pose: p, spot: oSpot, hop: (o.hop ?? 0) !== d.hop0 ? o.hop : 0 };
+  });
+  // the front cut-out of a piece goes over whoever sits on it
+  const fronts = new Map();
+  if (seated && spot.front) fronts.set(spot.uid, spot);
+  for (const f of otherFigs) if (f.spot?.front && !fronts.has(f.spot.uid)) fronts.set(f.spot.uid, f.spot);
 
   const sel = selected && room.items.find((i) => i.uid === selected);
   const selF = sel && furniture(sel.id);
@@ -306,7 +412,8 @@ export function Stage({ r, decorating, recipe, petId, spell }) {
           const imgStyle = { ...(it.flip ? { transform: 'scaleX(-1)' } : null), ...(f.filter ? { filter: f.filter } : null) };
           const lifted = it.uid === dragging ? 'is-lifted' : '';
           // the piece's front cut-out goes over her while she is on it: same box, flip and recolour, so it lies 1:1
-          const front = seated && spot.uid === it.uid && spot.front;
+          const fs = fronts.get(it.uid);
+          const front = fs?.front;
           return (
             <Fragment key={it.uid}>
               <div
@@ -317,7 +424,7 @@ export function Stage({ r, decorating, recipe, petId, spell }) {
                 <img src={`${BASE}${f.src}`} alt="" draggable={false} style={imgStyle} />
               </div>
               {front && (
-                <div class={`room-item room-front ${lifted}`} style={{ ...place(it.x, it.y), '--w': f.w, zIndex: spot.frontZ }} aria-hidden="true"
+                <div class={`room-item room-front ${lifted}`} style={{ ...place(it.x, it.y), '--w': f.w, zIndex: fs.frontZ }} aria-hidden="true"
                   onPointerDown={decorating ? (e) => r.pickItem(e, it) : undefined}>
                   <img src={`${BASE}${front}`} alt="" draggable={false} style={imgStyle} />
                 </div>
@@ -326,33 +433,27 @@ export function Stage({ r, decorating, recipe, petId, spell }) {
           );
         })}
 
-        <div class={`room-pet ${petBed ? 'is-on-bed' : ''}`} style={{ ...place(petPos.x, petPos.y), '--w': PET_UNITS, '--dur': `${petBed ? 0.4 : me.dur + 0.25}s`, zIndex: petPos.z }}
-          onClick={(e) => { e.stopPropagation(); setPetHop((n) => n + 1); }}>
-          <img key={petHop} class={petHop ? 'pet-hop' : ''} src={`${BASE}art/pet-${pet}.webp`} alt="Your pet" draggable={false} />
-        </div>
-
-        <div class={`room-me pose-${pose.kind}`}
-          style={{ ...place(pose.x, pose.y), '--dur': `${pose.dur}s`, '--av-size': `${size}px`, '--pivot': pose.pivot, zIndex: pose.z }}>
-          <div class={`room-me-bob ${me.walking && !seated && !lift ? 'is-walking' : ''} ${lift || (seated && spot.uid === dragging) ? 'is-lifted' : ''}`}>
-            <div class="room-me-pose" style={{ transform: `rotate(${pose.rot}deg) scale(${pose.scale})` }}>
-              <div class={`${hop ? (hop % 2 ? 'me-hop-a' : 'me-hop-b') : ''} ${act ? `spell-${act.action}` : ''}`} onClick={tapMe} onPointerDown={pressMe}>
-                <span class="contact-shadow" aria-hidden="true" style={folded ? { bottom: `${Math.round(size * (1 - feetAt - 0.025))}px` } : undefined} />
-                {act && ACTIONS[act.action].emote && <Emote kind={ACTIONS[act.action].emote} key={act.n} />}
-                <div style={figure}>
-                  <AvatarImg recipe={recipe} expr={face || undefined} blink size={size} title="You" />
-                </div>
-                {folded && (
-                  <div class="me-legs" aria-hidden="true" style={{
-                    transform: `translateY(${Math.round(size * FEET)}px) scale(${me.dir}, ${pose.fold})`, transformOrigin: `50% ${HIPS_IMG * 100}%`,
-                    clipPath: `inset(${(HIPS_IMG * 100 - 0.4).toFixed(1)}% -60% -10% -60%)`,
-                  }}>
-                    <AvatarImg recipe={recipe} size={size} title="" />
-                  </div>
-                )}
-              </div>
-            </div>
+        {petPos && (
+          <div class={`room-pet ${petBed ? 'is-on-bed' : ''}`} style={{ ...place(petPos.x, petPos.y), '--w': PET_UNITS, '--dur': `${petBed ? 0.4 : owner.dur + 0.25}s`, zIndex: petPos.z }}
+            onClick={(e) => { e.stopPropagation(); setPetHop((n) => n + 1); }}>
+            <img key={petHop} class={petHop ? 'pet-hop' : ''} src={`${BASE}art/pet-${pet}.webp`} alt={petFollows ? 'The pet' : 'Your pet'} draggable={false} />
           </div>
-        </div>
+        )}
+
+        {gifts.map((g, i) => (
+          <button key={g.id} type="button" class="room-gift" aria-label="A gift from your sister"
+            style={{ ...place(MID_X + 260 + (i % 4) * 150, 600 - Math.floor(i / 4) * 12), zIndex: 16000 + i }}
+            onClick={(e) => { e.stopPropagation(); onGift?.(g.id); }} onPointerDown={(e) => e.stopPropagation()}>
+            <GiftBox />
+          </button>
+        ))}
+
+        <Figure recipe={recipe} face={face} size={size} pose={pose} dir={me.dir} walking={me.walking} hop={hop} act={act}
+          lifted={!!lift || (seated && spot.uid === dragging)} onClick={tapMe} onPointerDown={pressMe} title="You" />
+        {otherFigs.map(({ o, d, pose: p, hop: h }) => (
+          <Figure key={o.id} other recipe={o.recipe} face={o.expr} size={size} pose={p} dir={d.dir} walking={d.walking} hop={h}
+            onClick={(e) => e.stopPropagation()} title={o.nick || 'Your sister'} />
+        ))}
 
         {decorating && sel && !dragging && (
           <div class="item-ctrl" style={{ ...place(sel.x, Math.max(sel.y - selF.h - 6, 74)), zIndex: 30000 }} onPointerDown={(e) => e.stopPropagation()}>

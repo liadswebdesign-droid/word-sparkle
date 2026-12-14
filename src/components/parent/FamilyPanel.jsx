@@ -102,7 +102,7 @@ export function FamilyPanel() {
     return (
       <section class="panel">
         {head}
-        <p class="panel-note">Lets the twins visit each other’s rooms and send picture messages, each from her own tablet. Only nicknames, looks and rooms are shared; reading progress goes only to a grown-up’s device. Needs the internet; the game itself works without it.</p>
+        <p class="panel-note">Lets the twins play together, each from her own tablet: when both are in their rooms, each sees her sister’s face light up and can knock to visit (her sister taps “come in” or “not now”), buy her a gift with her own sparkles, and send picture messages (ready-made words and stickers, no typing). Only nicknames, looks, rooms and owned pieces are shared; reading progress goes only to a grown-up’s device. Needs the internet; the game itself works without it.</p>
         {error && <p class="confirm-text" role="alert">{error}</p>}
         {mode === 'join' ? (
           <form class="family-form" onSubmit={(e) => { e.preventDefault(); join(); }}>
