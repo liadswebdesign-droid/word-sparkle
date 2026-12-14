@@ -50,12 +50,14 @@ export default function Quest({ params, items = content.items }) {
   };
 
   const show = () => {
-    leave();
     const c = run.current();
     if (!c) {
+      // The end screen keeps the last step's item open: a limit reached during that step waits until she leaves
+      // (Back / Map unmounts this screen, which ends the item), so Rest never hides her sparkles and gift.
       setCur({ end: true, reward: lastDone.current ?? run.lastReward() });
       return;
     }
+    leave();
     if (!nav.timer.canStartNewItem()) {
       if (nav.hasScreen('rest')) nav.reset('rest', { profileId: id });
       return;

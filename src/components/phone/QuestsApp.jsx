@@ -6,6 +6,10 @@ import { say } from '../../lib/audio.js';
 import { profileStore } from '../../lib/store.js';
 import { useNav } from '../../lib/nav.js';
 import { Twinkle } from '../Icon.jsx';
+import content from '../../gen/content.json';
+import stagesData from '../../../content/stages.json';
+import { createLearner } from '../../engine/learner.js';
+import { writeQuestList } from '../../engine/quest.js';
 
 const PLACEHOLDERS = [
   { id: 'words', title: 'Magic Words', done: 0, total: 10 },
@@ -22,6 +26,10 @@ export function questList(profileId) {
 
 export function QuestsApp({ profileId }) {
   const nav = useNav();
+  // Rewrite the list from her real runs and stage every time the app opens, so a girl who never opened the map (or
+  // moved up a stage while playing) still sees her real quests instead of the placeholders.
+  const store = profileStore(profileId);
+  writeQuestList(store, content.items, createLearner({ storage: store, stages: stagesData.stages }).getStage());
   const quests = questList(profileId);
   const open = (q) => {
     if (q.quest && nav?.hasScreen('quest')) nav.navigate('quest', { questId: q.id });
