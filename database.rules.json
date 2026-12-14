@@ -152,6 +152,9 @@
                 }
               }
             },
+            "seat": {
+              ".validate": "newData.isString() && newData.val().matches(/^i[0-9]{1,4}$/)"
+            },
             "t": {
               ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() >= now - 300000"
             },
@@ -222,6 +225,9 @@
                 "$other": {
                   ".validate": false
                 }
+              },
+              "seat": {
+                ".validate": "newData.isString() && newData.val().matches(/^i[0-9]{1,4}$/)"
               },
               "t": {
                 ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() >= now - 300000"

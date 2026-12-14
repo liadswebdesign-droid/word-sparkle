@@ -22,6 +22,37 @@ const WEAR_TABS = {
   bracelets: { say: 'Bracelets', crop: { y0: 0.5, y1: 0.8 }, burst: 0.64 },
 };
 
+// The word that pops up when she taps a wearable tile (screens/Closet.jsx): short, lowercase, easy to sound out, the
+// way she would say it. Keyed slot -> piece id (the manifest ids); a new piece must get one (closet.test.js).
+// `NO_WORD` is the word of the "none" tile.
+export const WEAR_WORDS = {
+  hat: { witch: 'witch hat', beret: 'beret', cap: 'cap', flowers: 'flower hat', bunny: 'bunny ears', beanie: 'beanie',
+    sunhat: 'sun hat', bow: 'bow', bucket: 'bucket hat', crown: 'crown', unicorn: 'unicorn hat', tiara: 'tiara' },
+  glasses: { round: 'round', heart: 'heart glasses', star: 'star glasses', cateye: 'cat-eye', square: 'square',
+    oval: 'oval', shades: 'shades', dotty: 'dotty glasses', flower: 'flower glasses', heartshades: 'heart shades',
+    butterfly: 'butterfly glasses', starshades: 'star shades' },
+  vest: { denim: 'denim vest', puffer: 'puffer vest', knit: 'knit vest', fluffy: 'fluffy vest', stripes: 'stripy vest',
+    waistcoat: 'waistcoat', sporty: 'sporty vest', flowers: 'flower vest', plaid: 'plaid vest', sequins: 'sparkly vest',
+    rainbow: 'rainbow vest', unicorn: 'unicorn vest' },
+  pants: { jeans: 'jeans', leggings: 'leggings', cargo: 'cargo pants', stripes: 'stripy pants', dots: 'dotty pants',
+    flares: 'flare pants', joggers: 'joggers', hearts: 'heart pants', checks: 'check pants', sequins: 'sparkly pants',
+    rainbow: 'rainbow pants', galaxy: 'galaxy pants' },
+  shoes: { sneakers: 'sneakers', boots: 'boots', flats: 'flats', rainboots: 'rain boots', maryjanes: 'mary janes',
+    hightops: 'high-tops', sandals: 'sandals', snowboots: 'snow boots', cowgirl: 'cowgirl boots', skates: 'skates',
+    glitter: 'glitter shoes', lightup: 'light-ups' },
+  necklace: { pearls: 'pearls', heart: 'heart necklace', star: 'star necklace', beads: 'beads', daisies: 'daisies',
+    bell: 'bell', shell: 'shell', strawberry: 'strawberry', leaves: 'leaves', gem: 'gem', crystal: 'crystal', medal: 'medal' },
+  bracelets: { friendship: 'friendship bands', bangles: 'bangles', hearts: 'heart bracelet', pearls: 'pearls',
+    daisies: 'daisies', jelly: 'jelly bands', sweatband: 'sweatband', beads: 'beads', scrunchie: 'scrunchie',
+    cuffs: 'cuffs', rainbow: 'rainbow bands', stars: 'star bracelet' },
+};
+const NO_WORD = { hat: 'no hat', glasses: 'no glasses', vest: 'no vest', pants: 'no pants', shoes: 'no shoes',
+  necklace: 'no necklace', bracelets: 'no bracelets' };
+
+/** The word shown when she taps tile `id` of `cat`; null for the tiles that show none (skin, hair, colours, outfits,
+ *  faces: their rail word is enough). */
+export const wordOf = (cat, id) => (cat.wear ? (id == null ? NO_WORD[cat.field] : WEAR_WORDS[cat.field][id]) : null);
+
 export const CATEGORIES = [
   { id: 'skin', field: 'skin', say: 'Skin', items: PARTS_V2.skins, preview: 'swatch', burst: 0.42 },
   { id: 'hair', field: 'hair', say: 'Hair', items: PARTS_V2.hairs, preview: 'avatar', crop: { y0: -0.12, y1: 0.62 }, burst: 0.12 },

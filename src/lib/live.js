@@ -9,8 +9,9 @@
 //   await live.publishKid({ profileId, nick, recipe, kidId? })  -> kidId   (kidId given = link to that existing girl)
 //   live.kids.subscribe(cb)                      cb({ kidId: {nick, recipe} })  every girl in the family
 //   live.homes.publish(kidId, room) / live.homes.subscribe(kidId, cb)
-//   live.presence.enter(roomKidId, {kidId, x, y, expr, recipe}) / .move({x, y, expr, recipe?}) / .leave()
-//   live.presence.subscribe(roomKidId, cb)       cb({ kidId: {x, y, expr, recipe, t} })  fresh entries only
+//   live.presence.enter(roomKidId, {kidId, x, y, expr, recipe, seat?}) / .move({x, y, expr, recipe?, seat?}) / .leave()
+//                                                seat = the uid of the piece she sits on (lib/room.js), null = standing
+//   live.presence.subscribe(roomKidId, cb)       cb({ kidId: {x, y, expr, recipe, seat?, t} })  fresh entries only
 //   await live.sendGift(fromKid, toKid, itemId) / await live.sendMsg(fromKid, toKid, {phraseId, stickerId})
 //   live.inbox(kidId, cb)                        cb({ msgs:[...], gifts:[...] }), oldest first; deletes msgs > 60 days
 //   await live.removeMsg(kidId, id) / await live.claimGift(kidId, id)
@@ -57,7 +58,8 @@ export function cleanRecipe(recipe) {
 }
 /**
  * Her stored layout -> the home copy. lib/room.js owns the layout (its units, versions and item cap); normalizeRoom
- * brings any stored version up to date, and this keeps only the fields the rules allow: {id, x, y, flip, uid?, z?}.
+ * brings any stored version up to date, and this keeps only the fields the rules allow: {id, x, y, flip, uid?, z?},
+ * and her seat (the uid of a sittable piece in it) when she sits.
  */
 export function cleanRoom(room) {
   const r = normalizeRoom(room);
@@ -68,8 +70,12 @@ export function cleanRoom(room) {
     if (Number.isInteger(it.z) && it.z >= 0 && it.z <= 1000000) o.z = it.z;
     return o;
   });
-  return { v: Number.isInteger(r.v) && r.v >= 1 && r.v <= 99 ? r.v : 1, bg: inList('rooms', r.bg) ? r.bg : 'bedroom', items };
+  const out = { v: Number.isInteger(r.v) && r.v >= 1 && r.v <= 99 ? r.v : 1, bg: inList('rooms', r.bg) ? r.bg : 'bedroom', items };
+  if (cleanSeat(r.seat) && items.some((it) => it.uid === r.seat)) out.seat = r.seat;
+  return out;
 }
+/** A seat as the rules accept it (a piece uid), else null. */
+const cleanSeat = (seat) => (typeof seat === 'string' && /^i[0-9]{1,4}$/.test(seat) ? seat : null);
 const clampInt = (v, hi) => Math.max(0, Math.min(hi, Math.round(Number(v) || 0)));
 /** A daily record (engine/history.js) -> exactly the fields and ranges the rules accept. */
 export function cleanRecord(date, rec) {
@@ -274,7 +280,7 @@ export function createLive({ config = firebaseConfig, emulator = null, local = a
   const homes = {
     publish: async (kidId, room) => set(fam(`homes/${kidId}`), { ...cleanRoom(room), t: serverTimestamp() }),
     /** cb({v, bg, items:[...]}) or null; the caller passes it through lib/room.js normalizeRoom (which knows versions). */
-    subscribe: (kidId, cb) => listen(fam(`homes/${kidId}`), cb, (v) => (v ? { v: v.v, bg: v.bg, items: Object.values(v.items || {}) } : null)),
+    subscribe: (kidId, cb) => listen(fam(`homes/${kidId}`), cb, (v) => (v ? { v: v.v, bg: v.bg, items: Object.values(v.items || {}), seat: v.seat ?? null } : null)),
   };
 
   // ---- presence ----------------------------------------------------------------------------------------------------
@@ -291,22 +297,23 @@ export function createLive({ config = firebaseConfig, emulator = null, local = a
       if (!cur) return;
       cur.timer = null;
       cur.lastSent = nowMs();
-      const { x, y, expr, recipe } = cur.state;
-      const patch = { x, y, expr, t: serverTimestamp() };
+      const { x, y, expr, recipe, seat } = cur.state;
+      const patch = { x, y, expr, seat, t: serverTimestamp() }; // seat null removes it: she stands
       if (cur.lookChanged) patch.recipe = recipe; // the look rides along only when it changed (about half of each write)
       cur.lookChanged = false;
       update(cur.r, patch).catch(() => {});
     };
     const api = {
-      async enter(roomKidId, { kidId, x = 1500, y = 560, expr = 'happy', recipe }) {
+      async enter(roomKidId, { kidId, x = 1500, y = 560, expr = 'happy', recipe, seat = null }) {
         await api.leave();
-        const state = { x: clampX(x), y: clampY(y), expr: inList('faces', expr) ? expr : 'happy', recipe: cleanRecipe(recipe) };
+        const state = { x: clampX(x), y: clampY(y), expr: inList('faces', expr) ? expr : 'happy', recipe: cleanRecipe(recipe), seat: cleanSeat(seat) };
         cur = { r: fam(`presence/${roomKidId}/${kidId}`), state, lastSent: 0, timer: null };
         cur.beat = setInterval(() => cur && update(cur.r, { t: serverTimestamp() }).catch(() => {}), HEARTBEAT_MS);
         await arm();
       },
-      move({ x, y, expr, recipe } = {}) {
+      move({ x, y, expr, recipe, seat } = {}) {
         if (!cur) return;
+        if (seat !== undefined) cur.state.seat = cleanSeat(seat);
         if (x != null) cur.state.x = clampX(x);
         if (y != null) cur.state.y = clampY(y);
         if (inList('faces', expr)) cur.state.expr = expr;

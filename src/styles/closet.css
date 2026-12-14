@@ -50,6 +50,26 @@
   100% { opacity: 0; transform: var(--to) scale(0); }
 }
 
+/* The pop-up word (a tap's spelling): top of the stage, over the wall above her head, so no tile is covered. It sits
+   right of the back button (96 px) and its size shrinks with the letter count (--n, set in Closet.jsx) so the longest
+   word still fits the narrowest stage. Remounted per tap (key), so a new word replaces the old one at once. */
+.closet-word {
+  position: absolute; z-index: 4; top: 10px; left: calc(100px + (var(--stage-w) - 112px) / 2); transform: translateX(-50%);
+  font-size: min(56px, 7vh, calc((var(--stage-w) - 112px) / (var(--n) * 0.54 + 0.8)));
+  padding: 0.05em 0.35em 0.15em; border-radius: var(--r-pill);
+  background: rgb(255 255 255 / 0.85); box-shadow: var(--sh-soft);
+  font-family: var(--font-ui); font-weight: 600; line-height: 1.1; color: var(--c-wand-deep);
+  text-align: center; white-space: nowrap; pointer-events: none;
+  animation: closet-word 1400ms var(--ease-out) both;
+}
+@keyframes closet-word {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.8); }
+  14% { opacity: 1; transform: translateX(-50%) scale(1.06); }
+  24% { transform: translateX(-50%) scale(1); }
+  72% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-50%) scale(1); }
+}
+
 /* ---- Controls: back top left; redo, undo, ✓ in the left column (they never overlap her feet or hands) --------- */
 .closet-actions {
   position: absolute; z-index: 5; left: var(--sp-5); bottom: var(--sp-5); width: var(--btn-done);
@@ -128,6 +148,8 @@
 @media (prefers-reduced-motion: reduce) {
   .closet-grid { animation: none; }
   .closet-tile.shop-fresh { animation: none; }
+  .closet-word { animation-name: closet-word-fade; }
+  @keyframes closet-word-fade { 0% { opacity: 0; } 14% { opacity: 1; } 72% { opacity: 1; } 100% { opacity: 0; } }
   .closet-burst .twinkle { animation-name: closet-pop-still; }
   @keyframes closet-pop-still { 0%, 60% { opacity: 1; transform: var(--to) scale(0.8); } 100% { opacity: 0; transform: var(--to) scale(0.8); } }
 }

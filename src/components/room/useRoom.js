@@ -8,16 +8,17 @@
 //   r.pickTile(event, furnitureId) pointerdown on a drawer tile: drag out places it, tap adds it
 //   r.addTile(furnitureId)         keyboard route for a tile
 //   r.deselect(), r.flip(), r.stash() (back to the drawer), r.undo(), r.setBg(roomId)
+//   r.setSeat(uid|null)            she sits on / gets off a piece (T4.10): saved with the layout, not an undo step
 // Every committed change is saved at once (saveRoom), so leaving the screen never loses a layout.
 // Pointer Events on window: one code path for finger, pen and mouse; the stage has touch-action: none.
 // A piece dragged near a screen edge scrolls the room under it (cam.edge); a tapped tile lands mid-screen.
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import { furniture, loadRoom, makeItem, saveRoom, snap } from '../../lib/room.js';
+import { furniture, loadRoom, makeItem, saveRoom, snap, validSeat } from '../../lib/room.js';
 import { profileStore } from '../../lib/store.js';
 import { createCamera } from './camera.js';
 import { say } from '../../lib/audio.js';
 
-const MOVE_PX = 6; // a press that moves less than this is a tap
+export const MOVE_PX = 6; // a press that moves less than this is a tap
 const UNDO_DEPTH = 30;
 
 export function useRoom(profileId) {
@@ -190,12 +191,16 @@ export function useRoom(profileId) {
   const flip = () => withSelected((r, it) => commit(r, replaceItem(r, snap({ ...it, flip: !it.flip }))));
   const stash = () =>
     withSelected((r, it) => {
-      commit(r, { ...r, items: r.items.filter((i) => i.uid !== it.uid) });
+      // she was on it: she stands where it was (Stage keeps her standing spot in front of her seat)
+      commit(r, { ...r, items: r.items.filter((i) => i.uid !== it.uid), seat: r.seat === it.uid ? null : r.seat ?? null });
       setSelected(null);
     });
   const undo = () => {
-    const prev = undoStack.current.pop();
-    if (!prev) return;
+    const popped = undoStack.current.pop();
+    if (!popped) return;
+    // Undo is for the furniture. Where she sits changes outside it (live mode), so a snapshot's seat may be old: she
+    // stays where she is now, unless that piece is not in the restored layout.
+    const prev = { ...popped, seat: validSeat(popped.items, roomRef.current.seat) };
     setUndoDepth(undoStack.current.length);
     saveRoom(profileId, prev);
     setRoom(prev);
@@ -208,5 +213,15 @@ export function useRoom(profileId) {
     if (r.bg !== bg) commit(r, { ...r, bg });
   };
 
-  return { room, selected, dragging, canUndo: undoDepth > 0, stageRef, cam, panned, markPanned, pickItem, pickTile, addTile, deselect, flip, stash, undo, setBg };
+  /** She sits on piece `uid` (or stands: null). Saved at once; not an undo step (sitting is play, not decorating). */
+  const setSeat = (uid) => {
+    const r = roomRef.current;
+    const seat = validSeat(r.items, uid);
+    if ((r.seat ?? null) === seat) return;
+    const next = { ...r, seat };
+    saveRoom(profileId, next);
+    setRoom(next);
+  };
+
+  return { room, selected, dragging, canUndo: undoDepth > 0, stageRef, cam, panned, markPanned, pickItem, pickTile, addTile, deselect, flip, stash, undo, setBg, setSeat };
 }

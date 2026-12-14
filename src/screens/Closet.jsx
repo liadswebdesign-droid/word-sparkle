@@ -1,7 +1,9 @@
 // The closet (PLAN T2.2, STYLE.md 5.3): her avatar big on the left, a rail of category icons, a grid of big tiles.
 // A tile tap changes the look at once (with a small hop); undo/redo walk the history; ✓ saves through setRecipe and
 // goes back. Leaving any other way keeps the last saved look and asks nothing. The girls are early readers, so the
-// screen has no words on it: icons everywhere, and every rail tap speaks the category's name.
+// screen has no words on it: icons everywhere, and every rail tap speaks the category's name. The one exception is
+// the word that pops up and fades on a tap (rail name, or the piece of a wearable tab): she sees the spelling of what
+// she hears.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useNav } from '../lib/nav.js';
 import { getRecipe } from '../lib/profiles.js';
@@ -11,7 +13,7 @@ import { AvatarImg, thumbFile } from '../components/AvatarImg.jsx';
 import { RoundButton } from '../components/RoundButton.jsx';
 import { Icon, Twinkle } from '../components/Icon.jsx';
 import { ClosetIcon } from '../components/closet/ClosetIcon.jsx';
-import { CATEGORIES, itemsOf, lockOf, saveLook, tapItem, wear } from '../components/closet/catalog.js';
+import { CATEGORIES, itemsOf, lockOf, saveLook, tapItem, wear, wordOf } from '../components/closet/catalog.js';
 import { ShopConfirm } from '../components/rewards/ShopConfirm.jsx';
 import { buy, getSparkles } from '../lib/rewards.js';
 import { profileStore } from '../lib/store.js';
@@ -139,6 +141,7 @@ export default function Closet() {
   const [catId, setCatId] = useState(CATEGORIES[0].id);
   const [burst, setBurst] = useState(null); // {n, at}
   const [ask, setAsk] = useState(null); // a special piece she is looking at (two-tap buy: the tile, then the tick)
+  const [word, setWord] = useState(null); // {n, text}: the pop-up word; a new n restarts the animation, so words never stack
   const [fresh, setFresh] = useState(null); // the piece just bought (a small pop)
   const store = profileStore(id);
   const hop = useRef(null);
@@ -164,8 +167,10 @@ export default function Closet() {
     ], { duration: 420, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
   };
 
+  const showWord = (text) => { if (text) setWord((w) => ({ n: (w?.n ?? 0) + 1, text })); };
   const warm = (item) => { warmFull(tapItem(look, cat, item)); };
   const pick = (item, lock) => {
+    showWord(wordOf(cat, item));
     if (lock) { setAsk({ item: lock, piece: item }); return; }
     const next = tapItem(look, cat, item);
     const apply = () => {
@@ -208,6 +213,7 @@ export default function Closet() {
   const chooseCat = (c) => {
     setCatId(c.id);
     say(c.say);
+    showWord(c.say.toLowerCase()); // the word she hears is the word she sees
   };
 
   return (
@@ -225,6 +231,7 @@ export default function Closet() {
           </div>
           {burst && <Burst key={burst.n} at={burst.at} />}
         </div>
+        {word && <div key={word.n} class="closet-word" style={{ '--n': word.text.length }} aria-hidden="true">{word.text}</div>}
 
         <RoundButton class="corner-tl" icon="back" label="Back" onClick={leave} />
         <div class="closet-actions">

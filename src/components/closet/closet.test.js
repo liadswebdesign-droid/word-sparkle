@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canRedo, canUndo, change, redo, startHistory, undo } from './history.js';
-import { CATEGORIES, itemsOf, saveLook, wear } from './catalog.js';
-import { PARTS_V2, defaultRecipeV2, normalizeRecipeV2 } from '../../avatar/recipe.js';
+import { CATEGORIES, WEAR_WORDS, itemsOf, saveLook, wear, wordOf } from './catalog.js';
+import { PARTS_V2, WEAR_SLOTS, defaultRecipeV2, normalizeRecipeV2 } from '../../avatar/recipe.js';
 import { addProfile, getRecipe } from '../../lib/profiles.js';
 import { profileStore } from '../../lib/store.js';
 
@@ -77,5 +77,22 @@ describe('closet catalog', () => {
     expect(profileStore(me).get('recipe', null)).toEqual(want); // the stored JSON itself, not just the read-back
     expect(normalizeRecipeV2(profileStore(me).get('recipe', null))).toEqual(want);
     expect(getRecipe(sister)).toEqual(before);
+  });
+});
+
+describe('closet words', () => {
+  it('every wearable piece in the manifest has a short lowercase word, and no word is left over', () => {
+    for (const slot of WEAR_SLOTS) {
+      expect(Object.keys(WEAR_WORDS[slot]).sort()).toEqual([...PARTS_V2[slot]].sort());
+      for (const id of PARTS_V2[slot]) {
+        const w = wordOf(cat(slot), id);
+        expect(w).toMatch(/^[a-z]+([ -][a-z]+)?$/); // one or two words, lowercase
+      }
+      expect(wordOf(cat(slot), null)).toMatch(/^no [a-z]+$/);
+    }
+  });
+
+  it('shows no word on the tiles of skin, hair, hair colour, outfits and faces', () => {
+    for (const id of ['skin', 'hair', 'hairColor', 'outfit', 'face']) expect(wordOf(cat(id), cat(id).items[0])).toBeNull();
   });
 });

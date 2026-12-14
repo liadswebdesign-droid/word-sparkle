@@ -27,6 +27,9 @@
 .is-decorating .room-item { pointer-events: auto; cursor: grab; }
 .room-item.is-selected { outline: 4px dashed var(--c-wand); outline-offset: 6px; border-radius: 20px; }
 .room-item.is-lifted { cursor: grabbing; }
+/* T4.10: carrying her over a free seat lights it the way a selected piece is lit */
+.room-item.is-seat-target { outline: 4px dashed var(--c-wand); outline-offset: 6px; border-radius: 20px; }
+/* her seat's front cut-out (.room-front) is a .room-item too: in Decorate a press on it picks up the piece */
 .room-item.is-lifted img { transform: translateY(calc(-12 * var(--u))) scale(1.03); filter: drop-shadow(0 calc(14 * var(--u)) calc(14 * var(--u)) rgb(74 43 94 / 0.25)); }
 .room-item img { transition: transform var(--dur-press) var(--ease-out); }
 .item-ctrl { display: flex; gap: var(--sp-3); }
@@ -35,11 +38,20 @@
 .is-decorating .room-pet, .is-decorating .room-me { pointer-events: none; }
 .pet-hop { animation: hop 520ms var(--ease-out); }
 
-/* She walks by easing the whole box; the inner box bobs while she is on the move. */
-.room-me { transition: transform var(--dur) var(--ease-in-out); pointer-events: none; }
-.room-me > .room-me-bob > div { pointer-events: auto; cursor: pointer; }
+/* She walks by easing the whole box; the inner box bobs while she is on the move. --pivot = the point of her box that
+   sits on (x, y): her feet (1) standing, her hips or her middle on a seat (Stage.jsx); she turns and scales about it. */
+.room-me {
+  transition: transform var(--dur) var(--ease-in-out); pointer-events: none;
+  transform: translate3d(calc(var(--x) * var(--u)), calc(var(--y) * var(--u)), 0) translate(-50%, calc(-100% * var(--pivot, 1)));
+}
 .room-me-bob.is-walking { animation: bob 360ms ease-in-out infinite; }
-.room-me-bob > div { position: relative; display: flex; justify-content: center; } /* no clip: the hat rises above the box */
+.room-me-bob { transition: transform var(--dur-press) var(--ease-out); }
+.room-me-bob.is-lifted { transform: translateY(calc(-12 * var(--u))) scale(1.03); filter: drop-shadow(0 calc(14 * var(--u)) calc(14 * var(--u)) rgb(74 43 94 / 0.25)); }
+.room-me-bob.is-lifted .contact-shadow, .pose-sit .contact-shadow, .pose-lie .contact-shadow { display: none; }
+.room-me-pose { transform-origin: 50% calc(100% * var(--pivot, 1)); transition: transform 200ms var(--ease-out); }
+.room-me-pose > div { position: relative; display: flex; justify-content: center; pointer-events: auto; cursor: grab; } /* no clip: the hat rises above the box */
+.pose-lifted .room-me-pose > div { cursor: grabbing; }
+.me-legs { position: absolute; inset: 0; display: flex; justify-content: center; pointer-events: none; } /* her folded legs on a rug */
 .me-hop-a { animation: hop-big 640ms var(--ease-out); }
 .me-hop-b { animation: hop-big-b 640ms var(--ease-out); }
 .contact-shadow {
@@ -90,7 +102,7 @@
 @keyframes room-cue-r { 50% { transform: translateX(7px); } }
 @media (prefers-reduced-motion: reduce) {
   .room-cue, .room-cue svg { animation: none; }
-  .room-me, .room-pet { transition-duration: 1ms; }
+  .room-me, .room-pet, .room-me-pose, .room-me-bob { transition-duration: 1ms; }
   .room-me-bob.is-walking, .me-hop-a, .me-hop-b, .pet-hop, .room-drawer { animation: none; }
 }
 .hub-top { display: flex; align-items: center; gap: var(--sp-4); }

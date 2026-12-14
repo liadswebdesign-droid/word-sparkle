@@ -82,6 +82,13 @@ describe('what the client sends', () => {
     expect(r.items.length).toBeGreaterThan(0);
     for (const it of r.items) for (const k of Object.keys(it)) expect(['id', 'x', 'y', 'flip', 'uid', 'z']).toContain(k);
   });
+  it('a room carries her seat only when it names a sittable piece in it', () => {
+    expect(cleanRoom(null).seat).toBeUndefined(); // standing: no field at all
+    const items = [{ uid: 'i1', id: 'rug', x: 1300, y: 575, flip: false }, { uid: 'i2', id: 'bed', x: 1700, y: 545, flip: false }, { uid: 'i3', id: 'plant', x: 1100, y: 500, flip: false }];
+    expect(cleanRoom({ v: 2, bg: 'bedroom', items, seat: 'i2' }).seat).toBe('i2');
+    expect(cleanRoom({ v: 2, bg: 'bedroom', items, seat: 'i3' }).seat).toBeUndefined(); // a plant is no seat
+    expect(cleanRoom({ v: 2, bg: 'bedroom', items, seat: 'i9' }).seat).toBeUndefined(); // no such piece
+  });
   it('a daily record keeps only rule fields and ranges', () => {
     const out = cleanRecord('2026-12-14', { date: 'x', stage: 3, wordsMastered: 4, minutes: 12.3456, items: 5, firstTry: 4, hints: 1, realAcc: null, nonsenseAcc: 0.5, hardest: ['a-b', 'two words', 'c'], counts: {}, note: 'x' });
     expect(out).toEqual({ date: '2026-12-14', stage: 3, wordsMastered: 4, minutes: 12.35, items: 5, firstTry: 4, hints: 1, nonsenseAcc: 0.5, hardest: ['a-b', 'c'] });

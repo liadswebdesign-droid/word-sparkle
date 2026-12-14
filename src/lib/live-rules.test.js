@@ -39,6 +39,20 @@ describe('database.rules.json', () => {
     expect(allowLists().pets).toEqual(stage);
   });
 
+  it('lets presence and homes carry an optional seat (the uid of a placed piece) and nothing else new', () => {
+    const fam = buildRules().rules.families.$fid;
+    const pres = fam.presence.$roomKidId.$kidId;
+    const home = fam.homes.$kidId;
+    for (const node of [pres, home]) {
+      expect(node.seat['.validate']).toContain('newData.isString()');
+      expect(node.seat['.validate']).toContain('^i[0-9]{1,4}$');
+      expect(node['.validate']).not.toContain('seat'); // optional: never required
+      expect(node.$other['.validate']).toBe(false);
+    }
+    // the item uid rule and the seat rule are the same pattern (a seat names a piece)
+    expect(home.items.$i.uid['.validate']).toBe(home.seat['.validate']);
+  });
+
   it('stays well under the 256 KB rules size limit', () => {
     expect(rulesText().length).toBeLessThan(64 * 1024);
   });

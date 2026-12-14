@@ -215,6 +215,13 @@ describe('validation: ids only, no free text, right types and sizes', () => {
     await assertFails(pres({ y: 1e9 }));
     await assertFails(pres({ expr: 'angry' }));
     await assertFails(pres({ say: 'hello' }));
+    await assertFails(pres({ seat: 'bed' })); // a seat is a piece uid
+    await assertFails(pres({ seat: 3 }));
+  });
+  it('accepts her seat in presence and in her home (T4.10), and standing up removes it', async () => {
+    await assertSucceeds(at('A', `presence/${KA}/${KA}`).set({ x: 400, y: 560, expr: 'happy', recipe, seat: 'i2', t: TS }));
+    await assertSucceeds(at('A', `presence/${KA}/${KA}`).update({ seat: null, t: TS }));
+    await assertSucceeds(at('A', `homes/${KA}`).set({ v: 2, bg: 'bedroom', items: [{ uid: 'i2', id: 'bed', x: 1700, y: 545, flip: false }], seat: 'i2', t: TS }));
   });
   it('rejects bad homes', async () => {
     const home = (v) => at('A', `homes/${KA}`).set({ v: 1, bg: 'bedroom', t: TS, ...v });
@@ -226,6 +233,8 @@ describe('validation: ids only, no free text, right types and sizes', () => {
     await assertFails(home({ items: { 100: { id: 'bed', x: 1, y: 1, flip: false } } })); // 100 items at most
     await assertFails(home({ items: { 0: { id: 'bed', x: 20000, y: 1, flip: false } } }));
     await assertFails(home({ title: 'x' }));
+    await assertFails(home({ seat: 'the bed' }));
+    await assertFails(home({ seat: true }));
   });
   it('rejects bad progress', async () => {
     const day = (v, date = '2026-12-14') => at('A', `progress/${KA}/${date}/A`).set({ ...record(date), ...v });

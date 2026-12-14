@@ -8,9 +8,10 @@
 //   pkeys/{parentKey}         true                              nobody can read it; proves the parent code
 //   devices/{uid}             {role:'kid'|'parent', kids:{kidId:true}, pk?, t}
 //   kids/{kidId}              {nick, recipe, t}                 written by a device registered for that kid
-//   homes/{kidId}             {v, bg, items:{0..HOME_MAX_ITEMS-1: {id, x, y, flip, uid?, z?}}, t}   (opaque to live play:
+//   homes/{kidId}             {v, bg, items:{0..HOME_MAX_ITEMS-1: {id, x, y, flip, uid?, z?}}, seat?, t}   (opaque to live play:
 //                             lib/room.js owns the layout and its versions; the rules only bound its shape)
-//   presence/{roomKidId}/{kidId}  {x, y, expr, recipe, t}       removed by onDisconnect
+//   presence/{roomKidId}/{kidId}  {x, y, expr, recipe, seat?, t}  removed by onDisconnect; seat = the uid of the piece
+//                             she sits or lies on in that room (lib/room.js seats), absent when she stands
 //   gifts/{toKid}/{pushId}    {from, itemId, ts}
 //   msgs/{toKid}/{pushId}     {from, phraseId?, stickerId?, ts} (at least one of the two)
 //   progress/{kidId}/{date}/{uid}  the daily record (engine/history.js), one copy per device; parent devices only read
@@ -82,6 +83,7 @@ const PARENT = `(auth != null && ${FAM}.child('devices').child(auth.uid).child('
 const OWNS = (k) => `(auth != null && ${FAM}.child('devices').child(auth.uid).child('kids').child(${k}).exists())`;
 const KID_ID_RE = /^k[0-9a-hjkmnp-tv-z]{16}$/;
 const PUSH_ID_RE = /^[-0-9A-Za-z_]{20}$/;
+const ITEM_UID_RE = /^i[0-9]{1,4}$/; // a placed piece's uid (lib/room.js nextUid); also what a seat names
 const FID_RE = /^f[0-9a-f]{32}$/;
 const PK_RE = /^[0-9a-f]{64}$/;
 const DATE_RE = /^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/;
@@ -195,7 +197,7 @@ export function buildRules(L = allowLists()) {
               items: {
                 $i: {
                   '.validate': `$i.matches(/^[0-9]{1,2}$/) && newData.hasChildren(['id', 'x', 'y', 'flip'])`,
-                  uid: { '.validate': re(/^i[0-9]{1,4}$/) },
+                  uid: { '.validate': re(ITEM_UID_RE) },
                   id: { '.validate': oneOf(L.furniture) },
                   x: { '.validate': num(0, COORD_MAX) },
                   y: { '.validate': num(0, COORD_MAX) },
@@ -204,6 +206,7 @@ export function buildRules(L = allowLists()) {
                   ...NO_OTHER,
                 },
               },
+              seat: { '.validate': re(ITEM_UID_RE) }, // optional: she sits on that piece (T4.10)
               t: { '.validate': TS },
               ...NO_OTHER,
             },
@@ -219,6 +222,7 @@ export function buildRules(L = allowLists()) {
                 y: { '.validate': num(0, COORD_MAX) },
                 expr: { '.validate': oneOf(L.faces) },
                 recipe,
+                seat: { '.validate': re(ITEM_UID_RE) }, // optional (T4.10); null = removed = standing
                 t: { '.validate': TS },
                 ...NO_OTHER,
               },
