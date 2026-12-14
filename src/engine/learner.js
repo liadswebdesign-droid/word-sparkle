@@ -48,6 +48,7 @@ export function createLearner({ storage, stages, now = Date.now }) {
     const ok = !!r.correct && !!r.firstTry && hintsUsed === 0;
     const date = today();
     const newlyMastered = [];
+    let becameMastered = false; // this very result made the item mastered (the only moment a sparkle is earned for it)
     state.requeue = state.requeue.filter((q) => q.date === date); // "this session" = today; tomorrow comes via due
 
     const it = (state.items[itemId] ??= {
@@ -60,7 +61,10 @@ export function createLearner({ storage, stages, now = Date.now }) {
     if (ok) {
       it.ok++;
       it.okDays = pushDay(it.okDays, date);
-      if (!it.mastered && it.okDays.length >= 2) it.mastered = true;
+      if (!it.mastered && it.okDays.length >= 2) {
+        it.mastered = true;
+        becameMastered = true;
+      }
       if (it.learnedOn === null) {
         it.learnedOn = date;
         it.step = 0;
@@ -104,7 +108,7 @@ export function createLearner({ storage, stages, now = Date.now }) {
     save();
     return {
       itemId, date, kind: r.kind, pattern: r.pattern ?? null, correct: !!r.correct, firstTry: ok, hintsUsed,
-      stage: state.stage, wordsMastered: wordsMastered(), newlyMastered,
+      stage: state.stage, wordsMastered: wordsMastered(), newlyMastered, itemMastered: becameMastered,
     };
   }
 

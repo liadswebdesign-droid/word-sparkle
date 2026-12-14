@@ -3,16 +3,22 @@
 //   Decorate mode: the sofa button opens a drawer of furniture (components/room/Drawer.jsx); drag pieces in and
 //   around, tap one for flip / back-to-drawer, Undo, Done. The layout saves on every change (lib/room.js).
 //   T2.2 Closet: the hanger button opens screen id 'closet'. T2.4 Phone: the phone button opens screen id 'phone'.
-//   T4.2 Sparkles: the counter reads profileStore(id).get('sparkles') ?? 0; rewards write that key (and, later,
-//   new furniture through lib/room.js ownedFurniture()).
-import { useState } from 'preact/hooks';
+//   T4.2 Rewards: the counter reads her sparkles (lib/rewards.js); the drawer also shows pieces and rooms she could
+//   still get (tick to buy); left column: garden ("words I can read") and the spell book; bottom right: map + phone.
+//   Everything she owned before is free; nothing here is needed to play.
+import { useMemo, useState } from 'preact/hooks';
 import { useNav } from '../lib/nav.js';
 import { profileStore } from '../lib/store.js';
 import { getRecipe } from '../lib/profiles.js';
 import { say } from '../lib/audio.js';
+import content from '../gen/content.json';
+import { getSparkles } from '../lib/rewards.js';
+import { knownSpells } from '../lib/spells.js';
 import { RoundButton } from '../components/RoundButton.jsx';
 import { Icon, Twinkle } from '../components/Icon.jsx';
 import { RoomIcon } from '../components/room/RoomIcons.jsx';
+import { RewardIcon } from '../components/rewards/RewardIcons.jsx';
+import { SpellBook } from '../components/rewards/SpellBook.jsx';
 import { Stage } from '../components/room/Stage.jsx';
 import { Drawer } from '../components/room/Drawer.jsx';
 import { useRoom } from '../components/room/useRoom.js';
@@ -48,10 +54,14 @@ function PhoneButton({ onClick, unread = 0 }) {
 export default function Hub() {
   const nav = useNav();
   const id = nav.profileId;
-  const sparkles = Number(profileStore(id).get('sparkles', 0)) || 0;
+  const [bought, setBought] = useState(0); // bumps after a purchase so the counter re-reads
+  const sparkles = getSparkles(profileStore(id));
   const recipe = getRecipe(id);
   const [soon, setSoon] = useState(null); // which button said "coming soon"
   const [decorating, setDecorating] = useState(false);
+  const [booking, setBooking] = useState(false); // the spell book is open
+  const [spell, setSpell] = useState(null); // { action, n }: the spell she just cast
+  const spells = useMemo(() => (booking ? knownSpells(profileStore(id), content.items) : []), [booking, id]);
   const r = useRoom(id);
 
   const open = (screenId) => {
@@ -66,8 +76,8 @@ export default function Hub() {
   };
 
   return (
-    <main class={`screen-fill hub-screen ${decorating ? 'is-decorating' : ''}`}>
-      <Stage r={r} decorating={decorating} recipe={recipe} petId={recipe?.pet} />
+    <main class={`screen-fill hub-screen ${decorating ? 'is-decorating' : ''}`} data-sparkles-tick={bought}>
+      <Stage r={r} decorating={decorating} recipe={recipe} petId={recipe?.pet} spell={spell} />
 
       <RoundButton class="corner-tl" icon="back" label="Players" onClick={() => nav.reset('profiles', { profileId: null })} />
       <div class="corner-tr hub-top">
@@ -75,7 +85,7 @@ export default function Hub() {
           <Twinkle size={36} />
           <span>{sparkles}</span>
         </span>
-        {decorating ? (
+        {booking ? null : decorating ? (
           <>
             <RoundButton class={r.canUndo ? '' : 'is-quiet'} label="Undo" onClick={r.undo}><RoomIcon name="undo" /></RoundButton>
             <RoundButton class="room-done" label="Done" onClick={finish}><Icon name="check" size={36} /></RoundButton>
@@ -90,16 +100,33 @@ export default function Hub() {
           </>
         )}
       </div>
-      {!decorating && nav.hasScreen('play') && (
+      {!decorating && !booking && (
+        <div class="hub-side">
+          <span class="soon-anchor">
+            <RoundButton class="hub-side-btn" label="Words I can read" onClick={() => open('garden')}><RewardIcon name="flower" size={36} /></RoundButton>
+            {soon === 'garden' && <span class="soon-bubble soon-right">Coming soon!</span>}
+          </span>
+          <RoundButton class="hub-side-btn" label="Spell book" onClick={() => { setBooking(true); say('Spell book'); }}><RewardIcon name="book" size={36} /></RoundButton>
+        </div>
+      )}
+      {!decorating && !booking && nav.hasScreen('play') && (
         <button type="button" class="play-btn corner-bl" aria-label="Play" onClick={() => nav.navigate('play')}>
           <Twinkle size={64} />
           <span>Play</span>
         </button>
       )}
       {decorating ? (
-        <Drawer profileId={id} r={r} />
+        <Drawer profileId={id} r={r} onBought={() => setBought((n) => n + 1)} />
+      ) : booking ? (
+        <SpellBook spells={spells} onCast={(sp) => { say(sp.word); setSpell((c) => ({ action: sp.action, n: (c?.n ?? 0) + 1 })); }} onClose={() => { setBooking(false); setSpell(null); }} />
       ) : (
-        <div class="corner-br">
+        <div class="corner-br hub-br">
+          <span class="soon-anchor">
+            <button type="button" class="map-btn" aria-label="Map" onClick={() => open('map')}>
+              <RewardIcon name="map" size={44} />
+            </button>
+            {soon === 'map' && <span class="soon-bubble soon-left">Coming soon!</span>}
+          </span>
           <span class="soon-anchor">
             <PhoneButton unread={unreadCount(id)} onClick={() => open('phone')} />
             {soon === 'phone' && <span class="soon-bubble soon-left">Coming soon!</span>}

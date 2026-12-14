@@ -106,10 +106,69 @@ const SHAPE = {
   },
   quest(it, bad) {
     if (!str(it.title)) bad.push('title must be a non-empty string');
-    if (!(strList(it.steps, 1) && distinct(it.steps))) bad.push('steps must be a list of distinct item ids');
+    if (!(Array.isArray(it.steps) && it.steps.length > 0)) bad.push('steps must be a non-empty list');
+    else {
+      const ids = it.steps.filter((s) => typeof s === 'string');
+      if (!distinct(ids)) bad.push('minigame steps (item ids) must be distinct');
+      const own = it.steps.filter((s) => s && typeof s === 'object' && s.id !== undefined).map((s) => s.id);
+      if (!distinct(own)) bad.push('step ids must be distinct within the quest');
+      it.steps.forEach((s, i) => {
+        if (typeof s === 'string') {
+          if (!str(s)) bad.push(`steps[${i}] must be an item id or a step object`);
+        } else if (!s || typeof s !== 'object' || !STEP_SHAPE[s.type]) {
+          bad.push(`steps[${i}].type must be ${Object.keys(STEP_SHAPE).join('|')} (or the step is an item id string)`);
+        } else {
+          STEP_SHAPE[s.type](s, bad, `steps[${i}].`);
+          if (s.pattern !== undefined && typeof s.pattern !== 'string') bad.push(`steps[${i}].pattern must be a string`);
+        }
+      });
+    }
+    if (it.payoff !== undefined) {
+      if (!(it.payoff && SENDERS.includes(it.payoff.speaker))) bad.push(`payoff.speaker must be ${SENDERS.join('|')}`);
+      if (!str(it.payoff?.say)) bad.push('payoff.say (narrated) must be a non-empty string');
+    }
     if (it.reward !== undefined && !(Number.isInteger(it.reward) && it.reward > 0)) bad.push('reward must be a positive whole number of sparkles');
   },
 };
+
+// Story steps inside a quest (README "Quest steps"). A step is an item id string (a minigame step) or one of these.
+/** What a magic word can make happen to its target (src/styles/quest.css draws each as quest-fx-<name>). */
+export const EFFECTS = ['steam', 'hop', 'spin', 'pop', 'sleep', 'squash', 'tip', 'glow', 'wobble', 'shake', 'grow', 'shrink'];
+const stepId = (s) => s.id === undefined || (str(s.id) && /^[a-z0-9-]+$/.test(s.id));
+const STEP_SHAPE = {
+  dialogue(s, bad, at) {
+    if (!SENDERS.includes(s.speaker)) bad.push(`${at}speaker must be ${SENDERS.join('|')}`);
+    if (!str(s.say)) bad.push(`${at}say (narrated) must be a non-empty string`);
+  },
+  'read-sign'(s, bad, at) {
+    if (!str(s.text)) bad.push(`${at}text (the sign she reads) must be a non-empty string`);
+    if (s.say !== undefined && !str(s.say)) bad.push(`${at}say (narrated), when given, must be a non-empty string`);
+    pictureSet(s, bad, at);
+    if (!stepId(s)) bad.push(`${at}id, when given, must be lower-case letters, digits and dashes`);
+  },
+  'pick-object'(s, bad, at) {
+    if (!str(s.text)) bad.push(`${at}text (the thing to find, e.g. "the hat") must be a non-empty string`);
+    if (s.say !== undefined && !str(s.say)) bad.push(`${at}say (narrated), when given, must be a non-empty string`);
+    pictureSet(s, bad, at);
+    if (!stepId(s)) bad.push(`${at}id, when given, must be lower-case letters, digits and dashes`);
+  },
+  'magic-word'(s, bad, at) {
+    if (!str(s.say)) bad.push(`${at}say (narrated: what should happen, never the word) must be a non-empty string`);
+    if (!(isEmoji(s.target) || SENDERS.includes(s.target))) bad.push(`${at}target must be an emoji or a character (${SENDERS.join('|')})`);
+    if (!(strList(s.choices, 2, 3) && distinct(s.choices) && s.choices.every((c) => !/\s/.test(c.trim())))) {
+      bad.push(`${at}choices must be 2-3 distinct single words`);
+    } else if (!s.choices.includes(s.answer)) bad.push(`${at}answer must be one of choices`);
+    const fx = s.effects;
+    if (!(fx && typeof fx === 'object' && Object.entries(fx).every(([w, e]) => s.choices?.includes(w) && EFFECTS.includes(e)))) {
+      bad.push(`${at}effects must map choices to one of ${EFFECTS.join('|')}`);
+    } else if (!fx[s.answer]) bad.push(`${at}effects must give the answer "${s.answer}" an effect`);
+    if (s.oops !== undefined && !(s.oops && typeof s.oops === 'object' && Object.entries(s.oops).every(([w, l]) => s.choices?.includes(w) && w !== s.answer && str(l)))) {
+      bad.push(`${at}oops (narrated), when given, maps wrong choices to a line`);
+    }
+    if (!stepId(s)) bad.push(`${at}id, when given, must be lower-case letters, digits and dashes`);
+  },
+};
+export const STEP_TYPES = ['minigame', ...Object.keys(STEP_SHAPE)];
 
 function pictureSet(it, bad, at) {
   if (!(Array.isArray(it.pictures) && it.pictures.length >= 2 && it.pictures.length <= 4 && it.pictures.every(isEmoji) && distinct(it.pictures))) {
@@ -148,6 +207,13 @@ function readingFields(it) {
   if (it.game === 'chain') (it.words ?? []).forEach((w, i) => add(`words[${i}]`, w));
   if (it.game === 'silly') (it.sentences ?? []).forEach((s, i) => add(`sentences[${i}]`, s));
   if (it.game === 'message') (it.reply?.choices ?? []).forEach((c, i) => add(`reply.choices[${i}]`, c));
+  if (it.game === 'quest') {
+    (it.steps ?? []).forEach((s, i) => {
+      if (!s || typeof s !== 'object') return; // minigame steps are tagged as their own items
+      add(`steps[${i}].text`, s.text);
+      (Array.isArray(s.choices) ? s.choices : []).forEach((c, j) => add(`steps[${i}].choices[${j}]`, c));
+    });
+  }
   return out;
 }
 
@@ -240,6 +306,31 @@ export function scrambleOrder(graphemes, seed = 0, opts = {}) {
 }
 
 /**
+ * A quest's steps as the app gets them: item id strings stay strings (minigame steps); story steps get an `id`
+ * (`<quest id>#<step id or index>`, what the learner records), and reading steps get kind 'real', their stage and
+ * tagged `words` (`text`, or the answer for magic-word, plus `choiceWords`), and `graphemes` / `tricky` for one word.
+ */
+function questSteps(quest, byField, tagger) {
+  const tag = (w) => ({ ...w, tricky: tagger.trickyOf(w) });
+  return quest.steps.map((s, i) => {
+    if (typeof s === 'string') return s;
+    const out = { ...s, id: `${quest.id}#${s.id ?? i}` };
+    if (s.type === 'dialogue') return out;
+    let words;
+    if (s.type === 'magic-word') {
+      const choiceWords = s.choices.map((_, j) => byField.get(`steps[${i}].choices[${j}]`).words.map(tag));
+      words = choiceWords[s.choices.indexOf(s.answer)];
+      Object.assign(out, { choiceWords });
+    } else words = byField.get(`steps[${i}].text`).words.map(tag);
+    const stage = Math.max(0, ...[byField.get(`steps[${i}].text`), ...(s.choices ?? []).map((_, j) => byField.get(`steps[${i}].choices[${j}]`))]
+      .filter(Boolean).map((t) => t.stage));
+    Object.assign(out, { kind: 'real', stage, words });
+    if (words.length === 1) Object.assign(out, { graphemes: words[0].graphemes, tricky: words[0].tricky });
+    return out;
+  });
+}
+
+/**
  * buildContent({ contentDir }) -> { items, errors }. items carry { ...item, stage, words, graphemes?, tricky? } (chain
  * items keep their `words` strings and get `wordGraphemes`; scramble items get `tiles`, spellingTiles() in scrambled order). errors is a list of
  * human-readable lines; any error means the build must fail.
@@ -311,7 +402,8 @@ export function buildContent({ contentDir }) {
       if (stage > item.zone) {
         const above = tagged.flatMap((t) => t.words).filter((w) => w.stage > item.zone);
         errors.push(`${where} (zone ${item.zone}) reads at stage ${stage}; above the zone: ` +
-          [...new Map(above.map((w) => [w.word, w])).values()].map((w) => `"${w.word}" (${w.stage}, ${w.via})`).join(', '));
+          [...new Map(above.map((w) => [w.word, w])).values()].map((w) => `"${w.word}" (${w.stage}, ${w.via})`).join(', ') +
+          (item.game === 'quest' ? ` [in ${tagged.filter((t) => t.stage > item.zone).map((t) => t.field).join(', ')}]` : ''));
         continue;
       }
       if (!nonsense) for (const t of tagged) for (const w of t.words) vocab.add(w.word.toLowerCase().replace(/[^a-z]/g, ''));
@@ -348,6 +440,7 @@ export function buildContent({ contentDir }) {
       const out = { ...item, stage, words };
       if (words.length === 1) Object.assign(out, { graphemes: words[0].graphemes, tricky: words[0].tricky });
       if (item.game === 'chain') Object.assign(out, { words: item.words, wordGraphemes });
+      if (item.game === 'quest') out.steps = questSteps(item, byField, tagger);
       items.push(out);
     }
   }
@@ -368,7 +461,7 @@ export function buildContent({ contentDir }) {
       }
     }
     if (it.game === 'quest') {
-      for (const id of it.steps) {
+      for (const id of it.steps.filter((s) => typeof s === 'string')) {
         const step = byId.get(id);
         if (!step) bad.push(`step "${id}" is not an item`);
         else if (step.game === 'quest') bad.push(`step "${id}" is a quest`);

@@ -81,7 +81,7 @@ export default function Parent() {
   const refresh = () => setRev((n) => n + 1);
   const [changingPin, setChangingPin] = useState(false);
   const [pinDone, setPinDone] = useState(false);
-  const { dailyLimitMin } = getSettings();
+  const { dailyLimitMin, soundOn } = getSettings();
   const players = listProfiles();
   // Forgets only the placement result (not her learner history); Placement sets her stage again, then Play starts.
   const redoTest = (id) => {
@@ -127,6 +127,25 @@ export default function Parent() {
                   onClick={() => { saveSettings({ dailyLimitMin: m }); refresh(); }}
                 >
                   {m} min
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2 class="panel-title">Sounds</h2>
+            <p class="panel-note">Game sound effects only. The voice that reads and praises is not affected.</p>
+            <div class="seg" role="radiogroup" aria-label="Sound effects">
+              {[[true, 'On'], [false, 'Off']].map(([v, label]) => (
+                <button
+                  key={label}
+                  type="button"
+                  role="radio"
+                  aria-checked={v === soundOn}
+                  class={`seg-btn ${v === soundOn ? 'is-on' : ''}`}
+                  onClick={() => { saveSettings({ soundOn: v }); refresh(); }}
+                >
+                  {label}
                 </button>
               ))}
             </div>

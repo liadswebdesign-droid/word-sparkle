@@ -68,19 +68,30 @@ describe('session record', () => {
     expect(day.firstTry).toBe(1);
   });
 
-  it('pays one sparkle per first-try success only', () => {
+  it('pays no sparkle for a first-try success, a hint or a miss on the first day (only mastery pays: rewards.test.js)', () => {
     const { s, storage } = make();
     s.startAt(3);
     const a = s.next().item;
-    s.finish(a, easy);
-    expect(storage.get('sparkles')).toBe(1);
+    expect(s.finish(a, easy).sparkles).toBe(0);
     s.leave();
     const b = s.next().item;
     s.finish(b, { correct: true, firstTry: false, hintsUsed: 1, tappedWords: 0, totalWords: 1 });
-    expect(storage.get('sparkles')).toBe(1);
     s.leave();
     const c = s.next().item;
     s.finish(c, { correct: false, firstTry: false, hintsUsed: 3, tappedWords: 0, totalWords: 1 });
+    expect(storage.get('sparkles', 0)).toBe(0);
+  });
+
+  it('pays one sparkle when an item is mastered on its second day, once', () => {
+    const storage = memStorage();
+    let t = NOON;
+    const s = createSession({ items, storage, stages, timer: fakeTimer(), now: () => t });
+    s.startAt(3);
+    const item = items.find((it) => it.id === 'fx-scr-chip');
+    expect(s.finish(item, easy).sparkles).toBe(0);
+    t += 86400000;
+    expect(s.finish(item, easy).sparkles).toBe(1);
+    expect(s.finish(item, easy).sparkles).toBe(0);
     expect(storage.get('sparkles')).toBe(1);
   });
 

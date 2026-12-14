@@ -8,6 +8,7 @@
 // `z` is derived (see zOf), stored only so a synced copy (T5.1 /families/{fid}/homes/{uid}) draws the same order.
 // The whole thing is a small JSON, saved per girl under the profile key `room`.
 import { profileStore } from './store.js';
+import { SHOP_ITEMS, ownedIds } from './shop.js';
 
 export const ROOM_W = 1000;
 export const ROOM_H = 625;
@@ -39,15 +40,48 @@ export const FURNITURE = Object.freeze([
   piece('pet-bed', 'Pet bed', 140, 1024, 708),
   piece('plant', 'Plant', 120, 1024, 1021),
 ]);
-const BY_ID = Object.freeze(Object.fromEntries(FURNITURE.map((f) => [f.id, f])));
+// T4.2: recoloured pieces that cost sparkles or arrive as gifts (lib/shop-data.json): the same art as their base piece
+// seen through a CSS filter. They are known to every layout (so a saved room always loads) but owned only when bought.
+export const EXTRA_FURNITURE = Object.freeze(
+  SHOP_ITEMS.filter((it) => it.kind === 'furniture').map((it) => {
+    const base = FURNITURE.find((f) => f.id === it.base);
+    return Object.freeze({ ...base, id: it.id, label: it.label, filter: it.filter ?? null, base: base.id });
+  }),
+);
+const BY_ID = Object.freeze(Object.fromEntries([...FURNITURE, ...EXTRA_FURNITURE].map((f) => [f.id, f])));
 export const furniture = (id) => BY_ID[id] || null;
 
 /**
- * Which furniture she owns. Starter: everything. T4.2 (rewards) replaces this body so new gifts add pieces; every
- * caller goes through here, so nothing else changes.
+ * Which furniture she owns: the 12 starter pieces (always, free) plus every recoloured piece she bought or was given
+ * (lib/shop.js). Every caller goes through here.
  */
-export function ownedFurniture(_profileId) {
-  return FURNITURE.map((f) => f.id);
+export function ownedFurniture(profileId) {
+  const mine = new Set(ownedIds(profileStore(profileId)));
+  return [...FURNITURE, ...EXTRA_FURNITURE.filter((f) => mine.has(f.id))].map((f) => f.id);
+}
+/** Pieces she could still get (shown in the drawer with a price, never needed). */
+export const shopFurniture = (profileId) => {
+  const have = new Set(ownedFurniture(profileId));
+  return EXTRA_FURNITURE.filter((f) => !have.has(f.id));
+};
+
+/** Wall-and-floor backdrops: the bedroom is always hers, the others (shop kind 'room') are bought or given. */
+export const BEDROOM = { id: 'bedroom', label: 'Bedroom', src: 'art/room-bedroom.webp' };
+export const ROOMS = Object.freeze([BEDROOM, ...SHOP_ITEMS.filter((it) => it.kind === 'room').map((it) => ({ id: it.id, label: it.label, src: it.src }))]);
+export const ownedRooms = (profileId) => {
+  const mine = new Set(ownedIds(profileStore(profileId)));
+  return ROOMS.filter((r) => r.id === 'bedroom' || mine.has(r.id));
+};
+
+/** What the gift reveal draws for a gift {kind, id}: { label, src, filter } or null. */
+export function artOf(gift) {
+  if (!gift) return null;
+  if (gift.kind === 'room') {
+    const r = ROOMS.find((x) => x.id === gift.id);
+    return r ? { label: r.label, src: r.src, filter: null, room: true } : null;
+  }
+  const f = furniture(gift.id);
+  return f ? { label: f.label, src: f.src, filter: f.filter ?? null, room: false } : null;
 }
 export const inventory = (profileId) => ownedFurniture(profileId).map(furniture).filter(Boolean);
 
@@ -113,7 +147,7 @@ export function normalizeRoom(raw) {
     seen.add(uid);
     items.push(snap({ ...it, uid }));
   }
-  return { v: 1, bg: 'bedroom', items };
+  return { v: 1, bg: ROOMS.some((r) => r.id === raw.bg) ? raw.bg : 'bedroom', items };
 }
 
 export const loadRoom = (profileId) => normalizeRoom(profileStore(profileId).get('room', null));

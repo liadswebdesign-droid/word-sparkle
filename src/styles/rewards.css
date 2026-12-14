@@ -1,0 +1,115 @@
+/* Rewards pieces: the gift reveal (gift-), the two-tap buy card (shop-), the spell book (spell-) and the spell
+   animations that Stage.jsx applies to her avatar. Classes are prefixed: all screen CSS loads globally. */
+
+/* ---- gift reveal ---- */
+.gift-overlay {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; align-content: center; gap: var(--sp-5);
+  background: radial-gradient(circle at 50% 45%, rgb(255 244 250 / 0.97), rgb(238 227 251 / 0.97)); animation: gift-fade 260ms var(--ease-out) both;
+}
+.gift-stage { position: relative; width: min(52vh, 420px); aspect-ratio: 1; }
+.gift-tap { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: pointer; animation: gift-wobble 1.6s ease-in-out infinite; transform-origin: 50% 90%; }
+.gift-tap:disabled { cursor: default; animation: none; }
+.gift-box { overflow: visible; }
+.gift-tap.is-open .gift-lid { animation: gift-lid 700ms var(--ease-out) both; }
+.gift-tap.is-open .gift-body { animation: gift-body 500ms var(--ease-out) both; }
+.gift-prize { position: absolute; inset: 0 6%; display: grid; place-items: center; animation: gift-rise 800ms var(--ease-out) 180ms both; pointer-events: none; }
+.gift-prize img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.gift-prize.is-room img { border-radius: var(--r-lg); border: 4px solid var(--c-line); width: 100%; height: auto; object-fit: cover; aspect-ratio: 3 / 2; }
+.gift-burst { position: absolute; inset: 0; pointer-events: none; }
+.gift-twinkle { position: absolute; left: 50%; top: 40%; opacity: 0; }
+.gift-burst.is-open .gift-twinkle { animation: gift-spark 1100ms var(--ease-out) both; }
+.gt0 { --dx: -150px; --dy: -150px; } .gt1 { --dx: 160px; --dy: -120px; animation-delay: 60ms !important; }
+.gt2 { --dx: -190px; --dy: 10px; animation-delay: 120ms !important; } .gt3 { --dx: 200px; --dy: 40px; animation-delay: 90ms !important; }
+.gt4 { --dx: -90px; --dy: -210px; animation-delay: 150ms !important; } .gt5 { --dx: 100px; --dy: -200px; animation-delay: 30ms !important; }
+.gift-done {
+  width: 96px; height: 96px; padding: 0; display: grid; place-items: center; border-radius: var(--r-pill); cursor: pointer; border: 3px solid var(--c-leaf-deep);
+  background: var(--c-leaf); color: var(--c-on-action); box-shadow: 0 6px 0 var(--c-leaf-deep); animation: gift-fade 400ms var(--ease-out) 700ms both;
+}
+.gift-done:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--c-leaf-deep); }
+@keyframes gift-fade { from { opacity: 0; } }
+@keyframes gift-wobble { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-4deg) scale(1.02); } 40% { transform: rotate(4deg) scale(1.02); } 60% { transform: rotate(-2deg); } 80% { transform: rotate(2deg); } }
+@keyframes gift-lid { 40% { transform: translateY(-46px) rotate(-8deg); } 100% { transform: translate(40px, -150px) rotate(24deg); opacity: 0; } }
+@keyframes gift-body { 25% { transform: scale(1.05, 0.95); opacity: 1; } 100% { transform: translateY(16%) scale(0.92); opacity: 0; } }
+@keyframes gift-rise { from { transform: translateY(40%) scale(0.2); opacity: 0; } 65% { transform: translateY(-14%) scale(1.08); opacity: 1; } to { transform: translateY(-6%) scale(1); opacity: 1; } }
+@keyframes gift-spark { 0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); opacity: 0; } }
+
+/* ---- two-tap buy ---- */
+.shop-scrim { position: fixed; inset: 0; z-index: 150; display: grid; place-items: center; background: rgb(74 43 94 / 0.35); animation: gift-fade 180ms var(--ease-out) both; }
+.shop-card {
+  display: flex; flex-direction: column; align-items: center; gap: var(--sp-4); padding: var(--sp-5) var(--sp-6); min-width: 300px;
+  background: var(--c-cream); border: 4px solid var(--c-lilac-200); border-radius: var(--r-xl); box-shadow: 0 14px 40px rgb(74 43 94 / 0.3);
+}
+.shop-pic { width: 220px; height: 190px; display: grid; place-items: center; }
+.shop-pic img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.shop-pic.is-room img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-md); border: 3px solid var(--c-line); }
+.shop-price { display: inline-flex; align-items: center; gap: var(--sp-2); font-family: var(--font-ui); font-weight: 600; font-size: 40px; color: var(--c-ink); font-variant-numeric: tabular-nums; }
+.shop-actions { display: flex; gap: var(--sp-5); align-items: center; }
+.shop-no { width: 80px; height: 80px; }
+.shop-yes {
+  width: 96px; height: 96px; padding: 0; display: grid; place-items: center; border-radius: var(--r-pill); cursor: pointer; border: 3px solid var(--c-leaf-deep);
+  background: var(--c-leaf); color: var(--c-on-action); box-shadow: 0 6px 0 var(--c-leaf-deep);
+}
+.shop-yes:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--c-leaf-deep); }
+.shop-yes.is-short { background: var(--c-lilac-200); border-color: var(--c-lilac-300); color: var(--c-ink-soft); box-shadow: 0 6px 0 var(--c-lilac-300); }
+
+/* ---- spell book ---- */
+.spell-book {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-4);
+  background: var(--c-cream); border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: 0 -10px 28px rgb(74 43 94 / 0.16); animation: spell-in var(--dur-panel) var(--ease-out) both;
+}
+.spell-close { flex: 0 0 auto; }
+.spell-strip { flex: 1 1 auto; min-width: 0; display: flex; gap: var(--sp-3); align-items: center; overflow-x: auto; padding: var(--sp-1); scrollbar-width: none; min-height: 88px; }
+.spell-strip::-webkit-scrollbar { display: none; }
+.spell-tile {
+  flex: 0 0 auto; min-width: 112px; height: 88px; padding: 0 var(--sp-5); border-radius: var(--r-md); cursor: pointer; background: var(--c-wand-100);
+  border: 3px solid var(--c-wand); box-shadow: 0 5px 0 var(--c-wand); display: grid; place-items: center;
+}
+.spell-tile:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--c-wand); }
+.spell-word { font-family: var(--font-read); font-weight: 700; font-size: 34px; color: var(--c-wand-deep); }
+.spell-empty { color: var(--c-wand-deep); opacity: 0.8; padding-inline-start: var(--sp-4); }
+@keyframes spell-in { from { transform: translateY(40%); opacity: 0; } }
+
+/* ---- the spells themselves: she plays them on the avatar's own box (Stage.jsx), transform only ---- */
+.spell-jump { animation: spell-jump 1.2s var(--ease-out); }
+.spell-hop { animation: spell-hop 1.3s var(--ease-out); }
+.spell-spin { animation: spell-spin 1.3s var(--ease-in-out); }
+.spell-nap { animation: spell-nap 2.6s var(--ease-in-out) both; transform-origin: 50% 100%; }
+.spell-sit { animation: spell-sit 2s var(--ease-out) both; transform-origin: 50% 100%; }
+.spell-run { animation: spell-run 0.22s ease-in-out 7; transform-origin: 50% 100%; }
+.spell-dig { animation: spell-dig 0.5s ease-in-out 4; transform-origin: 50% 100%; }
+.spell-wave { animation: spell-wave 0.9s ease-in-out 2; transform-origin: 50% 100%; }
+.spell-sing { animation: spell-sing 0.8s ease-in-out 3; transform-origin: 50% 100%; }
+.spell-clap { animation: spell-clap 0.25s ease-in-out 6; transform-origin: 50% 100%; }
+.spell-dance { animation: spell-dance 0.6s ease-in-out 4; transform-origin: 50% 100%; }
+.spell-hug { animation: spell-hug 0.9s ease-in-out 2; transform-origin: 50% 100%; }
+.spell-swim { animation: spell-swim 1.1s ease-in-out 2; transform-origin: 50% 100%; }
+.spell-fly { animation: spell-fly 2.2s var(--ease-in-out) both; }
+@keyframes spell-jump { 0%, 100% { transform: none; } 18% { transform: translateY(-34%) scale(0.97, 1.05); } 38% { transform: scale(1.05, 0.94); } 58% { transform: translateY(-34%) scale(0.97, 1.05); } 80% { transform: scale(1.04, 0.96); } }
+@keyframes spell-hop { 0%, 100% { transform: none; } 15%, 50%, 85% { transform: translateY(-14%); } 33%, 68% { transform: none; } }
+@keyframes spell-spin { 0% { transform: perspective(900px) rotateY(0); } 30% { transform: perspective(900px) translateY(-12%) rotateY(360deg); } 100% { transform: perspective(900px) rotateY(720deg); } }
+@keyframes spell-nap { 0% { transform: none; } 20%, 80% { transform: rotate(-16deg) translateY(4%) scale(1, 0.94); } 100% { transform: none; } }
+@keyframes spell-sit { 0% { transform: none; } 25%, 80% { transform: translateY(8%) scale(1.04, 0.88); } 100% { transform: none; } }
+@keyframes spell-run { 0%, 100% { transform: rotate(5deg); } 50% { transform: translateY(-7%) rotate(5deg); } }
+@keyframes spell-dig { 0%, 100% { transform: rotate(14deg) translateY(2%); } 50% { transform: rotate(24deg) translateY(5%); } }
+@keyframes spell-wave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+@keyframes spell-sing { 0%, 100% { transform: none; } 50% { transform: scale(1.06, 1.03); } }
+@keyframes spell-clap { 0%, 100% { transform: none; } 50% { transform: scale(1.05, 0.96); } }
+@keyframes spell-dance { 0%, 100% { transform: translateX(-4%) rotate(-7deg); } 50% { transform: translate(4%, -8%) rotate(7deg); } }
+@keyframes spell-hug { 0%, 100% { transform: none; } 50% { transform: scale(1.1, 0.97) rotate(5deg); } }
+@keyframes spell-swim { 0%, 100% { transform: translateX(-6%) rotate(-8deg); } 50% { transform: translate(6%, -4%) rotate(8deg); } }
+@keyframes spell-fly { 0% { transform: none; } 25% { transform: translateY(-46%) rotate(-4deg); } 55% { transform: translate(6%, -52%) rotate(4deg); } 75% { transform: translateY(-40%); } 100% { transform: none; } }
+
+/* the little thing over her head */
+.spell-emote { position: absolute; left: 74%; top: -12%; transform: translateX(-50%); display: flex; gap: 6px; align-items: flex-end; pointer-events: none; z-index: 3; animation: spell-float 1.8s ease-out both; }
+.spell-emote b { font-family: var(--font-ui); font-weight: 700; font-size: 44px; color: var(--c-wand-deep); text-shadow: 0 2px 0 var(--c-cloud); }
+.spell-emote-zzz b:nth-child(2) { font-size: 54px; } .spell-emote-zzz b:nth-child(3) { font-size: 66px; }
+.spell-emote i { width: 16px; height: 16px; border-radius: 50%; background: var(--c-peach-100); border: 3px solid var(--c-line); animation: spell-dirt 0.5s ease-out 4; }
+.spell-emote-dirt { top: 62%; }
+@keyframes spell-float { from { opacity: 0; margin-top: 10px; } 20% { opacity: 1; } 80% { opacity: 1; } to { opacity: 0; margin-top: -44px; } }
+@keyframes spell-dirt { from { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+@media (prefers-reduced-motion: reduce) {
+  .gift-tap, .gift-prize, .gift-twinkle, .spell-emote, .spell-book,
+  [class*='spell-jump'], [class*='spell-hop'], [class*='spell-spin'], [class*='spell-nap'], [class*='spell-sit'], [class*='spell-run'], [class*='spell-dig'],
+  [class*='spell-wave'], [class*='spell-sing'], [class*='spell-clap'], [class*='spell-dance'], [class*='spell-hug'], [class*='spell-swim'], [class*='spell-fly'] { animation: none !important; }
+  .gift-burst.is-open .gift-twinkle { opacity: 1; animation: none; transform: translate(-50%, -50%); }
+}

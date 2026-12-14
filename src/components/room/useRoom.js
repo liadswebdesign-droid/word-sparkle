@@ -5,7 +5,7 @@
 //   r.pickItem(event, item)        pointerdown on a placed item: tap selects, drag moves it
 //   r.pickTile(event, furnitureId) pointerdown on a drawer tile: drag out places it, tap adds it
 //   r.addTile(furnitureId)         keyboard route for a tile
-//   r.deselect(), r.flip(), r.stash() (back to the drawer), r.undo()
+//   r.deselect(), r.flip(), r.stash() (back to the drawer), r.undo(), r.setBg(roomId)
 // Every committed change is saved at once (saveRoom), so leaving the screen never loses a layout.
 // Pointer Events on window: one code path for finger, pen and mouse; the stage has touch-action: none.
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
@@ -174,6 +174,11 @@ export function useRoom(profileId) {
     setSelected((s) => (prev.items.some((i) => i.uid === s) ? s : null));
   };
   const deselect = () => setSelected(null);
+  /** A different wall-and-floor backdrop (one she owns). Saved at once, undoable like any change. */
+  const setBg = (bg) => {
+    const r = roomRef.current;
+    if (r.bg !== bg) commit(r, { ...r, bg });
+  };
 
-  return { room, selected, dragging, canUndo: undoDepth > 0, stageRef, pickItem, pickTile, addTile, deselect, flip, stash, undo };
+  return { room, selected, dragging, canUndo: undoDepth > 0, stageRef, pickItem, pickTile, addTile, deselect, flip, stash, undo, setBg };
 }

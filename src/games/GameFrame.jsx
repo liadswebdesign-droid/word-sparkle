@@ -6,7 +6,7 @@
 // The game calls f.wrong(key) / f.right(key, { el }) and reads f.step (0 none, 1 look again, 2 sound it out,
 // 3 the companion models it) and f.hintTick (bumps each time a step starts) to show its own hint visuals.
 //   wrong -> the world reacts: one oops gag, identical every time and 1.2 s long (companion goggles, the picked thing
-//            wobbles, the avatar's oops face, the same soft sound). For trap words the literal consequence is narrated.
+//            wobbles, the avatar's oops face, the same soft sound; sea + a bird she is looking for, see OopsSea). For trap words the literal consequence is narrated.
 //            Then the next hint step. No red, no cross, no buzzer, no lost lives, nothing timed for the child.
 //   right -> a bigger, varied celebration (6 kinds, never the same twice in a row), specific spoken praise after a
 //            struggle, a short confirm when it was easy; onResult fires once; a soft Next arrives on its own.
@@ -14,7 +14,9 @@ import { createContext } from 'preact';
 import { useContext, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { AvatarImg } from '../components/AvatarImg.jsx';
 import { Twinkle } from '../components/Icon.jsx';
-import { say, sayAndWait, beep, wobble, hush, unlockAudio } from '../lib/audio.js';
+import { say, sayAndWait, hush, unlockAudio } from '../lib/audio.js';
+import { play } from '../lib/sfx.js';
+import { CELEBRATIONS, CELEBRATION_SOUND, pickCelebration } from './celebrations.js';
 import { createLadder, ladderWrong, ladderNextRound, ladderResult, STEPS } from './ladder.js';
 import '../styles/games.css';
 
@@ -27,15 +29,7 @@ export const usePlayer = () => useContext(PlayerContext);
 export const OOPS_MS = 1200; // STYLE.md 7.4 (hard cap 1500)
 export const CELEBRATE_MS = 1400; // STYLE.md 7.1 --dur-celebrate
 const ROUND_MS = 700; // a Chain swap that is right: a small gold moment, then the next swap
-export const CELEBRATIONS = ['burst', 'confetti', 'wave', 'hop', 'dash', 'pop'];
-let lastCelebration = null;
-
-/** A celebration, never the one shown last time. */
-export function pickCelebration(random = Math.random) {
-  const options = CELEBRATIONS.filter((c) => c !== lastCelebration);
-  lastCelebration = options[Math.floor(random() * options.length)];
-  return lastCelebration;
-}
+export { CELEBRATIONS, pickCelebration };
 
 const CONFIRM = ['Yes!', 'You got it!', "That's it!", 'Yes, you read it!'];
 const PRAISE = {
@@ -123,7 +117,7 @@ export function useGame({ item, onResult, hint, onNext, prompt, sayPrompt, total
     setLadder(next);
     setWrongKey(key);
     setPhase('oops');
-    wobble();
+    play('oops'); // the same gentle bloop, together with the gag
     const said = consequence ? speakAndWait(consequence) : (hush(), Promise.resolve());
     await Promise.all([pause(OOPS_MS), said]);
     if (!live.current) return;
@@ -152,7 +146,7 @@ export function useGame({ item, onResult, hint, onNext, prompt, sayPrompt, total
     if (!final) {
       setPhase('round');
       setShow({ kind: 'burst', ...at, word, small: true });
-      beep();
+      play('pop');
       await pause(ROUND_MS);
       if (!live.current) return;
       setShow(null);
@@ -167,8 +161,9 @@ export function useGame({ item, onResult, hint, onNext, prompt, sayPrompt, total
       onResult?.(ladderResult(s, { tappedWords: tapped.current.size, totalWords }));
     }
     setPhase('celebrate');
-    setShow({ kind: pickCelebration(), ...at, word });
-    beep();
+    const kind = pickCelebration();
+    setShow({ kind, ...at, word });
+    play(CELEBRATION_SOUND[kind]); // the sound that matches this celebration
     const text = s.wrongs === 0 ? CONFIRM[Math.floor(Math.random() * CONFIRM.length)] : PRAISE[s.worst] || CONFIRM[0];
     const spoken = (async () => {
       await speakAndWait(text);
@@ -226,6 +221,7 @@ export function GameFrame({ f, children }) {
         <div class="game-unicorn">
           <img src={`${BASE}art/char-unicorn.webp`} alt="" width="190" height="255" draggable={false} />
           {f.phase === 'oops' && <Goggles />}
+          {f.phase === 'oops' && <OopsSea />}
         </div>
         {f.prompt && (
           <button type="button" class="round-btn game-hear" aria-label="Hear it again" onClick={f.repeatPrompt}>
@@ -307,6 +303,21 @@ function Goggles() {
       <path d="M57 24 h6" stroke="var(--c-line)" stroke-width="5" stroke-linecap="round" />
       <circle cx="31" cy="19" r="5" fill="#fff" />
       <circle cx="75" cy="19" r="5" fill="#fff" />
+    </svg>
+  );
+}
+
+// The oops gag's second half: the companion in goggles peers at a little sea, and a bird bobs up in it. Pure CSS, no
+// randomness: it is the same 1.2 s every time (STYLE.md 7.4).
+function OopsSea() {
+  return (
+    <svg class="oops-sea" viewBox="0 0 190 60" aria-hidden="true">
+      <g class="oops-bird">
+        <ellipse cx="146" cy="24" rx="13" ry="10" fill="var(--c-cloud)" stroke="var(--c-line)" stroke-width="3.5" />
+        <path d="M158 22 l11 4 -11 4z" fill="var(--c-lemon-100)" stroke="var(--c-line)" stroke-width="3" stroke-linejoin="round" />
+        <circle cx="151" cy="20" r="2.4" fill="var(--c-line)" />
+      </g>
+      <path d="M0 34 q12 -12 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 V60 H0z" fill="var(--c-sky-300)" stroke="var(--c-line)" stroke-width="3.5" stroke-linejoin="round" />
     </svg>
   );
 }

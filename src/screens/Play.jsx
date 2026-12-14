@@ -2,7 +2,8 @@
 // content at or below her stage (lib/session.js). Back returns to the Hub. No girl's numbers are ever shown here.
 //   - no stage yet: placement (screen id 'placement') when it exists, else she starts at stage 1;
 //   - before each item the daily timer is asked; at the limit, Rest opens;
-//   - 1 sparkle per first-try success (Phase 4 replaces this).
+//   - sparkles (lib/rewards.js): 1 when an item becomes mastered (first-try success on its 2nd day), never for taps or
+//     time; the counter pops only when one is paid.
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import content from '../gen/content.json';
 import stagesData from '../../content/stages.json';
@@ -10,6 +11,7 @@ import { useNav } from '../lib/nav.js';
 import { profileStore } from '../lib/store.js';
 import { getRecipe } from '../lib/profiles.js';
 import { createSession, START_STAGE } from '../lib/session.js';
+import { getSparkles } from '../lib/rewards.js';
 import { GAMES } from '../games/index.js';
 import { PlayerContext } from '../games/GameFrame.jsx';
 import { RoundButton } from '../components/RoundButton.jsx';
@@ -27,7 +29,8 @@ export default function Play({ items = content.items }) {
   const store = useMemo(() => profileStore(id), [id]);
   const s = useMemo(() => createSession({ items, storage: store, stages: stagesData.stages, timer: nav.timer }), [id, items]);
   const [cur, setCur] = useState(null); // { item, n } | { stop }
-  const [sparkles, setSparkles] = useState(() => Number(store.get('sparkles', 0)) || 0);
+  const [sparkles, setSparkles] = useState(() => getSparkles(store));
+  const [pop, setPop] = useState(0); // bumps when a sparkle is paid, to replay the counter's small pop
 
   const advance = () => {
     s.leave();
@@ -56,7 +59,10 @@ export default function Play({ items = content.items }) {
 
   const onResult = (result) => {
     const evt = s.finish(cur.item, result);
-    if (evt.firstTry) setSparkles(Number(store.get('sparkles', 0)) || 0);
+    if (evt.sparkles > 0) {
+      setSparkles(getSparkles(store));
+      setPop((n) => n + 1);
+    }
   };
 
   if (import.meta.env.DEV) window.__playItem = cur?.item ?? null; // QA: the walk-through reads the item, never the child
@@ -65,7 +71,7 @@ export default function Play({ items = content.items }) {
     <main class="screen-fill game-play">
       <RoundButton class="corner-tl" icon="back" label="Back" onClick={() => { s.leave(); nav.back(); }} />
       <div class="corner-tr">
-        <span class="game-sparkles" aria-label={`${sparkles} sparkles`}>
+        <span key={pop} class={`game-sparkles ${pop ? 'sparkle-pop' : ''}`} aria-label={`${sparkles} sparkles`}>
           <Twinkle size={36} />
           <span>{sparkles}</span>
         </span>

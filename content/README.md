@@ -75,9 +75,39 @@ companion and are NOT tagged (any words allowed); everything the child reads is 
 | `riddle` | `text` ("I am…" riddle, read), `choices`, `answer`, `explain?` (*narrated*) | Riddle Door. |
 | `silly` | `sentences` (2–3, tagged), `silly` (index of the silly one), `explain` (*narrated*) | Silly Sentence Spotter. |
 | `message` | `from` (`friend-1`..`friend-3`, `unicorn`, `muddler`), `text`, `reply?` `{ choices, answer }`, `reward?` (sparkles) | A phone text from a friend. |
-| `quest` | `steps` (ordered list of other item ids, none a quest, none above the quest's zone), `title` (tagged), `reward?` | A 2–5-minute quest = a short run of items. |
+| `quest` | `steps` (ordered list; each an item id or a story step, see "Quest steps" below), `title` (tagged), `payoff?` `{ speaker, say }` (*narrated*), `reward?` | A 3–5-minute story played on the town map (screen `quest`, `src/engine/quest.js`). |
 
 Emoji fields (`pictures`, `picture`) must hold emoji, never words. An unknown `game` fails the build.
+
+## Quest steps (T4.1, 2026-12-14)
+
+A quest's `steps` are played in order by `src/engine/quest.js` (screen `src/screens/Quest.jsx`). Each step is either an
+item id string or a story-step object. Story steps that ask her to read are tagged like items: the quest's stage is the
+highest stage over its `title` and every story step's `text` and `choices`, so **the build fails on a step above the
+quest's zone** (the error names the step field, e.g. `[in steps[3].text]`). Item-id steps must name an existing,
+non-quest item at or below the quest's zone. Quests written as item ids only (zones 2–5 for now) stay valid.
+
+| Step | Fields | How it plays |
+|---|---|---|
+| item id (`"z1-sc-hat"`) | — | A **minigame** step: the item plays in its own game, exactly as in Play (same hint ladder, same result). A scramble's chain is NOT played after it automatically; list it as the next step. |
+| `dialogue` | `speaker` (`unicorn`, `muddler`, `friend-1`..`friend-3`; art `public/art/char-<speaker>.webp`), `say` (*narrated*) | A character speaks; the line is narrated and shown in a bubble (never tagged, any words). Not recorded. |
+| `read-sign` | `text` (the sign, tagged), `pictures` (2–4 emoji), `picture`, `say?` (*narrated* prompt) | She reads a sign the Muddler moved (tap a word to hear it) and taps where it goes. |
+| `pick-object` | `text` (what to find, e.g. "the hen", tagged), `pictures` (2–4 emoji), `picture`, `say?` (*narrated* prompt) | "Find it!": she reads the note and taps that thing among objects scattered in a little scene. |
+| `magic-word` | `say` (*narrated*: what should happen, never the word itself), `target` (an emoji or a character id), `choices` (2–3 single words, tagged), `answer`, `effects` (`{ word: effect }`, the answer must have one), `oops?` (*narrated* line per wrong word) | Word-spells: she reads the spell cards and taps the one that does what was asked. Every card does what it says: the right one makes it happen; a wrong one plays its own effect (the world reacts), then the hint ladder. |
+
+Effects (`EFFECTS` in `scripts/content-lib.mjs`, drawn as `quest-fx-<name>` in `src/styles/quest.css`): `steam`, `hop`,
+`spin`, `pop`, `sleep`, `squash`, `tip`, `glow`, `wobble`, `shake`, `grow`, `shrink`. A choice with no effect wobbles.
+
+Every story step may also carry `pattern` (the learner tracks it) and `id` (lower-case, dashes; default its index).
+The build gives every story step `id` = `<quest id>#<step id or index>` (what the learner and the daily record count), and
+reading steps get `kind: "real"`, `stage`, `words` (for `text`, or the answer of a magic-word, which also gets
+`choiceWords`) and, for one word, `graphemes` / `tricky` for the hint ladder. Write each quest to follow `story.md`:
+open with `dialogue`, mix story and minigame steps (6–10 in all), and end with a Muddler `payoff`.
+
+Her progress is stored per quest under `quest-run:<quest id>` (`{ v, step, finished, completions, reward }`); a reload
+resumes at the first unfinished step. The phone's Quests app reads `quests` = `[{ id, title, done, total }]` (the
+quests of every map place open at her stage), rewritten whenever a run advances or the map opens. The town map's places
+(zone → building, clue) live in `src/lib/places.js`; a place opens when its zone is at or below her stage.
 
 Characters (names are placeholders until the girls choose, D5; real names go only in `names.json`): `unicorn`
 (companion), `muddler`, `friend-1`..`friend-3` (the pop-star trio, art `public/art/char-friend-N.webp`).

@@ -17,6 +17,19 @@ const ok = { correct: true, firstTry: true, hintsUsed: 0, kind: 'real', pattern:
 const miss = { correct: true, firstTry: false, hintsUsed: 1, kind: 'real', pattern: 'a_e' };
 
 describe('mastery', () => {
+  it('flags itemMastered on the one result that makes an item mastered (first-try success on its 2nd Israel day)', () => {
+    const c = clock();
+    const L = createLearner({ storage: memStorage(), stages, now: c.now });
+    expect(L.record('cake', ok).itemMastered).toBe(false);
+    expect(L.record('cake', ok).itemMastered).toBe(false); // same day again
+    expect(L.record('cake', miss).itemMastered).toBe(false);
+    c.day(1);
+    expect(L.record('cake', miss).itemMastered).toBe(false); // a miss never masters
+    expect(L.record('cake', ok).itemMastered).toBe(true);
+    expect(L.record('cake', ok).itemMastered).toBe(false); // only once
+    c.day(2);
+    expect(L.record('cake', ok).itemMastered).toBe(false);
+  });
   it('needs first-try success on two separate Israel days, not two on the same day', () => {
     const c = clock();
     const L = createLearner({ storage: memStorage(), stages, now: c.now });

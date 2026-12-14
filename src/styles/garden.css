@@ -1,0 +1,32 @@
+/* Garden (screens/Garden.jsx): "Words I can read". A meadow of flowers over a strip of the days she played. */
+.garden-screen { background: linear-gradient(180deg, var(--c-sky-100) 0%, var(--c-mint-100) 38%, var(--c-mint-300) 100%); display: flex; flex-direction: column; }
+.garden-badge { position: absolute; top: var(--sp-5); left: 50%; transform: translateX(-50%); color: var(--c-wand-deep); z-index: 1; }
+.garden-field { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 112px var(--sp-6) var(--sp-4); display: flex; justify-content: center; align-items: flex-start; }
+.garden-grid { list-style: none; margin: 0 auto; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3) var(--sp-4); max-width: 1100px; }
+.garden-flower {
+  display: block; width: 132px; height: 166px; padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 100%;
+  animation: garden-grow 700ms var(--ease-out) both; animation-delay: var(--grow-delay, 0ms);
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.garden-flower svg { display: block; overflow: visible; }
+.garden-flower:active { transform: scale(0.96); }
+.garden-flower.is-wiggling { animation: garden-wiggle 600ms var(--ease-out); }
+.garden-empty { align-self: center; opacity: 0.9; }
+@keyframes garden-grow { from { transform: scale(0.2) translateY(10%); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } to { transform: none; opacity: 1; } }
+@keyframes garden-wiggle { 20% { transform: rotate(-7deg) scale(1.05); } 50% { transform: rotate(6deg) scale(1.05); } 80% { transform: rotate(-3deg); } }
+
+/* The days she played: stars only, newest at the end. A day she missed has no mark at all. */
+.garden-calendar { flex: 0 0 auto; background: var(--c-cream); border-top: 3px solid var(--c-lilac-200); border-radius: var(--r-lg) var(--r-lg) 0 0; padding: var(--sp-3) var(--sp-5); box-shadow: 0 -8px 22px rgb(74 43 94 / 0.1); }
+.garden-days { list-style: none; margin: 0; padding: var(--sp-2) 0; display: flex; align-items: center; gap: var(--sp-2); overflow-x: auto; scrollbar-width: none; }
+.garden-days::-webkit-scrollbar { display: none; }
+.garden-month { flex: 0 0 auto; margin-inline-start: var(--sp-3); padding: 4px 14px; border-radius: var(--r-pill); background: var(--c-lilac-100); color: var(--c-wand-deep); font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-ui-sm); }
+.garden-month:first-child { margin-inline-start: 0; }
+.garden-day {
+  position: relative; flex: 0 0 auto; width: 50px; height: 50px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--c-gold-glow); border: 3px solid var(--c-gold-deep);
+}
+.garden-day .twinkle { position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; }
+.garden-day b { font-family: var(--font-ui); font-weight: 600; font-size: 20px; color: var(--c-ink); font-variant-numeric: tabular-nums; }
+.garden-day-end { flex: 0 0 1px; }
+@media (max-height: 800px) { .garden-flower { width: 120px; height: 151px; } .garden-field { padding-top: 104px; } }
+@media (prefers-reduced-motion: reduce) { .garden-flower, .garden-flower.is-wiggling { animation: none; } }

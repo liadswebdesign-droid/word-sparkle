@@ -5,15 +5,15 @@
 //   const s = createSession({ items, storage: profileStore(id), stages, timer: nav.timer });
 //   if (!s.isPlaced()) ...placement, or s.startAt(START_STAGE)
 //   const n = s.next();            // { item, reason } | { stop: 'rest' } | { stop: 'empty' }; begins the timer item
-//   s.finish(n.item, result);      // result from the game's onResult; returns the learner event
+//   s.finish(n.item, result);      // result from the game's onResult; returns the learner event + { sparkles } paid now
 //   s.leave();                     // the item is over (Next or Back): ends the timer item
 import { createLearner, PASSAGE_MIN_WORDS } from '../engine/learner.js';
 import { createHistory } from '../engine/history.js';
+import { onItemResult } from './rewards.js';
 
 /** Content `game` values this loop plays (message and quest belong to the phone and quests). */
 export const PLAYABLE = ['read-pick', 'hear-pick', 'trap', 'chain', 'scramble', 'hink-pink', 'joke', 'riddle', 'silly'];
 export const START_STAGE = 1; // where a girl starts when there is no placement screen yet
-const SPARKLES = 'sparkles'; // shortcut: 1 per first-try success; Phase 4 (T4.2) replaces the reward rule
 
 const lower = (w) => String(w).toLowerCase().replace(/[^a-z']/g, '');
 const wordsOf = (text) => String(text ?? '').split(/\s+/).map(lower).filter(Boolean);
@@ -68,11 +68,12 @@ export function createSession({ items, storage, stages, timer, now = Date.now })
   function finish(item, result) {
     const evt = learner.record(item.id, { ...result, kind: item.kind, pattern: item.pattern });
     history.onRecord(evt);
-    if (evt.firstTry) storage.set(SPARKLES, (Number(storage.get(SPARKLES, 0)) || 0) + 1);
+    // sparkles: only a newly mastered item pays (lib/rewards.js); never a tap, a try or the clock
+    const { sparkles } = onItemResult(storage, evt);
     // the passage she just read had more than a third of its words tapped: quietly ease the rest of the session
     if ((result.totalWords | 0) >= PASSAGE_MIN_WORDS && learner.levelSignal() === 'down') drop++;
     if (item.game === 'scramble' && item.chain) followUp = item.chain;
-    return evt;
+    return { ...evt, sparkles };
   }
 
   function leave() {

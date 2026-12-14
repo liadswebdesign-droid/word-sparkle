@@ -1,47 +1,12 @@
-// Audio unlock: an AudioContext may only start from a user gesture, so the first tap resumes it.
-let ctx;
-export async function unlockAudio() {
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return null;
-  ctx ||= new AC();
-  if (ctx.state !== 'running') await ctx.resume();
-  return ctx;
-}
+// Audio: the narrator voice (say / sayAndWait / hush) and the old beep / wobble names, now small wrappers over the
+// synthesized kit in sfx.js. The AudioContext and its first-tap unlock live in audioCtx.js; the parent's Sounds
+// switch silences effects only, never the voice.
+import { play } from './sfx.js';
+export { unlockAudio } from './audioCtx.js';
 
-export function beep() {
-  if (!ctx) return;
-  const t = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(660, t);
-  osc.frequency.exponentialRampToValueAtTime(990, t + 0.15);
-  gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
-  osc.connect(gain).connect(ctx.destination);
-  osc.start(t);
-  osc.stop(t + 0.32);
-}
-
-// The oops sound (STYLE.md 7.4): one soft falling wobble, identical every time. Never a buzzer.
-export function wobble() {
-  if (!ctx) return;
-  const t = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = 'triangle';
-  osc.frequency.setValueAtTime(520, t);
-  osc.frequency.linearRampToValueAtTime(440, t + 0.12);
-  osc.frequency.linearRampToValueAtTime(500, t + 0.24);
-  osc.frequency.linearRampToValueAtTime(390, t + 0.4);
-  gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(0.16, t + 0.03);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
-  osc.connect(gain).connect(ctx.destination);
-  osc.start(t);
-  osc.stop(t + 0.47);
-}
+export const beep = () => play('sparkle');
+// the oops sound: one gentle rising bloop, identical every time (STYLE.md 7.4)
+export const wobble = () => play('oops');
 
 /**
  * Like say(), but resolves when the voice has finished (or was interrupted / is missing). Used for sequences such
