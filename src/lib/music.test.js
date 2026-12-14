@@ -73,7 +73,9 @@ describe('screen -> track mapping', () => {
     for (const f of ['calm', 'quest']) for (const ext of ['ogg', 'mp3']) {
       const size = readFileSync(new URL(`../../public/music/${f}.${ext}`, import.meta.url)).length;
       expect(size).toBeGreaterThan(50_000);
-      expect(size).toBeLessThan(600_000);
+      // Real recorded loops (70-75 s, ogg q3 / mp3 96k) are ~0.9 MB each; a device fetches one format, once, then
+      // the runtime cache keeps it. Re-encode lower if a track goes past 1 MB.
+      expect(size).toBeLessThan(1_000_000);
     }
     const cfg = readFileSync(new URL('../../vite.config.js', import.meta.url), 'utf8');
     expect(/globPatterns: \[[^\]]*(ogg|mp3)/.test(cfg)).toBe(false);
