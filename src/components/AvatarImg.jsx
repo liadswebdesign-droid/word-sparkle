@@ -3,14 +3,17 @@
 // `size` is the drawn height in px. The box has its final size before any image loads (no layout shift), and the
 // figure fades in only once every layer of the first recipe has loaded or failed, so a lazy or slow load never
 // shows a half-dressed avatar. Later part swaps replace one layer in place. A hat may rise above the box (up to
-// ~10% of `size`): the box does not clip, so leave that room above it in the layout.
+// ~10% of `size`): the box does not clip, so leave that room above it in the layout. `thumb`: draw the small copies
+// in avatar/thumb/ (384 px wide, same canvas and aspect; art/pipeline/closet_thumbs.py) for small pictures such as
+// closet tiles, so the device does not decode 512 x 768 layers to paint a 185 px figure.
 import { useRef, useState } from 'preact/hooks';
 import { AVATAR_CANVAS, avatarLayers } from '../avatar/recipe.js';
 import '../avatar/avatar-img.css';
 
 const BASE = import.meta.env.BASE_URL;
+export const thumbFile = (file) => file.replace('avatar/', 'avatar/thumb/');
 
-export function AvatarImg({ recipe, expr, size = 600, lazy = false, class: cls = '', title }) {
+export function AvatarImg({ recipe, expr, size = 600, lazy = false, thumb = false, class: cls = '', title }) {
   const layers = avatarLayers(recipe, expr);
   const width = Math.round((size * AVATAR_CANVAS.width) / AVATAR_CANVAS.height);
   // Files that finished (loaded or failed). Once the first full set is in, the avatar stays shown.
@@ -40,7 +43,7 @@ export function AvatarImg({ recipe, expr, size = 600, lazy = false, class: cls =
         <img
           key={kind}
           ref={refFor(file)}
-          src={BASE + file}
+          src={BASE + (thumb ? thumbFile(file) : file)}
           width={width}
           height={height ? Math.round((size * height) / AVATAR_CANVAS.height) : size}
           style={top ? { top: `${(100 * top) / AVATAR_CANVAS.height}%`, height: `${(100 * height) / AVATAR_CANVAS.height}%` } : undefined}

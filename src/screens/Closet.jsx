@@ -7,7 +7,7 @@ import { useNav } from '../lib/nav.js';
 import { getRecipe } from '../lib/profiles.js';
 import { say } from '../lib/audio.js';
 import { AVATAR_CANVAS, avatarLayers } from '../avatar/recipe.js';
-import { AvatarImg } from '../components/AvatarImg.jsx';
+import { AvatarImg, thumbFile } from '../components/AvatarImg.jsx';
 import { RoundButton } from '../components/RoundButton.jsx';
 import { Icon, Twinkle } from '../components/Icon.jsx';
 import { ClosetIcon } from '../components/closet/ClosetIcon.jsx';
@@ -45,17 +45,39 @@ function layout(w, h) {
   };
 }
 
-// Layers of every look one tap away, fetched while she looks at the tiles, so a tap paints at once. Kept in a Map so
-// the browser does not drop them (shortcut: never evicted; fine for ~200 small files, revisit if the wardrobe grows).
-const warm = new Map();
-function preload(looks) {
+// The tiles draw small thumbnails (avatar/thumb/, see AvatarImg `thumb`), so a pick has to bring the FULL-size layers
+// of the big figure. They are fetched and decoded on pointerdown (a tap lasts ~80 ms), and the figure only swaps once
+// they are decoded (never a blank layer); an item already loaded swaps in the same event. The worn items' layers load
+// on open. Kept in a Map so the browser does not drop them (shortcut: never evicted; fine for ~200 files).
+const full = new Map(); // file -> { done: boolean, p: Promise }
+function loadFull(file) {
+  let e = full.get(file);
+  if (!e) {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = BASE + file;
+    e = { done: false, img };
+    e.p = (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(() => { e.done = true; });
+    full.set(file, e);
+  }
+  return e;
+}
+/** Starts loading the full layers of `look`; null when every one is already decoded, else a promise for the rest. */
+function warmFull(look) {
+  const pending = avatarLayers(look, look.face).map(({ file }) => loadFull(file)).filter((e) => !e.done);
+  return pending.length ? Promise.all(pending.map((e) => e.p)) : null;
+}
+// Thumbnails of every look one tap away (the grid re-draws them all after each pick); tiny files.
+const warmThumbs = new Set();
+function preloadThumbs(looks) {
   for (const look of looks) {
     for (const { file } of avatarLayers(look, look.face)) {
-      if (warm.has(file)) continue;
+      const t = thumbFile(file);
+      if (warmThumbs.has(t)) continue;
       const img = new Image();
       img.decoding = 'async';
-      img.src = BASE + file;
-      warm.set(file, img);
+      img.src = BASE + t;
+      warmThumbs.add(t);
     }
   }
 }
@@ -70,20 +92,20 @@ function AvatarCrop({ recipe, crop, box }) {
   return (
     <span class="tile-pic" aria-hidden="true">
       <span class="tile-pic-at" style={{ left: `${left}px`, top: `${top}px` }}>
-        <AvatarImg recipe={recipe} expr={recipe.face} size={size} title="" />
+        <AvatarImg recipe={recipe} expr={recipe.face} size={size} title="" thumb />
       </span>
     </span>
   );
 }
 
-function Tile({ cat, id, look, selected, onPick, box }) {
+function Tile({ cat, id, look, selected, onPick, onWarm, box }) {
   const preview = cat.preview === 'swatch'
     ? <span class={`tile-swatch swatch-${cat.field}`} style={{ background: `var(--${cat.field === 'skin' ? 'skin' : 'hair'}-${id})` }} />
     : <AvatarCrop recipe={wear(look, cat, id)} crop={cat.crop} box={box} />;
   return (
     <li>
       <button type="button" class={`closet-tile ${selected ? 'is-selected' : ''}`} aria-pressed={selected}
-        aria-label={`${cat.say} ${id}`} onClick={() => onPick(id)}>
+        aria-label={`${cat.say} ${id}`} onPointerDown={() => onWarm(id)} onClick={() => onPick(id)}>
         {preview}
         {selected && <Twinkle size={box.w < 120 ? 22 : 30} class="tile-twinkle" />}
       </button>
@@ -114,7 +136,9 @@ export default function Closet() {
   const L = layout(window.innerWidth, window.innerHeight);
   const box = L.box[cat.preview === 'swatch' ? 'swatch' : cat.tall ? 'tall' : 'avatar'];
 
-  useEffect(() => { preload(itemsOf(cat).map((item) => wear(look, cat, item))); }, [cat, look]);
+  const latest = useRef(0); // the newest pick; an older one still waiting for its decode must not land after it
+  useEffect(() => { preloadThumbs(itemsOf(cat).map((item) => wear(look, cat, item))); }, [cat, look]);
+  useEffect(() => { warmFull(look); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const bounce = (at) => {
     setBurst((b) => ({ n: (b?.n ?? 0) + 1, at }));
@@ -129,10 +153,17 @@ export default function Closet() {
     ], { duration: 420, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
   };
 
+  const warm = (item) => { warmFull(wear(look, cat, item)); };
   const pick = (item) => {
     const next = wear(look, cat, item);
-    setHist((h) => change(h, next));
-    bounce(cat.burst);
+    const apply = () => {
+      setHist((h) => change(h, next));
+      bounce(cat.burst);
+    };
+    const wait = warmFull(next);
+    if (!wait) { latest.current++; apply(); return; }
+    const mine = ++latest.current;
+    wait.then(() => { if (mine === latest.current) apply(); });
   };
   const step = (fn, ok) => {
     if (!ok(hist)) return;
@@ -193,7 +224,7 @@ export default function Closet() {
       <div class="closet-panel">
         <ul key={catId} class={`closet-grid grid-${cat.preview}`} role="list" aria-label={cat.say}>
           {itemsOf(cat).map((item) => (
-            <Tile key={item} cat={cat} id={item} look={look} box={box} selected={look[cat.field] === item} onPick={pick} />
+            <Tile key={item} cat={cat} id={item} look={look} box={box} selected={look[cat.field] === item} onPick={pick} onWarm={warm} />
           ))}
         </ul>
       </div>
