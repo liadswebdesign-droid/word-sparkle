@@ -312,7 +312,7 @@ describe('escape steps (docs/escape-quests.md): the bun hut', () => {
 
   it('surfaces a level-up between decisions', () => {
     const storage = girl(1);
-    // 19 first-try items at stage 1 already: the next first-try decision makes 20 at 95%+
+    // 19 first-try items at stage 1 already: the next first-try decision makes 20 at 90%+
     const learner = createLearner({ storage, stages, now: () => T0 });
     const pool = items.filter((it) => it.zone === 1 && it.game === 'read-pick').slice(0, 19);
     for (const it of pool) learner.record(it.id, { ...firstTry, kind: 'real' });

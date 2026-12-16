@@ -1,5 +1,6 @@
 // Play: a practice session of mini-games (PLAN T3.5/T3.6). One item per screen, chosen by the learner from the
 // content at or below her stage (lib/session.js). Back returns to the Hub. No girl's numbers are ever shown here.
+//   - params { zone }: she came from that place on the map: its games and its scene, still at her own stage;
 //   - no stage yet: placement (screen id 'placement') when it exists, else she starts at stage 1;
 //   - before each item the daily timer is asked; at the limit, Rest opens;
 //   - sparkles (lib/rewards.js): 1 when an item becomes mastered (first-try success on its 2nd day), never for taps or
@@ -17,8 +18,9 @@ import { PlayerContext } from '../games/GameFrame.jsx';
 import { RoundButton } from '../components/RoundButton.jsx';
 import { Twinkle } from '../components/Icon.jsx';
 import { say } from '../lib/audio.js';
-import { LevelUp, levelUpLine } from '../components/LevelUp.jsx';
-import { sceneOfItem } from '../lib/scenes.js';
+import { LevelUp, LEVEL_UP_LINE } from '../components/LevelUp.jsx';
+import { sceneOfItem, sceneOfZone } from '../lib/scenes.js';
+import { PLACES } from '../lib/places.js';
 import { SceneBg } from '../components/scene/SceneBg.jsx';
 import '../styles/games.css';
 
@@ -26,11 +28,12 @@ export const meta = { id: 'play', needsProfile: true, safeForUpdate: false };
 
 const BASE = import.meta.env.BASE_URL;
 
-export default function Play({ items = content.items }) {
+export default function Play({ params, items = content.items }) {
   const nav = useNav();
+  const place = PLACES.find((p) => p.zone === params?.zone) ?? null;
   const id = nav.profileId;
   const store = useMemo(() => profileStore(id), [id]);
-  const s = useMemo(() => createSession({ items, storage: store, stages: stagesData.stages, timer: nav.timer }), [id, items]);
+  const s = useMemo(() => createSession({ items, storage: store, stages: stagesData.stages, timer: nav.timer, games: place?.games }), [id, items, place]);
   const [cur, setCur] = useState(null); // { item, n } | { stop }
   const [sparkles, setSparkles] = useState(() => getSparkles(store));
   const [pop, setPop] = useState(0); // bumps when a sparkle is paid, to replay the counter's small pop
@@ -40,10 +43,9 @@ export default function Play({ items = content.items }) {
 
   const advance = () => {
     if (pendingUp.current) {
-      const to = pendingUp.current.to;
       pendingUp.current = null;
       s.leave();
-      setMoment({ line: levelUpLine(to) });
+      setMoment({ line: LEVEL_UP_LINE });
       return;
     }
     s.leave();
@@ -83,7 +85,7 @@ export default function Play({ items = content.items }) {
   const Game = cur?.item ? GAMES[cur.item.game] : null;
   return (
     <main class="screen-fill game-play has-scene">
-      {cur && <SceneBg scene={sceneOfItem(cur.item)} />}
+      {cur && <SceneBg scene={place ? sceneOfZone(place.zone) : sceneOfItem(cur.item)} />}
       <RoundButton class="corner-tl" icon="back" label="Back" onClick={() => { s.leave(); nav.back(); }} />
       <div class="corner-tr">
         <span key={pop} class={`game-sparkles ${pop ? 'sparkle-pop' : ''}`} aria-label={`${sparkles} sparkles`}>

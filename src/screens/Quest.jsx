@@ -28,7 +28,7 @@ import { QuestEnd } from '../components/quest/QuestEnd.jsx';
 import { EscapeStep, isEscapeStep } from '../components/quest/EscapeStep.jsx';
 import { SCENES, sceneOfZone } from '../lib/scenes.js';
 import { SceneBg } from '../components/scene/SceneBg.jsx';
-import { LevelUp, levelUpLine } from '../components/LevelUp.jsx';
+import { LevelUp, LEVEL_UP_LINE } from '../components/LevelUp.jsx';
 import '../styles/games.css';
 import '../styles/quest.css';
 
@@ -61,10 +61,9 @@ export default function Quest({ params, items = content.items }) {
 
   const show = () => {
     if (pendingUp.current) {
-      const to = pendingUp.current.to;
       pendingUp.current = null;
       leave();
-      setMoment({ line: levelUpLine(to) });
+      setMoment({ line: LEVEL_UP_LINE });
       return;
     }
     const c = run.current();
