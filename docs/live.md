@@ -11,6 +11,7 @@ rules and by the client.
 | `src/lib/live-local.js` | The small part in the main bundle: joined or not, the progress outbox, `loadLive()`, `startLiveSync()`. |
 | `src/lib/live-code.js` | Family and parent codes, family id and parent key derivation. Pure code. |
 | `src/lib/live-schema.js` | Builds the rules from the app's own lists. |
+| `src/lib/live-match.js` | A word game on two tablets: joins one round of `src/play/match.js` to the wire (T5.4d). No Firebase in it. |
 | `src/lib/live-ids.json` | The chat allow-lists: `phrases`, `stickers`, plus `pets`. Read by both the app and the rules. |
 | `database.rules.json` | **Generated** by `npm run rules`. `npm test` fails if it is stale (`live-rules.test.js`). |
 | `components/parent/FamilyPanel.jsx` | The "Family play" panel in the grown-ups area, behind the parent PIN. |
@@ -78,6 +79,7 @@ area keeps showing each tablet's own local numbers (T6.1).
 | `homes/{kidId}` | `{v, bg, items:{0..99: {id, x, y, flip, uid?, z?}}, t}` | members | a device registered for her |
 | `presence/{roomKidId}/{kidId}` | `{x, y, expr, recipe, seat?, hop?, t}` | members | a device registered for `kidId`, in a home that exists: her own room, or her sister's while `knocks/{roomKidId}/{kidId}/ans` is `'in'` (the pass). Removing it: her own device, or the room's owner (seeing a guest out), or a parent |
 | `knocks/{hostKid}/{guestKid}` | `{t, ans?: 'in'\|'no'}` | the host's and the guest's devices | create `{t}` only: the guest's device (≠ host, host exists, no knock there yet). `ans`: only the host's device, on a knock that exists. Delete: either girl's device or a parent. Never edited otherwise (T5.2) |
+| `matches/{hostKid}/{guestKid}` | `{game, t, ans?: 'in'\|'no', moves?: {n: move}}` | the host's and the guest's devices | create `{game, t}` only: the host's device (≠ guest, guest exists, no match there yet). `ans`: only the guest's device, once. `moves/{n}`: appended only, after `'in'`, `n` = 0 or `n-1` exists, `move.n` = `n`, `move.seat` 0 from the host's device and 1 from the guest's, 200 at most, never edited. Delete: either girl's device or a parent (T5.4d) |
 | `gifts/{toKid}/{pushId}` | `{from, itemId, ts}` | devices registered for `toKid` | create: a device registered for `from` (≠ `toKid`). Delete: the recipient or a parent. Never edited. |
 | `msgs/{toKid}/{pushId}` | `{from, phraseId?, stickerId?, ts}` | devices registered for `toKid` | same as gifts |
 | `progress/{kidId}/{date}/{uid}` | the day's record (`engine/history.js` `toSyncPayload`) | **parent devices only** | that device (`uid`), for a girl it is registered for |
@@ -136,6 +138,32 @@ area keeps showing each tablet's own local numbers (T6.1).
 - **Client:** `src/lib/family.js` (main bundle; loads this chunk only on a joined device) keeps one session per girl
   across the room and the phone, so opening the phone never ends a visit; leaving both (a quest, the map) or putting
   the tablet away ends it after 3 s.
+
+## Word games together (T5.4d)
+
+- **The match.** The girl who asks is the host and seat 0. Her ask is `matches/{host}/{guest} = {game, t}`; her sister's
+  `ans` starts the round; then both tablets append their moves and each runs the same engine (`src/play/match.js`) on
+  the same log. Nothing about a round is stored: both sides arm an `onDisconnect` remove, the last move or either girl
+  leaving removes it, and an ask older than 60 s is never shown and is overwritten by the next one.
+- **What is never sent:** a stage, a wrong try, a hint, a score, a time. A tile list made for her stage is in her own
+  moves (`deal`, `draw`), as the solo engine does it. The rules hold every field of every move to a table
+  (`MATCH_MOVES` in `live-schema.js`): whole numbers in a range, tiles of 1-4 small letters, id-shaped ids. A new
+  game, move or field goes into that table, then `npm run rules` and a rules deploy.
+- **Who can be asked:** a sister who is home (her own presence entry) and whose tablet's server knows `matches`
+  (`canPlay`: the read was not refused). In a round she is not home (`useFamily(id, 'round')`), so nobody asks or
+  knocks; the Games menu, the partner step and the party are home again. An ask that comes in during a round waits for
+  the party, if it is still on.
+- **Both ask at once:** the ask of the girl whose kid id sorts first stands; the other tablet withdraws its own and
+  answers `'in'`.
+- **Order:** seat 1 deals only after seat 0's deal has arrived. Moves wait in an inbox until the screen has finished
+  showing the last one.
+- **Gone:** the match node disappears (a closed tablet, the back button, a dropped line: both sides' `onDisconnect`),
+  or a move is refused. A match that is gone never comes back; on each tablet the Unicorn takes the other seat and the
+  round goes on from the same log.
+- **With a visit:** a round never ends one. A girl with a guest in her room stays home while she plays, until the guest
+  leaves. A girl who is a guest herself is not home, so she cannot be asked. Letting a sister in takes back an ask of
+  her own. Leaving the room, the phone and the games for 3 s, or putting the tablet away, ends an ask and a match just
+  as it ends a visit.
 
 ## Messages, gifts, 60-day retention
 
@@ -198,6 +226,10 @@ were each weakened one at a time, and the tests caught every one:
 - inbox readable by members
 - extra message fields
 
+The same for `matches` (T5.4d), eleven, each caught by `tests/rules/matches.test.js`: any member writing in any seat, a
+skipped number, an edited move, a move before `'in'`, an extra field in a move, a number that is not its key, a list of
+any length, free text as a tile, anyone reading, an ask that answers itself, a second answer.
+
 ## Deploying the rules (owner only)
 
 The rules live only in this repo until the owner deploys them. **The real project is still in locked mode, so live
@@ -209,6 +241,9 @@ play does nothing in production until then.**
 
 After any change to the allow-lists, run `npm run rules` and deploy the rules **before** shipping the app that sends
 the new ids.
+
+**`matches` (T5.4d) can go out in either order.** The app before it never touches `matches`. The app with it, on rules
+without it, finds the read refused and shows no sister to play with; an ask that is refused ends as "Maybe later!".
 
 ## Free plan (Spark) headroom
 
