@@ -91,7 +91,7 @@ const Butterfly = ({ x, y, s = 1, c }) => (
   </g>
 );
 const SKIES = [
-  () => <g fill="none" stroke-width="20" opacity="0.8">{['petal-200', 'peach-100', 'lemon-100', 'mint-300', 'lilac-300'].map((c, i) => <path key={c} d={`M${300 + i * 20} 380A${340 - i * 20} ${330 - i * 20} 0 0 1 ${980 - i * 20} 380`} stroke={`var(--c-${c})`} />)}</g>,
+  () => <g class="gs-rainbow" fill="none" stroke-width="20"><rect x="280" y="30" width="720" height="360" stroke="none" />{['petal-200', 'peach-100', 'lemon-100', 'mint-300', 'lilac-300'].map((c, i) => <path key={c} d={`M${300 + i * 20} 380A${340 - i * 20} ${330 - i * 20} 0 0 1 ${980 - i * 20} 380`} stroke={`var(--c-${c})`} />)}</g>,
   () => <><Balloon x={526} y={74} a="var(--c-petal-200)" b="var(--c-cream)" /><Balloon x={972} y={84} s={0.8} a="var(--c-lilac-300)" b="var(--c-lemon-100)" /></>,
   () => <><Kite x={520} y={72} t={-16} a="var(--c-petal-200)" b="var(--c-lilac-200)" /><Kite x={764} y={66} t={18} a="var(--c-mint-300)" b="var(--c-lemon-100)" /></>,
   () => <><Bird x={500} y={78} c="var(--c-petal-200)" /><Bird x={570} y={48} s={0.8} c="var(--c-lemon-100)" /><g transform="translate(968 74) scale(-1 1)"><Bird x={0} y={0} c="var(--c-mint-300)" /></g></>,

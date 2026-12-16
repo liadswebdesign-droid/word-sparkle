@@ -183,6 +183,8 @@
 .gs-place.is-flipped { scale: -1 1; }
 .gs-place img { display: block; width: 100%; height: 100%; }
 .gs-sky { position: absolute; left: 0; top: 0; width: 100%; height: 50cqh; }
+/* it fades out behind the bushes instead of standing on the grass */
+.gs-rainbow { opacity: 0.8; -webkit-mask-image: linear-gradient(#000 45%, transparent 78%); mask-image: linear-gradient(#000 45%, transparent 78%); mask-mode: alpha; }
 .gs-light { position: absolute; inset: 0; opacity: 0.6; pointer-events: none; }
 .gs-bed { list-style: none; margin: 0; padding: 0; }
 .gs { --front: 62%; --back: 36.5%; --tall: 25cqh; }
