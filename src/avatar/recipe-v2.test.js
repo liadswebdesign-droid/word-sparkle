@@ -85,6 +85,19 @@ describe('route-C manifest', () => {
     }
     expect(avatarLayers(full(), 'no-such-face').find((l) => l.kind === 'face').file).toContain('face-giggle-');
   });
+
+  it('splits into her legs and the rest of her (she sits): every layer is in one of them, only the base in both', () => {
+    const looks = [{ outfit: 'witch', hat: 'witch' }, { outfit: 'pyjamas' }, { outfit: 'hoodie', pants: 'jeans', shoes: 'skates', vest: 'denim' }];
+    for (const look of looks) {
+      const r = { ...full(), ...look };
+      const kinds = (part) => avatarLayers(r, 'happy', { blink: true, part }).map((l) => l.kind);
+      const [all, body, legs] = [kinds(), kinds('body'), kinds('legs')];
+      expect(new Set([...body, ...legs])).toEqual(new Set(all));
+      expect(body.filter((k) => legs.includes(k))).toEqual(['base']);
+      expect(legs).toContain(look.shoes ? 'shoes' : 'outfit-feet');
+      expect(body).toEqual(expect.arrayContaining(['outfit', 'face', 'blink', 'hair-front']));
+    }
+  });
 });
 
 function full() {

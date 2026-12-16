@@ -39,7 +39,7 @@
 .pet-hop { animation: hop 520ms var(--ease-out); }
 
 /* She walks by easing the whole box; the inner box bobs while she is on the move. --pivot = the point of her box that
-   sits on (x, y): her feet (1) standing, her hips or her middle on a seat (Stage.jsx); she turns and scales about it. */
+   sits on (x, y): her feet (1) standing, her hips on a seat, her neck in bed (Stage.jsx); she scales about it. */
 .room-me {
   transition: transform var(--dur) var(--ease-in-out); pointer-events: none;
   transform: translate3d(calc(var(--x) * var(--u)), calc(var(--y) * var(--u)), 0) translate(-50%, calc(-100% * var(--pivot, 1)));
@@ -47,11 +47,14 @@
 .room-me-bob.is-walking { animation: bob 360ms ease-in-out infinite; }
 .room-me-bob { transition: transform var(--dur-press) var(--ease-out); }
 .room-me-bob.is-lifted { transform: translateY(calc(-12 * var(--u))) scale(1.03); filter: drop-shadow(0 calc(14 * var(--u)) calc(14 * var(--u)) rgb(74 43 94 / 0.25)); }
-.room-me-bob.is-lifted .contact-shadow, .pose-sit .contact-shadow, .pose-lie .contact-shadow { display: none; }
+.room-me-bob.is-lifted .contact-shadow, .pose-lie .contact-shadow { display: none; }
+.pose-sit .contact-shadow, .pose-floor .contact-shadow { bottom: calc(var(--av-size) * 0.22); } /* on the seat, under her */
 .room-me-pose { transform-origin: 50% calc(100% * var(--pivot, 1)); transition: transform 200ms var(--ease-out); }
 .room-me-pose > div { position: relative; display: flex; justify-content: center; pointer-events: auto; cursor: grab; } /* no clip: the hat rises above the box */
 .pose-lifted .room-me-pose > div { cursor: grabbing; }
-.me-legs { position: absolute; inset: 0; display: flex; justify-content: center; pointer-events: none; } /* her folded legs on a rug */
+.me-figure { position: relative; display: flex; }
+.me-leg { position: absolute; inset: 0; } /* one leg of hers while she sits, under her body (Stage.jsx) */
+.me-leg .avatar-img { transition: none; } /* no fade: her legs are there the moment she sits down */
 .me-hop-a { animation: hop-big 640ms var(--ease-out); }
 .me-hop-b { animation: hop-big-b 640ms var(--ease-out); }
 .contact-shadow {

@@ -179,7 +179,13 @@ describe('seats (T4.10)', () => {
     }
     expect(seatOf('bed').pose).toBe('lie');
     expect(seatOf('rug').pose).toBe('floor');
-    expect(seatOf('rug').front).toBeNull();
+    // the quilt covers her in bed; she sits in front of everything else, on her own two legs
+    for (const id of SEAT_PIECES) {
+      expect(!!seatOf(id).front, id).toBe(id === 'bed');
+      expect(!!seatOf(id).legs, id).toBe(id !== 'bed');
+    }
+    // only the cut-outs in use are shipped
+    expect(readdirSync(`${art}art`).filter((n) => n.endsWith('-front.webp'))).toEqual(['furn-bed-front.webp']);
     for (const id of ['pet-bed', 'vanity', 'wardrobe', 'bookshelf', 'toy-chest', 'plant', 'nightlight']) expect(seatOf(id), id).toBeNull();
     const recolours = EXTRA_FURNITURE.filter((f) => SEAT_PIECES.includes(f.base));
     expect(recolours.length).toBeGreaterThan(0);
@@ -187,7 +193,7 @@ describe('seats (T4.10)', () => {
     for (const f of EXTRA_FURNITURE.filter((x) => !SEAT_PIECES.includes(x.base))) expect(seatOf(f.id), f.id).toBeNull();
   });
 
-  it('places her on the piece between it and its front, and a flip mirrors the seat', () => {
+  it('places her on the piece, under its front, and a flip mirrors the seat', () => {
     for (const id of SEAT_PIECES) {
       const it = at('i1', id, 1500, 560);
       const f = furniture(id);
@@ -203,8 +209,11 @@ describe('seats (T4.10)', () => {
       const fl = seatSpot({ ...it, flip: true });
       expect(fl.x - it.x).toBeCloseTo(it.x - sp.x, 6);
       expect(fl.y).toBe(sp.y);
-      expect(fl.rot).toBe(-sp.rot || 0);
+      expect(fl.legs).toEqual(sp.legs);
     }
+    // in bed: her head over the left pillow, clear of the middle; a flipped bed puts it over the right one
+    expect(seatOf('bed').x).toBeGreaterThan(0.21);
+    expect(seatOf('bed').x).toBeLessThan(0.42);
     // on a rug (under everything) she draws as if standing where she sits: in front of a piece behind her, behind
     // one in front of her
     const rug = seatSpot(at('r', 'rug', 1500, 600));

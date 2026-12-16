@@ -136,13 +136,21 @@ const LAYER_KEYS = {
   ...Object.fromEntries(WEAR_SLOTS.map((s) => [s, (r) => [r[s], '']])),
 };
 
+/** The layers her legs are drawn in. `base` is her whole body, so it is in both parts and each shows its own piece. */
+const LEG_KINDS = ['base', 'pants', 'outfit-legs', 'outfit-feet', 'shoes'];
+/** Where the two parts meet, in canvas px: below `top` and between `left` and `right` the base is legs (her hands hang
+ *  beside them); `mid` is the gap between the legs in every leg layer. */
+export const LEGS = Object.freeze({ top: 500, left: 164, right: 347, mid: 252 });
+
 /** The image layers for a recipe, back to front: [{kind, file}] (file relative to the public root). `blink`: add the
  *  closed-eyelid layer (kind 'blink', right over the face) when this expression's eyes are open (expr.js BLINKS); the
- *  renderer shows it only for a moment now and then. */
-export function avatarLayers(recipe, expr, { blink = false } = {}) {
+ *  renderer shows it only for a moment now and then. `part`: 'legs' = only the layers with legs in them, 'body' = all
+ *  of her without her legs (she sits: her legs are drawn on their own, turned; room/Stage.jsx). */
+export function avatarLayers(recipe, expr, { blink = false, part } = {}) {
   const r = normalizeRecipeV2(recipe);
   const face = PARTS_V2.faces.includes(expr) ? expr : r.face;
-  return manifest.order.flatMap((kind) => {
+  const inPart = (kind) => !part || LEG_KINDS.includes(kind) === (part === 'legs') || kind === 'base';
+  return manifest.order.filter(inPart).flatMap((kind) => {
     const [id, colour] = LAYER_KEYS[kind](r, face, blink);
     const p = byKey.get(`${kind}|${id}|${colour}`);
     if (!p) return [];

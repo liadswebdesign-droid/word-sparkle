@@ -41,26 +41,26 @@ export const WALL_BOTTOM = SEAM - 20;
  * Where she can sit or lie (T4.10), per base piece. Numbers are fractions of the piece's drawn box (0..1 from its
  * left / top edge, as drawn unflipped), so a flipped piece mirrors them and a recolour (same art) inherits them.
  *   pose   'sit' in a chair or cushion, 'lie' in bed, 'floor' sitting on a rug
- *   x, y   where her hips go (sit, floor), or the middle of her body (lie)
+ *   x, y   where her hips go (sit, floor), or her neck (lie): on the quilt's top edge, below a pillow
  *   scale  her size there (1 = her standing size)
- *   rot    lie only: degrees she turns (-90 = head to the left; a flipped bed turns her the other way)
- *   clip   she is drawn down to this fraction of her own height (1 = all of her): feet that would show through a
- *          chair's stand or below a cushion are left out
- *   fold   floor only: her legs, from the hips down, drawn this short (they point forward, at us: sitting on the rug)
- *   front  the piece's part that draws over her (art/pipeline/seat_fronts.py cuts it from the piece's own picture)
- * The desk's art has a little chair in front of it (its back to us: she sits turned round and peeks over it), so the
- * desk gets a seat; the vanity has no stool, so it gets none. The pet bed stays the pet's.
+ *   legs   sit and floor: how each leg is placed, in px of her 768 px tall picture (Stage.jsx Figure). up: pushed this
+ *          far up under her skirt (her thighs point at us, so they look short); turn: degrees turned out from the hip
+ *   front  the piece's part that draws over her, the bed's quilt (art/pipeline/seat_fronts.py cuts it from the piece's
+ *          own picture). She sits in front of everything else.
+ * In bed she lies the way the bed faces: her head on the left pillow (the right one when it is flipped), the rest of her
+ * under the quilt. The desk's art has a little chair in front of it. She draws in front of all of it, on its seat, so it
+ * reads as a chair that faces us. The vanity has no stool, so it gets no seat. The pet bed stays the pet's.
  */
 const SEATS = {
-  bed: { pose: 'lie', x: 0.44, y: 0.645, scale: 0.95, rot: -90, front: true },
-  'egg-chair': { pose: 'sit', x: 0.45, y: 0.72, scale: 0.8, clip: 0.84, front: true },
-  beanbag: { pose: 'sit', x: 0.48, y: 0.66, scale: 0.85, clip: 0.86, front: true },
-  desk: { pose: 'sit', x: 0.40, y: 0.78, scale: 0.8, front: true },
-  rug: { pose: 'floor', x: 0.5, y: 0.6, scale: 0.9, fold: 0.35, front: false },
+  bed: { pose: 'lie', x: 0.31, y: 0.475, scale: 0.68, front: true },
+  'egg-chair': { pose: 'sit', x: 0.45, y: 0.725, scale: 0.8, legs: { up: 60, turn: 44 } },
+  beanbag: { pose: 'sit', x: 0.48, y: 0.64, scale: 0.85, legs: { up: 55, turn: 46 } },
+  desk: { pose: 'sit', x: 0.40, y: 0.81, scale: 0.8, legs: { up: 80, turn: 25 } },
+  rug: { pose: 'floor', x: 0.5, y: 0.6, scale: 0.9, legs: { up: 40, turn: 48 } },
 };
 const seatFor = (id) => {
   const s = SEATS[id];
-  return s ? Object.freeze({ rot: 0, clip: 1, fold: 1, ...s, front: s.front ? `art/furn-${id}-front.webp` : null }) : null;
+  return s ? Object.freeze({ legs: null, ...s, front: s.front ? `art/furn-${id}-front.webp` : null }) : null;
 };
 
 /**
@@ -252,8 +252,8 @@ export function validSeat(items, uid) {
 }
 
 /**
- * Where she goes on a placed piece: { uid, pose, x, y, scale, rot, clip, front, z, frontZ, stand } in room units, or
- * null when the piece has no seat. (x, y) is her hips (sit, floor) or the middle of her body (lie). She draws one z
+ * Where she goes on a placed piece: { uid, pose, x, y, scale, legs, front, z, frontZ, stand } in room units, or
+ * null when the piece has no seat. (x, y) is her hips (sit, floor) or her neck (lie). She draws one z
  * above the piece and its front one above her; on a rug (which lies under everything) she draws as if standing where
  * she sits, so pieces nearer the front still cover her. `stand` = where she stands when she gets up: just in front.
  */
@@ -265,7 +265,7 @@ export function seatSpot(item) {
   const y = item.y - f.h + s.y * f.h;
   const z = s.pose === 'floor' ? 10000 + Math.round(y * 10) : item.z + 1;
   return {
-    uid: item.uid, pose: s.pose, x, y, scale: s.scale, rot: item.flip && s.rot ? -s.rot : s.rot, clip: s.clip, fold: s.fold, front: s.front,
+    uid: item.uid, pose: s.pose, x, y, scale: s.scale, legs: s.legs, front: s.front,
     z, frontZ: z + 1, stand: clampFloorPoint(x, item.y + 12),
   };
 }

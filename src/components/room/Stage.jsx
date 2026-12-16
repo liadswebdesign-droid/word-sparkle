@@ -9,11 +9,11 @@
 // and she steps aside (no pointer events), so nothing blocks a piece; empty space still pans.
 // T4.10 seats: in live mode she can be picked up (press on her and move): she follows the finger, the sittable piece
 // under it glows, and dropped there she sits or lies on it (lib/room.js seatSpot); dropped anywhere else she stands
-// there. No new avatar art: sitting is her figure lowered into the piece with the piece's own front cut-out drawn
-// over her lower body (feet left out where they would show through); lying is her figure turned 90 degrees under the
-// blanket cut-out; on a rug her legs, drawn from a second copy of her, are squashed short (pointing at us: sitting).
+// there. No new avatar art: to sit, her body draws over her own two legs, each turned out from the hip and pushed up
+// under her skirt (Legs below), in front of the whole piece; in bed her head is on a pillow and the piece's own quilt
+// is drawn over the rest of her.
 // A tap on the floor gets her up and walking. The seat is saved with the layout (room.seat), so a moved, flipped or
-// stashed piece takes her along, turns her or stands her up.
+// stashed piece takes her along, moves her to its other side or stands her up.
 // A soft arrow at each edge says there is more room, until the first time she pans.
 // T4.2 word-spells: `spell` = { action, n } (a new n casts it): she plays the action (CSS spell-<action>), a small emote
 // floats over her, and the pet joins in where it fits (lib/spells.js ACTIONS).
@@ -26,7 +26,7 @@
 import { Fragment } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { AvatarImg } from '../AvatarImg.jsx';
-import { avatarLayers } from '../../avatar/recipe.js';
+import { AVATAR_CANVAS, LEGS, avatarLayers } from '../../avatar/recipe.js';
 import { EXPRESSIONS, exprFor } from '../../avatar/expr.js';
 import { RoundButton } from '../RoundButton.jsx';
 import { RoomIcon } from './RoomIcons.jsx';
@@ -42,9 +42,8 @@ const PET_UNITS = 100;
 const PETS = ['kitty', 'puppy', 'bunny', 'dragon'];
 const FEET = 0.04; // the figure's feet are this fraction of her height above the image's bottom edge
 // Points of her figure, as fractions of her box (top 0, bottom 1; the figure is drawn FEET lower than the image):
-const HIPS_IMG = 0.68; // her hips in the picture
-const HIPS = HIPS_IMG + FEET; // where she sits
-const MIDDLE = 0.51 + FEET; // the middle of her body, which she turns about to lie down
+const HIPS = 0.68 + FEET; // where she sits
+const NECK = 0.43 + FEET; // in bed, the quilt covers her from here down
 const SEAT_S = 0.2; // seconds: the short ease onto and off a seat (no big transitions)
 const HOLD_Y = 0.45; // picked up while seated, the finger holds her this far up her body (fraction of her height)
 
@@ -125,37 +124,48 @@ function useRemote(others) {
   return drawn;
 }
 
+// Sitting: each leg is her own standing leg, cut out of the legs picture, pushed up under her skirt and turned out
+// about the hip (lib/room.js SEATS legs). Her body draws over them, so the skirt hides the joins.
+const LEG_CUT = 528; // canvas px: the top of a leg's picture, right at the crotch
+const HIP = { x: 40, y: 530 }; // canvas px: a hip joint, x from the gap between the legs
+const share = (px, of) => `${((100 * px) / of).toFixed(2)}%`;
+function Legs({ recipe, size, up, turn }) {
+  const { width: w, height: h } = AVATAR_CANVAS;
+  return [-1, 1].map((side) => {
+    const half = side < 0 ? `${share(w - LEGS.mid, w)} 0 -50%` : `-50% 0 ${share(LEGS.mid, w)}`; // her left or right half
+    return (
+      // the outer box keeps a turned leg on its own side, so the thighs meet in the middle instead of crossing
+      <div class="me-leg" key={side} aria-hidden="true" style={{ clipPath: `inset(0 ${half})` }}>
+        <div class="me-leg" style={{
+          clipPath: `inset(${share(LEG_CUT, h)} ${half})`,
+          transformOrigin: `${share(LEGS.mid + side * HIP.x, w)} ${share(HIP.y, h)}`,
+          transform: `rotate(${-side * turn}deg) translateY(-${share(up, h)})`,
+        }}>
+          <AvatarImg recipe={recipe} part="legs" size={size} title="" />
+        </div>
+      </div>
+    );
+  });
+}
+
 /**
- * One avatar in the room: hers or her sister's. pose = { kind, x, y, z, pivot, scale, rot, clip, fold, dur }; dir = the
+ * One avatar in the room: hers or her sister's. pose = { kind, x, y, z, pivot, scale, legs, dur }; dir = the
  * way she faces; hop = a counter (a new odd/even value replays the hop); act = a spell playing.
  */
 function Figure({ recipe, face, size, pose, dir, walking, lifted, hop, act, onClick, onPointerDown, title, other }) {
-  // Sitting on the floor: her figure down to the hips, and a second copy of her from the hips down squashed to `fold`
-  // (legs pointing at us). Its contact shadow goes under the folded feet.
-  const folded = pose.fold < 1;
-  const feetAt = folded ? HIPS_IMG + pose.fold * (1 - FEET - HIPS_IMG) + FEET : 1; // in her box
-  const cut = folded ? HIPS_IMG : pose.clip; // her picture is drawn down to here
-  const figure = { transform: `scaleX(${dir}) translateY(${Math.round(size * FEET)}px)`, ...(cut < 1 ? { clipPath: `inset(-30% -60% ${((1 - cut) * 100).toFixed(1)}% -60%)` } : null) };
   const seated = pose.kind === 'sit' || pose.kind === 'lie' || pose.kind === 'floor';
   return (
     <div class={`room-me pose-${pose.kind} ${other ? 'room-other' : ''}`}
       style={{ ...place(pose.x, pose.y), '--dur': `${pose.dur}s`, '--av-size': `${size}px`, '--pivot': pose.pivot, zIndex: pose.z }}>
       <div class={`room-me-bob ${walking && !seated && !lifted ? 'is-walking' : ''} ${lifted ? 'is-lifted' : ''}`}>
-        <div class="room-me-pose" style={{ transform: `rotate(${pose.rot}deg) scale(${pose.scale})` }}>
+        <div class="room-me-pose" style={{ transform: `scale(${pose.scale})` }}>
           <div class={`${hop ? (hop % 2 ? 'me-hop-a' : 'me-hop-b') : ''} ${act ? `spell-${act.action}` : ''}`} onClick={onClick} onPointerDown={onPointerDown}>
-            <span class="contact-shadow" aria-hidden="true" style={folded ? { bottom: `${Math.round(size * (1 - feetAt - 0.025))}px` } : undefined} />
+            <span class="contact-shadow" aria-hidden="true" />
             {act && ACTIONS[act.action].emote && <Emote kind={ACTIONS[act.action].emote} key={act.n} />}
-            <div style={figure}>
-              <AvatarImg recipe={recipe} expr={face || undefined} blink size={size} title={title} />
+            <div class="me-figure" style={{ transform: `scaleX(${dir}) translateY(${Math.round(size * FEET)}px)` }}>
+              {pose.legs && <Legs recipe={recipe} size={size} {...pose.legs} />}
+              <AvatarImg recipe={recipe} expr={face || undefined} blink part={pose.legs ? 'body' : undefined} size={size} title={title} />
             </div>
-            {folded && (
-              <div class="me-legs" aria-hidden="true" style={{
-                transform: `translateY(${Math.round(size * FEET)}px) scale(${dir}, ${pose.fold})`, transformOrigin: `50% ${HIPS_IMG * 100}%`,
-                clipPath: `inset(${(HIPS_IMG * 100 - 0.4).toFixed(1)}% -60% -10% -60%)`,
-              }}>
-                <AvatarImg recipe={recipe} size={size} title="" />
-              </div>
-            )}
           </div>
         </div>
       </div>
@@ -164,7 +174,7 @@ function Figure({ recipe, face, size, pose, dir, walking, lifted, hop, act, onCl
 }
 
 /** Her pose on a seat (spot = lib/room.js seatSpot). */
-const seatPose = (spot) => ({ kind: spot.pose, x: spot.x, y: spot.y, z: spot.z, pivot: spot.pose === 'lie' ? MIDDLE : HIPS, scale: spot.scale, rot: spot.rot, clip: spot.clip, fold: spot.fold, dur: SEAT_S });
+const seatPose = (spot) => ({ kind: spot.pose, x: spot.x, y: spot.y, z: spot.z, pivot: spot.pose === 'lie' ? NECK : HIPS, scale: spot.scale, legs: spot.legs, dur: SEAT_S });
 
 export function Stage({ r, decorating, recipe, petId, spell, others = NO_OTHERS, onPresence, yieldSeats = false, petFollows = null, gifts = NO_OTHERS, onGift, startAt = null }) {
   const { room, selected, dragging, stageRef, cam } = r;
@@ -257,7 +267,7 @@ export function Stage({ r, decorating, recipe, petId, spell, others = NO_OTHERS,
   };
   const tapMe = (e) => {
     e.stopPropagation();
-    // lying down a hop would go sideways: she just giggles. Seated or standing, she hops (and stays seated).
+    // in bed a hop would pull her out from under the quilt: she just giggles. Seated or standing, she hops (and stays seated).
     if (spot?.pose === 'lie') faces([[exprFor('yay'), 1300]]);
     else {
       setHop((n) => n + 1);
@@ -379,8 +389,8 @@ export function Stage({ r, decorating, recipe, petId, spell, others = NO_OTHERS,
     ? { x: petBed.x, y: petBed.y - bedF.h * 0.1, z: petBed.z + 1 }
     : owner ? { ...trail, z: 10000 + Math.round((owner.y + 4) * 10) } : null;
   // Her pose this frame: carried (standing, over everything), seated (on the piece, between it and its front) or
-  // standing where `me` says. `pivot` = the point of her box that sits on (x, y), and that she turns and scales about.
-  let pose = { kind: 'stand', x: me.x, y: me.y, z: 10000 + Math.round(me.y * 10), pivot: 1, scale: 1, rot: 0, clip: 1, fold: 1, dur: me.dur };
+  // standing where `me` says. `pivot` = the point of her box that sits on (x, y), and that she scales about.
+  let pose = { kind: 'stand', x: me.x, y: me.y, z: 10000 + Math.round(me.y * 10), pivot: 1, scale: 1, legs: null, dur: me.dur };
   if (lift) pose = { ...pose, kind: 'lifted', x: lift.x, y: lift.y, z: 29000, dur: 0 };
   else if (spot) pose = seatPose(spot);
   const seated = pose.kind === 'sit' || pose.kind === 'lie' || pose.kind === 'floor';
@@ -388,7 +398,7 @@ export function Stage({ r, decorating, recipe, petId, spell, others = NO_OTHERS,
   const otherFigs = others.map((o) => {
     const d = remote[o.id] || { x: o.x, y: o.y, dur: 0, dir: 1, walking: false, hop0: o.hop ?? 0 };
     const oSpot = o.seat ? seatSpot(room.items.find((i) => i.uid === o.seat)) : null;
-    const p = oSpot ? seatPose(oSpot) : { kind: 'stand', x: d.x, y: d.y, z: 10000 + Math.round(d.y * 10), pivot: 1, scale: 1, rot: 0, clip: 1, fold: 1, dur: d.dur };
+    const p = oSpot ? seatPose(oSpot) : { kind: 'stand', x: d.x, y: d.y, z: 10000 + Math.round(d.y * 10), pivot: 1, scale: 1, legs: null, dur: d.dur };
     return { o, d, pose: p, spot: oSpot, hop: (o.hop ?? 0) !== d.hop0 ? o.hop : 0 };
   });
   // the front cut-out of a piece goes over whoever sits on it
