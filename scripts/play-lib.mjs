@@ -3,7 +3,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spellingTiles, isEmoji, EFFECTS } from './content-lib.mjs';
-import { UndecodableWordError } from './tagger.mjs';
+import * as TAGGER from './tagger.mjs';
+const { UndecodableWordError } = TAGGER;
 
 export const STAGES = 12;
 const WORD_RE = /^[a-z]{2,8}$/;
@@ -153,6 +154,7 @@ export function buildWords({ playDir, tagger, names = [], items = [] }) {
   const contentOnly = [];
   for (const w of fromContent) if (WORD_RE.test(w) && !cand.has(w)) { cand.set(w, { tier: 2, from: 'content' }); contentOnly.push(w); }
   const words = {};
+  const units = {};
   const tier = new Map();
   const dropped = [];
   for (const [word, info] of [...cand].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
@@ -171,9 +173,10 @@ export function buildWords({ playDir, tagger, names = [], items = [] }) {
         graphemes = cutTiles(word, tagger);
       }
     }
-    const tiles = spellingTiles(word, graphemes);
+    const tiles = spellingTiles(word, graphemes).flatMap((t, i, a) => (t === 'q' && a[i + 1] === 'u' ? ['qu'] : t === 'u' && a[i - 1] === 'q' ? [] : [t])); // qu is one tile
     if (tiles.join('') !== word) { dropped.push({ word, why: 'tiles do not spell it', from: info.from }); continue; }
     words[word] = { s: r.stage, t: tiles.join('-') };
+    units[word] = graphemes;
     tier.set(word, info.tier);
   }
   // An inflected form never reads earlier than the word it comes from ("giraffes" is not easier than "giraffe"; the
@@ -183,5 +186,277 @@ export function buildWords({ playDir, tagger, names = [], items = [] }) {
     if (b && i.base !== w && words[w] && words[w].s < b.s) words[w].s = b.s;
   }
   const base = new Map([...cand].map(([w, i]) => [w, i.base]));
-  return { words, tier, base, dropped, contentOnly: contentOnly.filter((w) => words[w]) };
+  return { words, tier, units, base, dropped, contentOnly: contentOnly.filter((w) => words[w]) };
+}
+
+// ---- shared helpers ----
+const hash32 = (str) => {
+  let h = 2166136261;
+  for (const ch of str) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
+  return h >>> 0;
+};
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/** A stable short id from a text: base-36 of its hash, probing on from the next hash when the id is taken. */
+function stableId(text, len, used) {
+  const mod = 36 ** len;
+  let h = hash32(text);
+  for (let i = 0; i < 5000; i++) {
+    const id = (h % mod).toString(36).padStart(len, '0');
+    if (!used.has(id) && /^[a-z0-9]+$/.test(id)) { used.add(id); return id; }
+    h = hash32(String(h) + text);
+  }
+  throw new Error('no free id for ' + text);
+}
+
+// ---- tiles ----
+/** The tiles a child has at a stage: every grapheme taught up to it, as the letters it is built from. */
+export function tilesUpTo(stages, stage) {
+  const out = new Set();
+  for (const st of stages.slice(0, stage + 1)) for (const g of st.graphemes) {
+    if (/^[aeiou]_e$/.test(g)) { out.add(g[0]); out.add('e'); continue; }
+    const t = g.replace(/^-|-$/g, '');
+    if (/^[a-z]+$/.test(t)) out.add(t);
+  }
+  return out;
+}
+/** A word is built by spelling: any cut of its letters into the given tiles, each tile used once. */
+export function buildable(word, tiles) {
+  const left = new Map();
+  for (const t of tiles) left.set(t, (left.get(t) ?? 0) + 1);
+  const lens = [...new Set(tiles.map((t) => t.length))];
+  const go = (i) => {
+    if (i === word.length) return true;
+    for (const L of lens) {
+      if (i + L > word.length) continue;
+      const piece = word.slice(i, i + L);
+      const n = left.get(piece) ?? 0;
+      if (!n) continue;
+      left.set(piece, n - 1);
+      if (go(i + L)) { left.set(piece, n); return true; }
+      left.set(piece, n);
+    }
+    return false;
+  };
+  return go(0);
+}
+
+// ---- gardens ----
+export const GARDENS_PER_STAGE = 10;
+const VOWEL_TILES = new Set(['a', 'e', 'i', 'o', 'u', 'ai', 'ay', 'ee', 'ea', 'ey', 'oa', 'ow', 'oe', 'ie', 'oo', 'ew', 'ui', 'ue', 'au', 'aw', 'oi', 'oy', 'ou', 'ar', 'or', 'er', 'ir', 'ur', 'ore', 'ire', 'ure']);
+/**
+ * Seven-tile sets for the Word Garden, from a fixed seed. For each stage up to 10 sets of tiles taught by then, each
+ * building 8+ words of that stage or lower (common words count more); from stage 3 each also shows off what its stage
+ * teaches (3+ buildable words use a grapheme first taught at that stage).
+ */
+export function buildGardens({ words, tier, units, stages, tagger, seed = 20261216 }) {
+  const out = [];
+  const used = new Set();
+  const list = Object.keys(words);
+  for (let stage = 0; stage < STAGES; stage++) {
+    const pool = [...tilesUpTo(stages, stage)].filter((t) => t !== '');
+    const fresh = new Set(stages[stage].graphemes.map((g) => g.replace(/^-|-$/g, '')).filter((t) => pool.includes(t)));
+    const rng = mulberry32(seed + stage * 7919);
+    const vowels = pool.filter((t) => VOWEL_TILES.has(t));
+    const cons = pool.filter((t) => !VOWEL_TILES.has(t));
+    const eligible = list.filter((w) => words[w].s <= stage);
+    const mask = new Map(eligible.map((w) => [w, [...w].reduce((m, c) => m | (1 << (c.charCodeAt(0) - 97)), 0)]));
+    const showWords = stage < 3 ? [] : eligible.filter((w) => units[w].some((g) => tagger.unitStage(g) === stage) && new Set(words[w].t.split('-')).size <= 6);
+    const scored = new Map();
+    const tries = stage === 0 ? 0 : 5000;
+    const candidates = [];
+    if (pool.length <= 8) { // stage 0: leave one tile out
+      for (let i = 0; i < pool.length; i++) candidates.push(pool.filter((_, j) => j !== i));
+    }
+    const pick = (arr, n) => {
+      const a = [...arr];
+      const r = [];
+      while (r.length < n && a.length) r.push(a.splice(Math.floor(rng() * a.length), 1)[0]);
+      return r;
+    };
+    for (let k = 0; k < tries; k++) {
+      const set = [];
+      if (stage >= 3 && showWords.length && k % 2 === 0) { // seed with the tiles of a word that shows off this stage
+        const w = showWords[Math.floor(rng() * showWords.length)];
+        for (const t of new Set(words[w].t.split('-'))) if (pool.includes(t)) set.push(t);
+        if (set.length > 6) continue;
+      } else {
+        const nv = 1 + Math.floor(rng() * 3); // 1 to 3 vowel tiles
+        set.push(...pick(vowels, nv));
+      }
+      if (stage >= 3) { // include 1-3 tiles that this stage teaches
+        const f = pick([...fresh], 1 + Math.floor(rng() * 3));
+        for (const t of f) if (!set.includes(t) && set.length < 6) set.push(t);
+      }
+      while (set.length < 7) {
+        const from = rng() < 0.35 ? vowels : cons;
+        const t = from[Math.floor(rng() * from.length)];
+        if (!set.includes(t)) set.push(t);
+      }
+      if (set.length === 7) candidates.push(set);
+    }
+    for (const set of candidates) {
+      const key = [...set].sort().join(',');
+      if (scored.has(key)) continue;
+      let sm = 0;
+      for (const c of set.join('')) sm |= 1 << (c.charCodeAt(0) - 97);
+      let score = 0;
+      let count = 0;
+      let common = 0;
+      let showing = 0;
+      for (const w of eligible) {
+        if (mask.get(w) & ~sm) continue;
+        if (!buildable(w, set)) continue;
+        count++;
+        if (tier.get(w) === 1) { common++; score += 1; } else score += 0.4;
+        if (units[w].some((g) => tagger.unitStage(g) === stage)) showing++;
+      }
+      if (count >= 8 && common >= 6) scored.set(key, { set: [...set].sort(), showing, score: score + (stage >= 3 ? showing * 0.5 : 0) });
+    }
+    // from stage 3 on, ask for 3+ words that use a grapheme this stage teaches; settle for fewer only where the stage
+    // has too few such words to build (stage 10's suffixes), and then still prefer sets that have some
+    let chosen = [];
+    for (const need of stage < 3 ? [0] : [3, 2, 1, 0]) {
+      const ranked = [...scored.values()].filter((c) => c.showing >= need)
+        .sort((a, b) => b.score - a.score || (a.set.join() < b.set.join() ? -1 : 1));
+      chosen = [];
+      for (const c of ranked) {
+        if (chosen.length >= GARDENS_PER_STAGE) break;
+        if (chosen.some((o) => c.set.filter((t) => o.set.includes(t)).length > (pool.length <= 8 ? 6 : 5))) continue; // differ by 2+ tiles (1 at stage 0)
+        chosen.push(c);
+      }
+      if (chosen.length >= 6) break;
+    }
+    for (const c of chosen) out.push({ id: stableId(`g${stage}:${c.set.join(',')}`, 3, used), s: stage, tiles: c.set });
+  }
+  return out;
+}
+
+// ---- pictures, rhymes, parts ----
+export const MIN = {
+  // stage 0 holds only a handful of words a child can name from one emoji (see content/play/README.md)
+  pictures: { 0: 4, 1: 10, 2: 10, 3: 10, 4: 10, 5: 10, 6: 10, 7: 10, 8: 10, 9: 5, 10: 5, 11: 5 },
+  rhymes: { 0: 4, 1: 5, 2: 5, 3: 5, 4: 5, 5: 5, 6: 5, 7: 5, 8: 5, 9: 3, 10: 3, 11: 3 },
+  who: { 0: 4, 1: 6, 2: 4, 3: 4, 4: 4, 5: 4, 6: 4, 7: 4, 8: 4, 9: 2, 10: 2, 11: 2 },
+  did: { 0: 1, 1: 5, 2: 4, 3: 4, 4: 4, 5: 4, 6: 4, 7: 4, 8: 4, 9: 2, 10: 2, 11: 2 },
+  where: { 0: 4, 1: 6, 2: 4, 3: 4, 4: 4, 5: 4, 6: 4, 7: 4, 8: 4, 9: 2, 10: 2, 11: 2 },
+};
+export const MAX_RHYMES_PER_STAGE = 8;
+
+const countBy = (list, key) => { const c = Array(STAGES).fill(0); for (const x of list) c[key(x)]++; return c; };
+
+export function buildPictures({ playDir, words, errors }) {
+  const list = readJson(path.join(playDir, 'pictures.json')).pictures;
+  const seenW = new Set();
+  const seenPic = new Map();
+  const out = [];
+  for (const p of list) {
+    const at = `pictures.json: ${p?.w}`;
+    if (!words[p?.w]) { errors.push(`${at}: word is not in the word list`); continue; }
+    if (seenW.has(p.w)) errors.push(`${at}: listed twice`);
+    seenW.add(p.w);
+    if (!okEmoji(p.pic)) errors.push(`${at}: pic "${p.pic}" is not an emoji from Emoji 13 or older`);
+    if (seenPic.has(p.pic)) errors.push(`${at}: pic ${p.pic} is also the picture of "${seenPic.get(p.pic)}"`);
+    seenPic.set(p.pic, p.w);
+    if (!(Array.isArray(p.clues) && p.clues.length === 4)) { errors.push(`${at}: needs exactly 4 clues`); continue; }
+    for (const c of p.clues) if (!okEmoji(c)) errors.push(`${at}: clue "${c}" is not an emoji from Emoji 13 or older`);
+    if (new Set(p.clues).size !== 4) errors.push(`${at}: a clue repeats`);
+    if (p.clues.includes(p.pic)) errors.push(`${at}: a clue is the word's own picture`);
+    out.push({ w: p.w, pic: p.pic, clues: p.clues });
+  }
+  const c = countBy(out, (p) => words[p.w].s);
+  c.forEach((n, s) => { if (n < MIN.pictures[s]) errors.push(`pictures: stage ${s} has ${n}, needs ${MIN.pictures[s]}`); });
+  return out;
+}
+
+export function buildRhymes({ playDir, words, errors }) {
+  const list = readJson(path.join(playDir, 'rhymes.json')).families;
+  const ids = new Set();
+  const owner = new Map();
+  const out = [];
+  for (const f of list) {
+    const at = `rhymes.json: ${f?.id}`;
+    if (!(typeof f.id === 'string' && f.id.length >= 2 && f.id.length <= 4 && ID_RE.test(f.id))) errors.push(`${at}: id must be 2-4 characters a-z0-9`);
+    if (ids.has(f.id)) errors.push(`${at}: id used twice`);
+    ids.add(f.id);
+    if (!(typeof f.sound === 'string' && /^[a-z]+$/.test(f.sound))) errors.push(`${at}: sound must be lower case letters`);
+    if (!(Array.isArray(f.words) && f.words.length >= 4)) { errors.push(`${at}: needs 4 or more words`); continue; }
+    if (new Set(f.words).size !== f.words.length) errors.push(`${at}: a word repeats`);
+    let s = 0;
+    for (const w of f.words) {
+      if (!words[w]) { errors.push(`${at}: "${w}" is not in the word list`); continue; }
+      if (owner.has(w)) errors.push(`${at}: "${w}" is also in family ${owner.get(w)}`);
+      owner.set(w, f.id);
+      s = Math.max(s, words[w].s);
+    }
+    out.push({ id: f.id, s, sound: f.sound, words: f.words });
+  }
+  const c = countBy(out, (f) => f.s);
+  c.forEach((n, s) => {
+    if (n < MIN.rhymes[s]) errors.push(`rhymes: stage ${s} has ${n} families, needs ${MIN.rhymes[s]}`);
+    if (n > MAX_RHYMES_PER_STAGE) errors.push(`rhymes: stage ${s} has ${n} families, at most ${MAX_RHYMES_PER_STAGE}`);
+  });
+  return out;
+}
+
+export function buildParts({ playDir, tagger, words, errors }) {
+  const src = readJson(path.join(playDir, 'parts.json'));
+  const used = new Set();
+  const out = { who: [], did: [], where: [] };
+  for (const kind of ['who', 'did', 'where']) {
+    const pics = new Map();
+    const texts = new Set();
+    for (const p of src[kind] ?? []) {
+      const at = `parts.json ${kind}: "${p?.text}"`;
+      let stage;
+      try {
+        stage = tagger.stageOfText(p.text).stage;
+        // the word list has the final say (it lifts inflected forms to their base word's stage)
+        for (const w of p.text.toLowerCase().split(' ')) if (words[w]) stage = Math.max(stage, words[w].s);
+        for (const w of p.text.toLowerCase().split(' ')) if (w !== 'a' && !words[w]) errors.push(`${at}: "${w}" is not in the word list`);
+      } catch (e) {
+        if (!(e instanceof UndecodableWordError)) throw e;
+        errors.push(`${at}: ${e.message}`);
+        continue;
+      }
+      if (texts.has(p.text)) errors.push(`${at}: listed twice`);
+      texts.add(p.text);
+      if (!okEmoji(p.pic)) errors.push(`${at}: pic "${p.pic}" is not an emoji from Emoji 13 or older`);
+      if (pics.has(p.pic)) errors.push(`${at}: pic ${p.pic} is also the picture of "${pics.get(p.pic)}"`);
+      pics.set(p.pic, p.text);
+      const part = { id: stableId(`${kind}:${p.text}`, 2, used), s: stage, text: p.text, pic: p.pic };
+      if (kind === 'did') {
+        if (!EFFECTS.includes(p.effect)) errors.push(`${at}: effect must be one of ${EFFECTS.join('|')}`);
+        part.effect = p.effect;
+      }
+      out[kind].push(part);
+    }
+    const c = countBy(out[kind], (p) => p.s);
+    c.forEach((n, s) => { if (n < MIN[kind][s]) errors.push(`parts ${kind}: stage ${s} has ${n}, needs ${MIN[kind][s]}`); });
+  }
+  return out;
+}
+
+/** The whole file. errors: human-readable lines; any error fails the build. */
+export function buildPlay({ playDir, stages, overrides, names, items }) {
+  const { createTagger } = TAGGER;
+  const tagger = createTagger({ stages, overrides, names });
+  const errors = [];
+  const { words, tier, units, dropped, contentOnly } = buildWords({ playDir, tagger, names, items });
+  const n = Object.keys(words).length;
+  if (n < 3500 || n > 5000) errors.push(`words: ${n} words, expected 3500-5000`);
+  const pictures = buildPictures({ playDir, words, errors });
+  const rhymes = buildRhymes({ playDir, words, errors });
+  const gardens = buildGardens({ words, tier, units, stages, tagger });
+  const parts = buildParts({ playDir, tagger, words, errors });
+  const gc = countBy(gardens, (g) => g.s);
+  gc.forEach((n, s) => { if (n < 1) errors.push(`gardens: none for stage ${s}`); });
+  return { play: { v: 1, words, pictures, rhymes, gardens, parts }, errors, notes: { dropped, contentOnly }, tier, units, tagger };
 }

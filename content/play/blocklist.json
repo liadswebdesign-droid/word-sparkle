@@ -2,6 +2,7 @@
   "_comment": "Whole words that never appear in the game's word list, even when content or an inflection rule would bring them in. Kept short and mild on purpose: this repo is public. Words simply left out of the sources are not listed here.",
   "words": [
     "arf",
+    "betting",
     "bom",
     "boop",
     "butt",

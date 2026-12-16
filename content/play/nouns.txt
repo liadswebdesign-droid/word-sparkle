@@ -34,22 +34,22 @@ sign ticket stamp camera radio phone ladder rope net web nest bubble team band c
 circus museum library bank town city street corner
 # Short-vowel and blend nouns
 bin bib fig gum ham hem hip hog hub jig job lab pad peg pod rib rim rod sum tab yam wax tax bud nap tin pit
-brim blob blot crib crop clog clot clan clump cramp crest crust disk dent dump drum glen grid grip
-grub gulf gulp hint husk kilt list mast plot prop raft ramp risk scab scrap skid skit slab
-slit slot slug snag span stag stem strap strip stub stump stunt swab task tent tilt tint tusk
-zinc cast craft draft clasp bulb bulk bond
+brim blob blot crib crop clog clot clan clump cramp crest crust disk dent dump drum grid grip
+grub gulf gulp hint list mast plot prop raft ramp risk scrap skid skit slab
+slit slot slug snag span stem strap strip stub stump stunt task tent tilt tint tusk
+cast craft draft clasp bulb bond
 bill blank blush boss brick brink bunk cash champ chant chap chill chimp chunk cloth crank
-dash deck dell dock fang flock fluff frill fuss gang gloss gong grill gull hull inch ink
-jack junk lack lash link lung mall mill monk muck mush pang plank prank
-puck quill rink sash shack shaft shift shin shock shot shred shrimp shrub shrug sill slick sling
-slush speck spring stall stock stress swish tack thrill track trash whiz
+dash deck dock fang flock fluff frill fuss gang grill gull hull inch ink
+jack junk lack link lung mall mill plank prank
+rink sash shack shaft shift shin shock shot shred shrimp shrub shrug slick sling
+slush speck spring stall stock stress swish tack thrill track trash
 wing yank
 # Magic-e nouns
 age ace ape base blade blaze brace brake bride cage cake cane cape case cave chime clone code cone
-crane crate cube dale date dime dome dune fade flake flame flute frame fume fuse gale game gate globe
+crane crate cube date dime dome dune fade flake flame flute frame fume fuse gale game gate globe
 grade grape grove haze hike hole home kite lace lake lane lime line lobe mane maze mile mine mole mule name
 note pace page pane pile pine pipe plane plate plume pole price pride prize quake quote race rake robe rope rose
-rule safe sage sale scale shade shape site size skate slate slime slope smile snake space
+rule safe sale scale shade shape site size skate slate slime slope smile snake space
 spade spice spike spine stage stake state stone store stove stripe tale tape theme time tone tube tune twine vase vine
 vote wave whale zone
 # Soft c and g and final-e nouns
@@ -66,7 +66,7 @@ blueberry raisin cherry mango papaya tangerine apricot biscuit donut sundae saus
 pasta meatball taco burrito cereal yogurt cookie lollipop popsicle brownie fudge candle
 # Home and things
 bench stool cushion curtain mirror carpet closet drawer cabinet fridge stove oven kettle teapot teacup napkin tray
-ladle whisk bowl pitcher faucet shower doorbell hallway basement garage balcony chimney fireplace staircase
+whisk bowl pitcher faucet shower doorbell hallway basement garage balcony chimney fireplace staircase
 elevator toolbox hammer nail screw wrench shovel rake saw drill bucket sponge mop dustpan hanger
 bookcase bookmark notebook marker scissor stapler envelope calendar poster painting
 # Toys and fun
@@ -75,7 +75,7 @@ sandbox snowball snowflake sandcastle skateboard scooter tricycle trampoline
 # Music
 guitar piano violin flute trumpet harp banjo tuba cymbal tambourine xylophone whistle melody tune
 # Nature
-meadow canyon volcano glacier waterfall stream creek harbor lagoon reef coast cliff hilltop treetop seashell
+meadow canyon glacier waterfall stream creek harbor lagoon reef coast cliff hilltop treetop seashell
 shell sunbeam sunset sunrise moonbeam raindrop snowflake thunder lightning breeze feather acorn pinecone
 cactus daisy tulip rose lily poppy sunflower clover weed vine nest hive
 # School and community

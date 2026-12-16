@@ -154,10 +154,10 @@ cloudy windy stormy foggy icy frosty snowy rainy sunny
 quiet loud
 alone
 # stage 1-4 plain words
-yak sax ox tax wax pep yen lax wit
+yak ox tax wax
 best next past fast last just must east soft left lost felt held kept sent went spent
 act cast gust mast
-brisk crisp damp fond glad glib glum grim plump swift vast
+brisk crisp damp fond glad glum grim plump swift vast
 fled sped swept wept slept crept sprang rang sang sank stung swung sung hung
 chalk stalk folk yolk
 stomp thump thud tick tock clang clank
@@ -165,7 +165,7 @@ blank thin thick chilly chunky fluffy
 bless hush
 them than that this then thus with such much which
 plus
-else hence since those these twice quite whale while whine
+else since those these twice quite whale while whine
 
 --
 # Verbs and forms (less common)
@@ -201,3 +201,7 @@ backyard stairs stew cocoa lemonade autumn season supper dessert
 remember borrow choose chooses chose chosen choosing decide decides decided deciding imagine imagines imagined
 pretend pretends pretended discover discovers discovered sneeze sneezes sneezed gallop galloped
 excited worried grumpy cranky spicy crispy shy
+wedge batch switch stitch sketch sport curl swirl whirl soil shove weight port ditch
+fog rag side art above son heart
+volcano volcanoes
+whiz
