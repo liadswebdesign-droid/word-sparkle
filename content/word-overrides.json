@@ -730,6 +730,246 @@
       "word": "magician",
       "stage": 11,
       "comment": "g = /j/ (soft g) and ci = /sh/ (UFLI 118, ch/ci as /sh/); no segmentation fits"
+    },
+    {
+      "word": "oven",
+      "stage": 10,
+      "comment": "o = /ŭ/ (monkey, oven): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "among",
+      "stage": 10,
+      "comment": "o = /ŭ/ (monkey, oven): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "woman",
+      "stage": 10,
+      "comment": "o = /ŭ/ or /ĭ/ (woman, women): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "women",
+      "stage": 10,
+      "comment": "o = /ŭ/ or /ĭ/ (woman, women): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "tongue",
+      "stage": 10,
+      "comment": "o = /ŭ/ (tongue): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "young",
+      "stage": 10,
+      "comment": "ou = /ŭ/ (young, cousin): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "cousin",
+      "stage": 10,
+      "comment": "ou = /ŭ/ (young, cousin): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "flood",
+      "stage": 10,
+      "comment": "oo = /ŭ/ (flood): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "wolf",
+      "stage": 10,
+      "comment": "o = /ŏo/ or /ə/ and a short-a look-alike (wolf, above): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "wolves",
+      "stage": 10,
+      "comment": "o = /ŏo/ or /ə/ and a short-a look-alike (wolf, above): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "above",
+      "stage": 10,
+      "comment": "o = /ŏo/ or /ə/ and a short-a look-alike (wolf, above): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "climb",
+      "stage": 10,
+      "comment": "long i before mb (climb): irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "pizza",
+      "stage": 10,
+      "comment": "zz = /ts/ (pizza): irregular spelling, placed with the stage-10 heart words"
+    },
+    {
+      "word": "guess",
+      "stage": 10,
+      "comment": "u silent after g (guess): irregular spelling, placed with the stage-10 heart words"
+    },
+    {
+      "word": "onion",
+      "stage": 10,
+      "comment": "o = /ŭ/ (onion), io = /yŭ/: irregular vowel, placed with the stage-10 heart words"
+    },
+    {
+      "word": "piano",
+      "stage": 10,
+      "comment": "irregular vowel spelling (piano, radio, violin): placed with the stage-10 heart words"
+    },
+    {
+      "word": "radio",
+      "stage": 10,
+      "comment": "irregular vowel spelling (piano, radio, violin): placed with the stage-10 heart words"
+    },
+    {
+      "word": "violin",
+      "stage": 10,
+      "comment": "irregular vowel spelling (piano, radio, violin): placed with the stage-10 heart words"
+    },
+    {
+      "word": "waffle",
+      "stage": 9,
+      "comment": "a = /ŏ/ after w (UFLI 94, waffle); spelling-only decode would read short a"
+    },
+    {
+      "word": "calf",
+      "stage": 9,
+      "comment": "silent l (UFLI 118-like): a = /ă/ or /ŏ/ before lf, lm, lt; spelling-only decode would read the l and a short a"
+    },
+    {
+      "word": "calves",
+      "stage": 9,
+      "comment": "silent l (UFLI 118-like): a = /ă/ or /ŏ/ before lf, lm, lt; spelling-only decode would read the l and a short a"
+    },
+    {
+      "word": "half",
+      "stage": 9,
+      "comment": "silent l (UFLI 118-like): a = /ă/ or /ŏ/ before lf, lm, lt; spelling-only decode would read the l and a short a"
+    },
+    {
+      "word": "halves",
+      "stage": 9,
+      "comment": "silent l (UFLI 118-like): a = /ă/ or /ŏ/ before lf, lm, lt; spelling-only decode would read the l and a short a"
+    },
+    {
+      "word": "calm",
+      "stage": 9,
+      "comment": "silent l (UFLI 118-like): a = /ă/ or /ŏ/ before lf, lm, lt; spelling-only decode would read the l and a short a"
+    },
+    {
+      "word": "salt",
+      "stage": 9,
+      "comment": "silent l (UFLI 118-like): a = /ă/ or /ŏ/ before lf, lm, lt; spelling-only decode would read the l and a short a"
+    },
+    {
+      "word": "salty",
+      "stage": 9,
+      "comment": "silent l (UFLI 118-like): a = /ă/ or /ŏ/ before lf, lm, lt; spelling-only decode would read the l and a short a"
+    },
+    {
+      "word": "brownie",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "powerful",
+      "stage": 9,
+      "comment": "ow = /ou/ (UFLI 97, diphthong); spelling-only decode would read ow /ō/ at stage 8"
+    },
+    {
+      "word": "measure",
+      "stage": 9,
+      "comment": "ea = /ĕ/ (UFLI 93); spelling-only decode would read ea /ē/ at stage 8"
+    },
+    {
+      "word": "meadow",
+      "stage": 9,
+      "comment": "ea = /ĕ/ (UFLI 93); spelling-only decode would read ea /ē/ at stage 8"
+    },
+    {
+      "word": "healthy",
+      "stage": 9,
+      "comment": "ea = /ĕ/ (UFLI 93); spelling-only decode would read ea /ē/ at stage 8"
+    },
+    {
+      "word": "dealt",
+      "stage": 9,
+      "comment": "ea = /ĕ/ (UFLI 93); spelling-only decode would read ea /ē/ at stage 8"
+    },
+    {
+      "word": "dreamt",
+      "stage": 9,
+      "comment": "ea = /ĕ/ (UFLI 93); spelling-only decode would read ea /ē/ at stage 8"
+    },
+    {
+      "word": "board",
+      "stage": 9,
+      "comment": "oar spelled oa + r (UFLI r-controlled teams); r is never a coda, so no segmentation fits"
+    },
+    {
+      "word": "boards",
+      "stage": 9,
+      "comment": "oar spelled oa + r (UFLI r-controlled teams); r is never a coda, so no segmentation fits"
+    },
+    {
+      "word": "roar",
+      "stage": 9,
+      "comment": "oar spelled oa + r (UFLI r-controlled teams); r is never a coda, so no segmentation fits"
+    },
+    {
+      "word": "roars",
+      "stage": 9,
+      "comment": "oar spelled oa + r (UFLI r-controlled teams); r is never a coda, so no segmentation fits"
+    },
+    {
+      "word": "meow",
+      "stage": 9,
+      "comment": "sound word: ow = /ou/ or oi + nk, no segmentation fits"
+    },
+    {
+      "word": "oink",
+      "stage": 9,
+      "comment": "sound word: ow = /ou/ or oi + nk, no segmentation fits"
+    },
+    {
+      "word": "gently",
+      "stage": 11,
+      "comment": "soft g (UFLI 117); the tagger reads g before e/i/y as hard"
+    },
+    {
+      "word": "lion",
+      "stage": 11,
+      "comment": "soft g (UFLI 117); the tagger reads g before e/i/y as hard"
+    },
+    {
+      "word": "pigeon",
+      "stage": 11,
+      "comment": "soft g (UFLI 117); the tagger reads g before e/i/y as hard"
+    },
+    {
+      "word": "special",
+      "stage": 11,
+      "comment": "s = /sh/ (UFLI 118, rare spelling), su = /sh/"
+    },
+    {
+      "word": "museum",
+      "stage": 11,
+      "comment": "irregular spelling (museum): eu + m, no segmentation fits"
+    },
+    {
+      "word": "taste",
+      "stage": 4,
+      "comment": "a_e with a cluster between (taste); the tagger's split vowel takes one consonant, no segmentation fits"
+    },
+    {
+      "word": "tickle",
+      "stage": 6,
+      "comment": "-le after ck (tickle, pickle, buckle): a closed syllable then -le; no segmentation fits"
+    },
+    {
+      "word": "pickle",
+      "stage": 6,
+      "comment": "-le after ck (tickle, pickle, buckle): a closed syllable then -le; no segmentation fits"
+    },
+    {
+      "word": "buckle",
+      "stage": 6,
+      "comment": "-le after ck (tickle, pickle, buckle): a closed syllable then -le; no segmentation fits"
     }
   ]
 }

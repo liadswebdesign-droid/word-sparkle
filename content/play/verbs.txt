@@ -1,0 +1,26 @@
+# Regular verbs, base form. The build adds -s/-es, -ed and -ing (e-drop, y -> ied, a single-syllable CVC doubles).
+# Irregular verbs (ran, sat, ate...) are written out in plain.txt. Words above "--" are the very common ones.
+jump hop skip walk play help look want need like love call ask open close push pull kick toss clap wave smile laugh
+cry paint color cook bake mix stir pour fill spill wash brush clean tidy dance stamp tap pat pet nap nip sip
+zip hug hum bump pack plan plant plug pop rub tug wag wiggle giggle tickle snuggle
+climb count cover dress drop drip drag fix flip flap float fold follow guess hunt hurry jog joke kiss knock land lift
+listen live melt move name nod pick pinch point race rest save scoop shop shout slip snap splash spot stack
+stay step stop talk tap taste tie trace trade trick trot try turn twist visit vote wait wander wish
+work wrap yell zoom smell stare start stretch tag tip trap travel use watch wink
+# Short-vowel and blend verbs
+rip rot sob dim bat beg dip fit flip nod pat tag tug zip
+act blend bask blot brag camp clamp clap clasp clog crop dump dust gasp gulp hint rest risk rent romp scan skid skim slip snap stem tend test tilt tint trust
+bless blush brush cash chant chill click crush dash dock dwell flick flush kick lack lash link lock miss pack pick rush shock shred shrug slash stock stress swish tick track trash
+bake blame brake chase chime close dance date dine dive fade fake file glide grate gaze graze hike joke like name note pace pave poke pose race rake rate rule save shade shape share shave skate slice smile snore space stare tame tape time tune vote wave wipe zone
+
+--
+add agree arrive bark beg blink board boil bounce brush buckle buzz carry chase chat cheer
+chew chop circle clip coach collect comb copy cough crash crawl crunch dip dive doubt drift drum dry dust
+earn enjoy explore faint fetch finish fish fit flash flow fool frown fry gather glow glue grab grin
+hatch heat hike hire hiss honk hoot hop hunt invite itch jam join knit label lick lock mail
+march marry match mark measure mend mop nail notice number paddle park pass peek peel peep perch pitch plant polish
+praise prepare press print puff pump race rain rattle reach record roar rock roll rush sail scare scrub seal
+shiver shop sigh skate smooth snow soak sort sound spark spray sprout squeak squeeze stamp
+stare steer stir stomp stoop store strum suck tap tape thank tiptoe toast tow train trim tuck tumble twirl
+unlock untie vanish whisper whistle wipe wonder yawn
+flood touch

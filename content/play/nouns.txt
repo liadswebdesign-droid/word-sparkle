@@ -1,0 +1,93 @@
+# Regular nouns: the build adds the plural (-s, -es, y -> ies). One word per token, any layout.
+# Irregular or uncountable nouns go in plain.txt. Words above the "--" line are the very common ones (gardens prefer them).
+# Animals
+cat dog pig hen fox bat rat cow bug ant bee ape frog duck goat horse lion tiger bear bird bunny rabbit puppy kitten
+pony snake spider worm snail turtle shark whale seal crab dolphin monkey zebra giraffe elephant parrot owl hippo panda
+chick chicken donkey camel squirrel hamster otter penguin butterfly ladybug beetle lizard dragon unicorn swan eagle
+cub pup lamb fawn cricket peacock robin puppet
+# People
+boy girl baby king queen prince princess pirate knight clown nurse doctor teacher farmer sailor chef baker singer
+dancer driver player friend mom dad mother brother sister grandma grandpa aunt uncle cousin neighbor twin
+# Body
+head eye ear nose mouth lip tongue neck arm hand finger thumb leg knee toe back chin cheek chest face belly skin
+# Home
+house room door window floor wall roof bed chair table desk couch lamp clock rug mat box bag cup mug plate dish
+bowl fork spoon pot pan lid jar bottle basket bucket broom brush soap towel pillow blanket sheet bath tub sink key lock
+gate fence stair step kitchen garden yard porch attic cabin tent barn shed hut castle tower bridge hall
+# Food
+apple banana grape peach pear plum lemon lime orange berry cherry melon carrot pea bean onion pepper salad bun
+cake pie cookie candy cupcake muffin pancake sandwich pizza burger egg treat nut seed peanut pretzel waffle cracker
+noodle snack lunch dinner meal dish
+# Nature
+tree flower bush rock stone hill mountain river lake pond sea ocean beach cloud wave island cave field forest
+jungle desert valley path road trail pebble puddle branch twig petal star planet comet storm rainbow
+# Vehicles
+car bus truck van train plane jet boat ship bike cart wagon sled rocket tractor taxi helicopter airplane wheel
+# Toys and games
+ball doll toy kite game puzzle block balloon drum horn bell flag robot marble card
+# Clothes
+hat cap coat shirt shoe sock boot dress skirt jacket glove mitten belt button pocket sweater costume mask
+# School and things
+book page pen pencil crayon paper class school letter word story song picture lesson ruler eraser backpack
+day night week month year hour minute morning gift prize party watch coin ring crown wand cloak potion spell treasure
+sign ticket stamp camera radio phone ladder rope net web nest bubble team band club shop store market park zoo farm
+circus museum library bank town city street corner
+# Short-vowel and blend nouns
+bin bib fig gum ham hem hip hog hub jig job lab pad peg pod rib rim rod sum tab yam wax tax bud nap tin pit
+brim blob blot crib crop clog clot clan clump cramp crest crust disk dent dump drum glen grid grip
+grub gulf gulp hint husk kilt list mast plot prop raft ramp risk scab scrap skid skit slab
+slit slot slug snag span stag stem strap strip stub stump stunt swab task tent tilt tint tusk
+zinc cast craft draft clasp bulb bulk bond
+bill blank blush boss brick brink bunk cash champ chant chap chill chimp chunk cloth crank
+dash deck dell dock fang flock fluff frill fuss gang gloss gong grill gull hull inch ink
+jack junk lack lash link lung mall mill monk muck mush pang plank prank
+puck quill rink sash shack shaft shift shin shock shot shred shrimp shrub shrug sill slick sling
+slush speck spring stall stock stress swish tack thrill track trash whiz
+wing yank
+# Magic-e nouns
+age ace ape base blade blaze brace brake bride cage cake cane cape case cave chime clone code cone
+crane crate cube dale date dime dome dune fade flake flame flute frame fume fuse gale game gate globe
+grade grape grove haze hike hole home kite lace lake lane lime line lobe mane maze mile mine mole mule name
+note pace page pane pile pine pipe plane plate plume pole price pride prize quake quote race rake robe rope rose
+rule safe sage sale scale shade shape site size skate slate slime slope smile snake space
+spade spice spike spine stage stake state stone store stove stripe tale tape theme time tone tube tune twine vase vine
+vote wave whale zone
+# Soft c and g and final-e nouns
+dance prince fence voice slice sauce juice choice
+
+--
+# Animals (less common)
+beaver raccoon skunk badger hedgehog mole kangaroo koala gorilla rhino crocodile alligator lobster
+octopus oyster clam seagull pigeon crow sparrow duckling pelican ostrich flamingo turkey
+bumblebee wasp ladybird grasshopper caterpillar firefly cobra bunny llama ram colt foal reindeer puffin
+# Food etc
+radish turnip cabbage lettuce cucumber pumpkin mushroom pickle olive avocado coconut pineapple strawberry
+blueberry raisin cherry mango papaya tangerine apricot biscuit donut sundae sausage gravy
+pasta meatball taco burrito cereal yogurt cookie lollipop popsicle brownie fudge candle
+# Home and things
+bench stool cushion curtain mirror carpet closet drawer cabinet fridge stove oven kettle teapot teacup napkin tray
+ladle whisk bowl pitcher faucet shower doorbell hallway basement garage balcony chimney fireplace staircase
+elevator toolbox hammer nail screw wrench shovel rake saw drill bucket sponge mop dustpan hanger
+bookcase bookmark notebook marker scissor stapler envelope calendar poster painting
+# Toys and fun
+puppet teddy robot rattle crayon sticker trophy medal costume dancer parade picnic campfire swing seesaw
+sandbox snowball snowflake sandcastle skateboard scooter tricycle trampoline
+# Music
+guitar piano violin flute trumpet harp banjo tuba cymbal tambourine xylophone whistle melody tune
+# Nature
+meadow canyon volcano glacier waterfall stream creek harbor lagoon reef coast cliff hilltop treetop seashell
+shell sunbeam sunset sunrise moonbeam raindrop snowflake thunder lightning breeze feather acorn pinecone
+cactus daisy tulip rose lily poppy sunflower clover weed vine nest hive
+# School and community
+pilot sailor captain farmer artist painter writer author reader scout leader firefighter
+baker butcher cook waiter clerk dentist nurse vet
+playground classroom recess lunchbox desk notebook alphabet sentence paragraph chapter
+station airport hospital bakery theater stadium castle palace cottage village
+# Clothes
+sandal slipper sneaker helmet bandana ribbon bracelet necklace earring
+backpack wallet purse umbrella raincoat hoodie vest apron
+# Other
+adventure surprise secret mystery puzzle riddle joke wish dream idea problem lesson rule trick contest race
+journey voyage rescue message notice sparkle glitter rainbow pillow lantern torch rocket telescope compass
+planet galaxy comet meteor asteroid
+kid bull
