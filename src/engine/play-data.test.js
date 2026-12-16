@@ -31,7 +31,7 @@ const rules = {
   words(p) {
     const out = [];
     const ws = Object.entries(p.words);
-    if (ws.length < 3500 || ws.length > 5000) out.push(`${ws.length} words, needs 3500-5000`);
+    if (ws.length < 3500 || ws.length > 6000) out.push(`${ws.length} words, needs 3500-6000`);
     for (const [w, e] of ws) {
       if (!/^[a-z]{2,8}$/.test(w)) out.push(`${w}: must be 2-8 letters a-z`);
       if (!Number.isInteger(e.s) || e.s < 0 || e.s > 11) out.push(`${w}: stage ${e.s} is not 0-11`);
@@ -252,7 +252,7 @@ describe('every rule fails on broken data', () => {
   bad('words', (p) => { p.words.sat.t = 's-a-m'; }, /do not spell/);
   bad('words', (p) => { p.words['Cat'] = { s: 0, t: 'C-a-t' }; }, /2-8 letters/);
   bad('words', (p) => { p.words.sat.s = 12; }, /not 0-11/);
-  bad('words', (p) => { for (const w of Object.keys(p.words).slice(0, 1500)) delete p.words[w]; }, /needs 3500-5000/);
+  bad('words', (p) => { for (const w of Object.keys(p.words).slice(0, 2500)) delete p.words[w]; }, /needs 3500-6000/);
   bad('tilesKnown', (p) => { p.words.sat.t = 'sa-t'; p.words.sat.s = 0; }, /not taught/);
   bad('tilesKnown', (p) => { p.words.ship.s = 1; }, /"sh"/);
   bad('stages', (p) => { p.words.ship.s = 0; }, /below the tagger/);

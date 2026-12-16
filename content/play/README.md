@@ -25,7 +25,7 @@ too (unless it is on the blocklist).
 
 - **`extra`** (play.json): a sorted list of spellings only. The games accept them when a girl builds them; nothing else
   plays or hints them and none is in `words`. Words that fit the sweep but read at stage 5 or higher, and the inflected forms
-  of uncommon tier-2 words that read at stage 8 or higher (to keep `words` under 5,000), live here too.
+  of uncommon tier-2 words that read at stage 8 or higher (to keep `words` under 6,000), live here too.
 
 - **Stage** comes from `scripts/tagger.mjs`. One refinement: a form made from another word in the list (plural, `-ed`, `-ing`, `-er`, `-est`, `-ly`, `-ful`, `-y`)
   is never earlier than that word (`flying` is not easier than `fly`). `baseCandidates` finds the base; `FALSE_PAIRS` lists the few

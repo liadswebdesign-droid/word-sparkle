@@ -1110,6 +1110,51 @@
       "word": "chalks",
       "stage": 9,
       "comment": "al before k says aw (chalk; same family as talk, walk)"
+    },
+    {
+      "word": "yacht",
+      "stage": 11,
+      "comment": "ch is silent and a = /o/"
+    },
+    {
+      "word": "whom",
+      "stage": 10,
+      "comment": "o = /oo/, wh = /h/ (like who)"
+    },
+    {
+      "word": "salmon",
+      "stage": 11,
+      "comment": "the l is silent"
+    },
+    {
+      "word": "muscle",
+      "stage": 9,
+      "comment": "the c is silent"
+    },
+    {
+      "word": "answer",
+      "stage": 9,
+      "comment": "the w is silent"
+    },
+    {
+      "word": "broad",
+      "stage": 9,
+      "comment": "oa = /aw/, not /oh/"
+    },
+    {
+      "word": "sword",
+      "stage": 9,
+      "comment": "the w is silent"
+    },
+    {
+      "word": "eyebrow",
+      "stage": 9,
+      "comment": "ow = /ou/ (like brow)"
+    },
+    {
+      "word": "movie",
+      "stage": 10,
+      "comment": "o = /oo/ (like move)"
     }
   ]
 }

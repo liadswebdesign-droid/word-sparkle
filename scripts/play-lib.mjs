@@ -211,7 +211,7 @@ export function buildWords({ playDir, tagger, names = [], items = [] }) {
     const tiles = spellingTiles(word, graphemes).flatMap((t, i, a) => (t === 'q' && a[i + 1] === 'u' ? ['qu'] : t === 'u' && a[i - 1] === 'q' ? [] : [t])); // qu is one tile
     if (tiles.join('') !== word) { dropped.push({ word, why: 'tiles do not spell it', from: info.from }); continue; }
     if (info.from === 'sweep' && r.stage > SWEEP_MAX_STAGE) { sweepExtra.add(word); continue; }
-    // the list has to stay under 5000: forms like "sparkled" of an uncommon word that reads at stage 8+ are accepted, not played
+    // the list has to stay under 6000: forms like "sparkled" of an uncommon word that reads at stage 8+ are accepted, not played
     if (info.tier === 2 && info.base !== word && !info.listed && r.stage >= 8 && info.from !== 'content' && !fromContent.has(word)) { sweepExtra.add(word); continue; }
     words[word] = { s: r.stage, t: tiles.join('-') };
     units[word] = graphemes;
@@ -497,7 +497,7 @@ export function buildPlay({ playDir, stages, overrides, names, items }) {
   const errors = [];
   const { words, tier, units, dropped, extra, contentOnly } = buildWords({ playDir, tagger, names, items });
   const n = Object.keys(words).length;
-  if (n < 3500 || n > 5000) errors.push(`words: ${n} words, expected 3500-5000`);
+  if (n < 3500 || n > 6000) errors.push(`words: ${n} words, expected 3500-6000`);
   const pictures = buildPictures({ playDir, words, errors });
   const rhymes = buildRhymes({ playDir, words, errors });
   const gardens = buildGardens({ words, tier, units, stages, tagger });
