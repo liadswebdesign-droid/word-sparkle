@@ -18,6 +18,12 @@
 .play-game-art { width: 100%; padding: var(--sp-4); background: var(--tint); border-radius: var(--r-lg); display: grid; }
 .play-game-art svg { width: 100%; height: auto; max-height: 34cqh; display: block; }
 .play-game-name { font-family: var(--font-ui); font-weight: 600; font-size: clamp(22px, 2.6cqw, 34px); line-height: 1.1; color: var(--c-wand-deep); text-align: center; }
+/* five games: three and two, like books on two shelves; the top row stays clear of the round back button */
+.play-menu.is-n5 { --tile: min(26cqw, 41cqh, 350px); display: grid; grid-template-columns: repeat(6, calc(var(--tile) / 2)); justify-content: center; gap: clamp(16px, 3.4cqh, 30px) clamp(16px, 2.4cqw, 34px); padding: 52px 0 0; }
+.play-menu.is-n5 > li { grid-column: span 2; } .play-menu.is-n5 > li:nth-child(4) { grid-column: 2 / span 2; }
+.is-n5 .play-game { width: 100%; gap: var(--sp-2); padding: 10px 10px var(--sp-3); }
+.is-n5 .play-game-art { padding: 6px var(--sp-2); } .is-n5 .play-game-art svg { height: calc(var(--tile) * 0.62); max-height: none; }
+.is-n5 .play-game-name { font-size: clamp(22px, 2.2cqw, 30px); white-space: nowrap; }
 .play-partners { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--sp-5); width: 100%; }
 .play-partner { background: var(--c-lilac-100); padding: var(--sp-4) var(--sp-6) var(--sp-5); width: 100%; }
 .play-partner img { width: auto; height: 42cqh; }

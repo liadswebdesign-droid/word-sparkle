@@ -24,6 +24,7 @@ import { RoundButton } from '../components/RoundButton.jsx';
 import { SceneBg } from '../components/scene/SceneBg.jsx';
 import { Thinking } from '../components/phone/PhoneIcons.jsx';
 import '../styles/together.css';
+import '../styles/wordgames.css';
 
 export const meta = { id: 'together', needsProfile: true, safeForUpdate: false };
 

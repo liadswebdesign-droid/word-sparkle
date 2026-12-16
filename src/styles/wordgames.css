@@ -1,0 +1,222 @@
+/* Guess My Word (gw-), Rhyme Ping-Pong (rp-), Silly Sentence Swap (ss-) and its scenes (sc-). What every game shares is in
+   together.css, with the rules on colour, size and motion. cq units: the middle column (.play-mid) is the container, and a
+   scene (.sc-page) is one of its own. */
+
+/* a picture from the word lists: an emoji in a box of --e, never loose on the background */
+.play-pic { display: grid; place-items: center; width: var(--e); height: var(--e); font-size: calc(var(--e) * 0.8); line-height: 1; font-family: system-ui, sans-serif; user-select: none; -webkit-user-select: none; pointer-events: none; }
+
+/* ---- Guess My Word ----------------------------------------------------------------------------------------------- */
+.gw { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(14px, 4cqh, 34px); }
+.gw-cards, .gw-clues { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; gap: clamp(12px, 2.4cqw, 24px); }
+.gw-cards > li { animation: play-in var(--dur-panel) calc(var(--i) * 80ms) var(--ease-out) both; }
+.gw-card {
+  --w: clamp(150px, 26cqw, 220px); display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: var(--w); height: calc(var(--w) * 1.28); padding: var(--sp-3) 5px 5px; cursor: pointer;
+  background: var(--c-cream); border: 4px solid var(--c-line); border-radius: var(--r-lg); box-shadow: 0 7px 0 var(--c-lilac-300), var(--sh-soft); color: var(--c-ink);
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+.gw-card .play-pic { --e: calc(var(--w) * 0.66); flex: 1; }
+.gw-word { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 50px; border-radius: var(--r-sm); background: var(--c-lilac-100); font-family: var(--font-read); font-size: clamp(28px, calc(var(--w) * 0.18), 38px); line-height: 1.2; }
+.gw-word i { display: none; }
+.is-choosing .gw-word i { display: grid; color: var(--c-wand); } .gw-word i svg { width: 20px; height: 20px; }
+.gw-card.is-picked { border-color: var(--c-wand); background: var(--c-cloud); box-shadow: 0 7px 0 var(--c-wand), 0 0 0 6px var(--c-wand-100), var(--sh-float); transform: translateY(-6px); }
+.gw-card.is-picked .gw-word { background: var(--c-wand-100); }
+.gw-card.is-aside { transform: scale(0.94); background: var(--c-lilac-100); } .gw-card.is-aside .play-pic { opacity: 0.6; }
+.gw-card.is-called { animation: play-call 1100ms var(--ease-in-out) infinite; border-color: var(--c-gold-deep); box-shadow: 0 7px 0 var(--c-gold-deep), 0 0 0 6px var(--c-gold-glow); }
+.gw-back {
+  display: grid; place-items: center; width: clamp(140px, 25cqw, 210px); aspect-ratio: 1 / 1.3; border: 4px solid var(--c-line); border-radius: var(--r-lg); box-shadow: 0 7px 0 var(--c-wand), var(--sh-soft);
+  background: radial-gradient(circle, var(--c-lilac-200) 0 34%, transparent 35%), repeating-linear-gradient(45deg, var(--c-lilac-300) 0 14px, var(--c-lilac-200) 14px 28px);
+}
+.gw-cards > .gw-back { animation: gw-peek 2100ms calc(var(--i) * 350ms) var(--ease-in-out) infinite; }
+.gw-back .twinkle path, .gw-pick .twinkle path { fill: var(--c-cloud); } /* gold is kept for what is read */
+
+.gw-clue {
+  --c: clamp(116px, 22cqw, 176px); display: grid; place-items: center; width: var(--c); height: var(--c); background: var(--c-cream); border: 4px solid var(--c-line); border-radius: var(--r-lg); box-shadow: 0 6px 0 var(--c-petal-200), var(--sh-soft);
+  animation: gw-flip 420ms calc(var(--i) * 260ms) var(--ease-out) both;
+}
+.gw-clue .play-pic { --e: calc(var(--c) * 0.74); }
+.is-choosing .play-tray { --tile: clamp(64px, calc((100cqw - 200px) / 6), 96px); }
+.gw-pick { position: relative; display: grid; place-items: center; width: var(--tile); height: var(--tile); padding: 0; cursor: pointer; background: var(--c-cloud); border: 3px solid var(--c-line); border-radius: calc(var(--tile) * 0.24); box-shadow: 0 5px 0 var(--c-lilac-300); animation: play-land var(--dur-panel) calc(var(--i) * 50ms) var(--ease-out) both; }
+.gw-pick .play-pic { --e: calc(var(--tile) * 0.78); }
+.gw-pick .twinkle { position: absolute; right: -8px; top: -10px; }
+.gw-pick.is-picked { border-color: var(--c-wand); background: var(--c-wand-100); box-shadow: 0 5px 0 var(--c-wand), 0 0 0 4px var(--c-wand-100); translate: 0 -8px; }
+.gw-pick.is-hinted { background: var(--c-gold-glow); border-color: var(--c-gold-deep); box-shadow: 0 5px 0 var(--c-gold-deep); animation: play-call 1100ms var(--ease-in-out) infinite; }
+
+/* one box a letter tile; also the friend's */
+.gw-boxes { --tile: min(86px, calc((100cqw - 48px) / var(--n) - 10px)); display: flex; gap: 10px; padding: 12px var(--sp-4) 15px; background: var(--c-cream); border: 4px solid var(--c-line); border-radius: var(--r-lg); box-shadow: var(--sh-soft); }
+.gw-box { position: relative; display: grid; place-items: center; width: var(--tile); height: var(--tile); border-radius: calc(var(--tile) * 0.24); border: 3px dashed var(--c-lilac-300); background: var(--c-lilac-100); }
+.gw-box:has(.play-tile) { border-color: transparent; }
+.gw-box > .play-tile { width: calc(100% + 6px); height: calc(100% + 6px); margin: -3px; }
+.gw-box[data-over] { background: var(--c-wand-100); border: 4px solid var(--c-wand); }
+.gw-box.is-ghost { background: var(--c-gold-glow); border-color: var(--c-gold-deep); }
+.gw-box b { font-family: var(--font-read); font-weight: 400; font-size: calc(var(--tile) * 0.55); line-height: 1; color: var(--c-ink); opacity: 0.75; }
+.play-tile.is-kept { background: var(--c-leaf-100); border-color: var(--c-leaf); --lip: var(--c-leaf); cursor: default; }
+.play-tile.is-friend { --lip: var(--c-petal-200); background: var(--c-petal-100); cursor: default; animation: play-land 320ms var(--ease-out) both; }
+.is-solving .play-tray { --tile: clamp(56px, calc((100cqw - 190px) / 8), 76px); }
+/* the note about a try stands under the tray, so the boxes it speaks of stay in sight */
+.is-solving .play-note { bottom: auto; top: calc(100% + 12px); }
+.gw-mine { display: flex; align-items: center; gap: clamp(14px, 3cqw, 30px); }
+.gw-card.is-small { --w: clamp(140px, 23cqw, 180px); border-color: var(--c-wand); box-shadow: 0 7px 0 var(--c-wand), var(--sh-soft); }
+.is-watching .gw-clue { --c: clamp(96px, 17cqw, 136px); animation: none; }
+
+.gw-found { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); padding: var(--sp-4) var(--sp-6) var(--sp-5); min-width: min(380px, 80cqw); cursor: pointer; background: var(--c-cream); border: 5px solid var(--c-line); border-radius: var(--r-xl); box-shadow: 0 10px 0 var(--c-lilac-300), var(--sh-float); animation: play-pop 460ms var(--ease-squish) both; }
+.gw-found .play-pic { --e: min(46cqh, 300px); }
+.gw-foundword { min-width: 220px; padding: 0 var(--sp-6) 6px; border-radius: var(--r-md); background: var(--c-gold-glow); font-family: var(--font-read); font-size: 76px; line-height: 1.2; color: var(--c-ink); text-align: center; }
+.gw-ray { position: absolute; left: 50%; top: 42%; rotate: calc(var(--i) * 40deg - 190deg); animation: gw-ray 900ms 160ms var(--ease-out) both; }
+.gw-ray svg { display: block; translate: -50% -50%; }
+.gw-partycards .gw-card { --w: clamp(140px, 23.4cqw, 210px); } .gw-partycards { gap: clamp(8px, 1.4cqw, 20px); }
+.gw-partycards .gw-word { background: var(--c-gold-glow); }
+
+/* ---- Rhyme Ping-Pong --------------------------------------------------------------------------------------------- */
+.rp, .rp-party { --run-0: var(--c-lemon-100); --run-1: var(--c-petal-200); --run-2: var(--c-sky-300); }
+.rp { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+.rp-lights { position: relative; width: 100%; height: 62px; flex: none; }
+.rp-lights svg { position: absolute; inset: 0 0 auto; width: 100%; height: 40px; overflow: visible; }
+.rp-light { position: absolute; top: calc(4px + var(--drop) * 17px); translate: -50% 0; width: 30px; height: 38px; border: 3.500px solid var(--c-line); border-radius: 46% 46% 50% 50%; background: var(--c-lilac-100); transition: background-color var(--dur-panel) var(--ease-out), box-shadow var(--dur-panel) var(--ease-out); }
+.rp-light::before { content: ''; position: absolute; left: 50%; top: -9px; translate: -50% 0; width: 14px; height: 9px; border-radius: 4px 4px 0 0; background: var(--c-line); }
+.rp-light::after { content: ''; position: absolute; left: 5px; top: 6px; width: 6px; height: 11px; border-radius: 50%; background: rgb(255 255 255 / 0.85); }
+.rp-light.is-on { background: var(--run); box-shadow: 0 0 0 4px rgb(255 255 255 / 0.75), 0 0 18px 8px var(--run); animation: play-pop 460ms var(--ease-squish) both; }
+
+.rp-court { position: relative; width: 100%; flex: 1; min-height: 0; container-type: size; }
+.rp-table { position: absolute; left: 50%; bottom: -1cqh; translate: -50% 0; width: min(88cqw, 64cqh * 3.760); height: auto; }
+.rp-paddle { position: absolute; bottom: 18cqh; width: min(15cqw, 40cqh * 0.714, 130px); height: auto; overflow: visible; transform-origin: 50% 90%; }
+.rp-paddle.is-them { left: 0; rotate: -10deg; } .rp-paddle.is-me { right: 0; rotate: 10deg; }
+.rp-paddle.is-me.is-swinging { animation: rp-hit-l 420ms var(--ease-out); } .rp-paddle.is-them.is-swinging { animation: rp-hit-r 420ms var(--ease-out); }
+/* the ball: across on one track, up and over on the other */
+.rp-ball { position: absolute; left: 50%; top: 38cqh; transition: transform 1150ms cubic-bezier(0.4, 0.1, 0.5, 0.95); transform: translateX(-23cqw); z-index: 2; }
+.rp-ball.is-mine { transform: translateX(23cqw); }
+.rp-arc.is-flying { animation: rp-arc 1150ms cubic-bezier(0.3, 0, 0.7, 1) both; }
+.rp-bubble { --b: min(52cqh, 24cqw, 150px); position: relative; translate: -50% -50%; display: grid; place-items: center; width: max-content; min-width: max(var(--b), 130px); height: var(--b); padding: 0; border: 0; background: none; cursor: pointer; animation: rp-hover 2400ms var(--ease-in-out) infinite; }
+.rp-bubble > i { position: absolute; left: 50%; top: 0; translate: -50% 0; width: var(--b); height: var(--b); border-radius: 50%; border: 4px solid var(--c-line); background: radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.95) 0 11%, transparent 12%), var(--run); box-shadow: inset calc(var(--b) * -0.08) calc(var(--b) * -0.08) 0 rgb(74 43 94 / 0.12), var(--sh-soft); }
+.rp-word { position: relative; min-width: 96px; padding: 0 var(--sp-4) 4px; border: 4px solid var(--c-line); border-radius: var(--r-md); background: var(--c-cream); box-shadow: 0 4px 0 rgb(74 43 94 / 0.18); font-family: var(--font-read); font-size: clamp(40px, 7cqw, 56px); line-height: 1.25; color: var(--c-ink); white-space: nowrap; text-align: center; animation: play-pop 320ms var(--ease-squish) both; }
+.rp-bubble.is-read .rp-word { background: var(--c-gold-glow); }
+.rp-word em { display: inline-block; font-style: normal; line-height: 1.08; padding: 0 3px 2px; margin-left: 2px; border-radius: var(--r-word); background: var(--c-gold-glow); box-shadow: 0 0 0 2px var(--c-gold-deep); }
+
+.rp-cards { list-style: none; margin: 0; padding: 0 4px 8px; flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.8cqw, 18px); width: min(100%, 860px); }
+.rp-card { display: grid; grid-template-rows: auto 56px; overflow: hidden; border: 4px solid var(--c-line); border-radius: var(--r-lg); background: var(--c-cloud); box-shadow: 0 6px 0 var(--c-lilac-300), var(--sh-soft); animation: play-in var(--dur-panel) calc(var(--i) * 70ms) var(--ease-out) both; transition: opacity var(--dur-panel) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
+.rp-pick, .rp-ear { border: 0; padding: 0; background: none; color: var(--c-ink); cursor: pointer; min-width: 0; }
+.rp-pick { height: clamp(84px, 17cqh, 116px); font-family: var(--font-read); font-size: clamp(38px, 7.2cqw, 54px); line-height: 1.1; padding-bottom: 4px; }
+.rp-card.is-long .rp-pick { font-size: clamp(29px, 5.2cqw, 42px); }
+.rp-pick:active { background: var(--c-wand-100); }
+.rp-ear { display: grid; place-items: center; background: var(--c-lilac-100); color: var(--c-wand); border-top: 3px solid var(--c-lilac-200); }
+.rp-ear svg { width: 32px; height: 32px; } .rp-ear:active { background: var(--c-lilac-200); }
+.rp-cards.is-resting .rp-card { background: var(--c-lilac-100); box-shadow: 0 6px 0 transparent, var(--sh-soft); } .rp-cards.is-resting .rp-pick { cursor: default; background: none; }
+.rp-cards.is-resting .rp-card.is-hit, .rp-card.is-hit { background: var(--c-gold-glow); border-color: var(--c-gold-deep); box-shadow: 0 6px 0 var(--c-gold-deep), var(--sh-soft); animation: play-pop 420ms var(--ease-squish); }
+.rp-card.is-hit .rp-ear { background: none; border-color: transparent; }
+.rp-card.is-shy { animation: rp-shy 700ms var(--ease-in-out); }
+.rp-card.is-hinted { background: var(--c-gold-glow); border-color: var(--c-gold-deep); box-shadow: 0 6px 0 var(--c-gold-deep); animation: play-call 1100ms var(--ease-in-out) infinite; }
+
+.rp-party { width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); }
+.rp-party .rp-light.is-on { animation: rp-twinkle 1500ms var(--ease-in-out) infinite alternate; } .rp-party .rp-light:nth-child(odd) { animation-delay: -750ms; }
+.rp-families { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+.rp-families > li { display: flex; justify-content: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3) calc(var(--sp-2) + 4px); border: 4px solid var(--c-line); border-radius: var(--r-lg); background: var(--run); box-shadow: var(--sh-soft); animation: play-in var(--dur-panel) calc(var(--i) * 120ms) var(--ease-out) both; }
+.rp-said { min-width: clamp(96px, 18cqw, 150px); min-height: 60px; padding: 0 var(--sp-3) 2px; border: 3px solid var(--c-line); border-radius: var(--r-md); background: var(--c-cream); cursor: pointer; font-family: var(--font-read); font-size: clamp(28px, 4.6cqw, 36px); line-height: 1.2; color: var(--c-ink); }
+.rp-said.is-heard { background: var(--c-gold-glow); border-color: var(--c-gold-deep); }
+
+/* ---- Silly Sentence Swap: the scene, a page of a storybook --------------------------------------------------------- */
+.sc { display: block; width: 100%; height: 100%; padding: 6px; background: var(--c-cream); border: 4px solid var(--c-line); border-radius: var(--r-lg); box-shadow: var(--sh-soft); }
+.sc-page { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 18px; background: var(--c-lilac-100); container-type: size; }
+.sc-ground { position: absolute; inset: 0; width: 100%; height: 100%; animation: sc-in var(--dur-panel) var(--ease-out) both; }
+.sc-pencil { position: absolute; inset: 0; margin: auto; width: 46cqmin; height: auto; overflow: visible; }
+.sc-stage { position: absolute; left: 50%; bottom: 0; width: 100cqmin; height: 100cqmin; translate: -50% 0; isolation: isolate; }
+.sc-place, .sc-who, .sc-did { position: absolute; translate: -50% -50%; display: block; }
+.sc-place { --e: 66cqmin; left: 46%; top: 66%; z-index: 1; animation: play-in var(--dur-panel) var(--ease-out) both; }
+.sc-who { --e: 44cqmin; left: 44%; top: 34%; z-index: 2; margin-top: var(--low, 0); animation: play-in var(--dur-panel) var(--ease-out) both; }
+.sc-place .play-pic, .sc-who .play-pic { filter: drop-shadow(0.9cqmin 0 0 #fff) drop-shadow(-0.9cqmin 0 0 #fff) drop-shadow(0 0.9cqmin 0 #fff) drop-shadow(0 -0.9cqmin 0 #fff) drop-shadow(0 1cqmin 1.2cqmin rgb(74 43 94 / 0.4)); }
+/* the action: a thought over who, with its little dots */
+.sc-did { --e: 22cqmin; left: 82%; top: 18%; z-index: 4; display: grid; place-items: center; width: 32cqmin; height: 32cqmin; background: var(--c-cream); border: max(2.500px, 1.200cqmin) solid var(--c-line); border-radius: 50%; animation: play-pop 420ms var(--ease-squish) both; }
+.sc-did::before, .sc-did::after { content: ''; position: absolute; border-radius: 50%; background: var(--c-cream); border: max(2px, 0.900cqmin) solid var(--c-line); }
+.sc-did::before { width: 6cqmin; height: 6cqmin; left: -3cqmin; bottom: -2cqmin; } .sc-did::after { width: 3.500cqmin; height: 3.500cqmin; left: -8cqmin; bottom: -5cqmin; }
+.sc.is-in .sc-who { z-index: 0; top: 33%; } .sc.is-in .sc-place { top: 68%; --e: 62cqmin; }
+.sc.is-on .sc-who { top: 29%; --e: 42cqmin; } .sc.is-on .sc-place { top: 70%; --e: 60cqmin; }
+.sc.is-lap .sc-place { top: 60%; --e: 80cqmin; } .sc.is-lap .sc-who { top: 56%; --e: 40cqmin; }
+.sc.is-front .sc-place { left: 46%; top: 52%; --e: 84cqmin; } .sc.is-front .sc-who { left: 36%; top: 74%; --e: 46cqmin; }
+.sc.is-hole .sc-place { top: 76%; --e: 72cqmin; } .sc.is-hole .sc-who { top: 70%; --e: 46cqmin; clip-path: inset(-20% -20% 16% -20%); }
+.sc-move { position: relative; display: block; transform-origin: 50% 92%; }
+.sc-fx { position: absolute; inset: 0; pointer-events: none; }
+
+.sc-move.is-once { animation-iteration-count: 1 !important; } .sc-move.is-once .sc-fx::before, .sc-move.is-once .sc-fx::after { animation-iteration-count: 1 !important; }
+.sc-fx-hop { animation: sc-hop 1150ms var(--ease-in-out) infinite; }
+.sc-fx-spin { animation: sc-spin 1500ms var(--ease-in-out) infinite; transform-origin: 50% 50%; }
+.sc-fx-squash { animation: sc-squash 1500ms var(--ease-in-out) infinite; }
+.sc-fx-tip { animation: sc-tip 1700ms var(--ease-in-out) infinite; }
+.sc-fx-wobble { animation: sc-wobble 1100ms var(--ease-in-out) infinite; }
+.sc-fx-shake { animation: sc-shake 900ms linear infinite; }
+.sc-fx-grow { animation: sc-grow 1800ms var(--ease-in-out) infinite; }
+.sc-fx-shrink { animation: sc-shrink 1800ms var(--ease-in-out) infinite; }
+.sc-fx-glow { animation: sc-glow 1500ms var(--ease-in-out) infinite; }
+.sc-fx-pop { animation: sc-popup 1300ms var(--ease-in-out) infinite; }
+.sc-fx-sleep { animation: sc-sleep 2200ms var(--ease-in-out) infinite; }
+.sc-fx-steam { animation: sc-wobble 2200ms var(--ease-in-out) infinite; }
+.sc-fx-sleep .sc-fx::before, .sc-fx-sleep .sc-fx::after { content: 'z'; position: absolute; right: -4%; top: -4%; font-family: var(--font-ui); font-weight: 600; font-size: 15cqmin; line-height: 1; color: var(--c-wand); -webkit-text-stroke: 1.600cqmin var(--c-cream); paint-order: stroke; animation: sc-zzz 2200ms var(--ease-out) infinite; }
+.sc-fx-sleep .sc-fx::after { font-size: 10cqmin; right: 8%; animation-delay: 700ms; }
+.sc-fx-steam .sc-fx::before, .sc-fx-steam .sc-fx::after { content: ''; position: absolute; left: 26%; bottom: 84%; width: 5cqmin; height: 13cqmin; border-radius: 50%; border: 1.600cqmin solid transparent; border-left-color: var(--c-cloud); animation: sc-zzz 1500ms var(--ease-out) infinite; }
+.sc-fx-steam .sc-fx::after { left: 58%; animation-delay: 500ms; }
+.sc-fx-glow .sc-fx::before { content: ''; position: absolute; inset: -14%; z-index: -1; border-radius: 50%; background: radial-gradient(circle, var(--c-cloud) 30%, transparent 70%); animation: sc-halo 1500ms var(--ease-in-out) infinite; }
+
+/* the screens around it */
+.ss { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(12px, 3cqh, 26px); }
+.ss-text { margin: 0; padding: 6px var(--sp-4); max-width: 100%; min-height: 84px; text-align: center; text-wrap: balance; background: var(--c-cream); border: 4px solid var(--c-line); border-radius: var(--r-lg); box-shadow: var(--sh-soft); transition: background-color var(--dur-panel) var(--ease-out); }
+.ss-text.is-gold { background: var(--c-gold-glow); border-color: var(--c-gold-deep); }
+.ss-word { min-width: 56px; min-height: 60px; padding: 0 8px 4px; border: 0; border-radius: var(--r-word); background: none; cursor: pointer; font-family: var(--font-read); font-size: clamp(40px, 6.6cqw, 54px); line-height: 1.15; color: var(--c-ink); transition: background-color var(--dur-fast) var(--ease-out); }
+.ss-word.is-heard { background: var(--c-gold-glow); }
+.ss-text.is-gold .ss-word.is-heard { background: var(--c-gold); }
+.ss-pics { list-style: none; margin: 0; padding: 0 4px; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.8cqw, 20px); }
+.ss-pics > li { display: grid; justify-items: center; animation: play-in var(--dur-panel) calc(var(--i) * 90ms) var(--ease-out) both; }
+.ss-pic { width: min(100%, 58cqh * 0.86); aspect-ratio: 0.86; padding: 0; border: 0; border-radius: var(--r-lg); background: none; cursor: pointer; box-shadow: 0 7px 0 var(--c-lilac-300); transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+.ss-pic:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--c-lilac-300); }
+.is-resting .ss-pic { cursor: default; box-shadow: none; transform: none; }
+.ss-pic.is-chosen { box-shadow: 0 0 0 7px var(--c-wand), 0 0 0 12px var(--c-wand-100), var(--sh-float); transform: translateY(-8px) scale(1.03); }
+.ss-pic.is-hinted { box-shadow: 0 0 0 7px var(--c-gold), 0 0 0 12px var(--c-gold-glow); animation: play-call 1100ms var(--ease-in-out) infinite; }
+
+.is-building { gap: clamp(10px, 2.4cqh, 22px); }
+.ss-make { display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 1.8cqh, 16px); width: 100%; flex: 1; min-height: 0; }
+.ss-make > .sc { flex: 1; min-height: 0; width: min(100%, 58cqh, 460px); }
+.ss-line { display: flex; align-items: center; justify-content: center; gap: var(--sp-4); width: 100%; min-height: 84px; padding: 4px var(--sp-3) 8px var(--sp-4); background: var(--c-cream); border: 4px solid var(--c-line); border-radius: var(--r-lg); box-shadow: var(--sh-soft); }
+.ss-grow { flex: 1; margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 0.32em; font-family: var(--font-read); font-size: clamp(30px, 5cqw, 42px); line-height: 1.15; color: var(--c-ink); }
+.ss-part { animation: play-pop 320ms var(--ease-squish) both; }
+.ss-gap { display: inline-block; height: 48px; width: 130px; border: 3px dashed var(--c-lilac-300); border-radius: var(--r-sm); background: var(--c-lilac-100); } .ss-gap.is-did { width: 100px; }
+.ss-racks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.6cqw, 18px); width: 100%; flex: none; }
+.ss-rack { list-style: none; margin: 0; padding: 8px; display: flex; flex-direction: column; justify-content: center; gap: 10px; border: 4px solid var(--c-line); border-radius: var(--r-lg); box-shadow: var(--sh-soft); }
+.ss-rack.is-who { background: var(--c-lemon-100); } .ss-rack.is-did { background: var(--c-mint-300); } .ss-rack.is-where { background: var(--c-sky-300); }
+.ss-rack.is-called { animation: play-call 1100ms var(--ease-in-out) infinite; border-color: var(--c-gold-deep); box-shadow: 0 0 0 5px var(--c-gold-glow); }
+.ss-tile { width: 100%; min-height: 58px; padding: 0 6px 3px; border: 3px solid var(--c-line); border-radius: var(--r-md); background: var(--c-cloud); box-shadow: 0 4px 0 rgb(74 43 94 / 0.24); cursor: pointer; font-family: var(--font-read); font-size: clamp(28px, 4.3cqw, 34px); line-height: 1.1; color: var(--c-ink); white-space: nowrap; }
+.ss-tile.is-picked { background: var(--c-wand-100); border-color: var(--c-wand); box-shadow: 0 4px 0 var(--c-wand), 0 0 0 3px var(--c-cloud); }
+.ss-tile.is-hinted { background: var(--c-gold-glow); border-color: var(--c-gold-deep); box-shadow: 0 4px 0 var(--c-gold-deep); animation: play-call 1100ms var(--ease-in-out) infinite; }
+
+.is-waiting > .sc { width: min(86%, 520px); height: 62cqh; } .is-waiting .sc-pencil g { animation: sc-write 1500ms var(--ease-in-out) infinite alternate; }
+.ss.is-waiting .ss-text { display: flex; align-items: center; justify-content: center; gap: var(--sp-3); min-width: 440px; min-height: 76px; } .ss.is-waiting .ss-gap { animation: sc-fade 1500ms var(--ease-in-out) infinite alternate; }
+.is-showing > .sc { width: min(100%, 88cqh); height: min(74cqh, 560px); animation: play-pop 460ms var(--ease-squish) both; box-shadow: 0 10px 0 var(--c-lilac-300), var(--sh-float); }
+.ss-caption { max-width: 100%; min-height: 72px; padding: 4px var(--sp-5) 8px; border: 4px solid var(--c-gold-deep); border-radius: var(--r-lg); background: var(--c-gold-glow); cursor: pointer; font-family: var(--font-read); font-size: clamp(32px, 5.6cqw, 46px); line-height: 1.2; color: var(--c-ink); text-align: center; animation: play-in var(--dur-panel) 200ms var(--ease-out) both; }
+
+.ss-book { position: relative; list-style: none; margin: 0; padding: 16px; width: min(100%, 92cqh, 720px); flex: 0 1 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 34px; background: linear-gradient(90deg, transparent calc(50% - 14px), rgb(74 43 94 / 0.14) 50%, transparent calc(50% + 14px)), var(--c-cream); border: 5px solid var(--c-line); border-radius: var(--r-lg); box-shadow: 0 0 0 7px var(--c-wand), 0 0 0 11px var(--c-line), 0 16px 0 8px rgb(74 43 94 / 0.22); }
+.ss-leaf { width: 100%; height: clamp(150px, 26cqh, 220px); padding: 0; border: 0; border-radius: var(--r-lg); background: none; cursor: pointer; animation: play-in var(--dur-panel) calc(200ms + var(--i, 0) * 120ms) var(--ease-out) both; }
+.ss-leaf.is-heard .sc { border-color: var(--c-gold-deep); box-shadow: 0 0 0 5px var(--c-gold-glow); }
+
+/* ---- Keyframes --------------------------------------------------------------------------------------------------- */
+@keyframes gw-peek { 0%, 55%, 100% { transform: none; } 25% { transform: translateY(-12px) rotate(-2deg); } }
+@keyframes gw-flip { from { opacity: 0; transform: rotateY(80deg) scale(0.9); } }
+@keyframes gw-ray { 0% { opacity: 0; transform: translateX(60px) scale(0.6); } 40% { opacity: 1; } 100% { opacity: 1; transform: translateX(min(39cqw, 235px)) scale(1); } }
+@keyframes rp-arc { 0% { transform: none; } 45% { transform: translateY(-17cqh) scale(0.94); } 82% { transform: translateY(16cqh); } 88% { transform: translateY(16cqh) scale(1.05, 0.94); } 100% { transform: none; } }
+@keyframes rp-hover { 0%, 100% { transform: translateY(4px); } 50% { transform: translateY(-7px); } }
+@keyframes rp-hit-l { 35% { transform: rotate(-30deg) translateX(-18px); } } @keyframes rp-hit-r { 35% { transform: rotate(30deg) translateX(18px); } }
+@keyframes rp-shy { 0%, 100% { transform: none; opacity: 1; } 20% { transform: rotate(-3deg); } 45% { transform: rotate(3deg); } 70% { transform: scale(0.95); opacity: 0.6; } }
+@keyframes rp-twinkle { from { transform: rotate(-5deg); filter: none; } to { transform: rotate(5deg) scale(1.06); } }
+@keyframes sc-write { from { transform: translateX(-44px); } } @keyframes sc-in { from { opacity: 0; } } @keyframes sc-fade { from { opacity: 0.45; } }
+@keyframes sc-hop { 0%, 72%, 100% { transform: none; } 12% { transform: scale(1.08, 0.9); } 36% { transform: translateY(-32%) scale(0.95, 1.07); } 58% { transform: scale(1.06, 0.94); } }
+@keyframes sc-spin { 0%, 12% { transform: none; } 80%, 100% { transform: rotate(360deg); } }
+@keyframes sc-squash { 0%, 70%, 100% { transform: none; } 30%, 45% { transform: scale(1.12, 0.8); } }
+@keyframes sc-tip { 0%, 80%, 100% { transform: none; } 30%, 50% { transform: rotate(-28deg) translateX(-8%); } }
+@keyframes sc-wobble { 0%, 100% { transform: none; } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+@keyframes sc-shake { 0%, 60%, 100% { transform: none; } 10%, 30%, 50% { transform: translateX(-5%); } 20%, 40% { transform: translateX(5%); } }
+@keyframes sc-grow { 0%, 85%, 100% { transform: none; } 40%, 60% { transform: scale(1.28); } }
+@keyframes sc-shrink { 0%, 85%, 100% { transform: none; } 40%, 60% { transform: scale(0.66); } }
+@keyframes sc-glow { 0%, 100% { transform: none; } 50% { transform: scale(1.07); } } @keyframes sc-halo { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+@keyframes sc-popup { 0%, 70%, 100% { transform: none; } 18% { transform: scale(0.88); } 38% { transform: translateY(-16%) scale(1.16); } }
+@keyframes sc-sleep { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(-14deg) scale(1.05, 0.95); } }
+@keyframes sc-zzz { 0% { opacity: 0; transform: translate(0, 40%); } 35% { opacity: 1; } 100% { opacity: 0; transform: translate(50%, -90%); } }
+
+/* without motion the ball changes sides and the scenes stand still: the bubble still says what who does */
+@media (prefers-reduced-motion: reduce) {
+  .rp-ball { transition: none; } .gw-ray { display: none; }
+  .play-screen .sc-fx::before, .play-screen .sc-fx::after { animation: none !important; }
+}

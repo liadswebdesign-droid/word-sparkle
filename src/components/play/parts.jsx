@@ -97,6 +97,9 @@ export function Tile({ t, class: cls = '', label = t, ...rest }) {
   );
 }
 
+/** A picture from the word lists (an emoji). It always stands on something: a card, a scene. */
+export const Pic = ({ pic, class: cls = '' }) => <span class={`play-pic ${cls}`} aria-hidden="true">{pic}</span>;
+
 /** The panel under the game: a round button, her tiles, the big done button; the note about a try floats above it. */
 export function Tray({ r, left, ready, onDone, children, drop = 'tray' }) {
   return (

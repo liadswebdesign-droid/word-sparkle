@@ -22,10 +22,41 @@ export const LINES = {
   party: {
     board: unicorn('Look at all the words we made!'),
     garden: unicorn('Our garden is in bloom!'),
+    guess: unicorn('We found all the secret words!'),
+    rhyme: unicorn('All the lights are on!'),
+    silly: unicorn('Look at our silly book!'),
   },
   start: {
     board: unicorn('Make a word. Start on the star!'),
     garden: unicorn("Let's grow a garden! Make a word."),
+    guess: unicorn('I pick a secret word. You guess it!'),
+    rhyme: unicorn('Tap the word that rhymes!'),
+    silly: unicorn('I make a silly sentence. You read it!'),
+  },
+
+  guess: {
+    find: unicorn('What is my word?'),
+    pick: unicorn('Now pick a word for me!'),
+    clues: unicorn('Tap clues for me. One, two or three!'),
+    thanks: unicorn('Ooh, I love your clues!'),
+    hintFirst: unicorn('It starts like this.'),
+    hintWord: unicorn('My word is...'),
+    hintPick: unicorn('Tap the picture you like!'),
+    hintClues: unicorn('These clues will help me!'),
+  },
+  rhyme: {
+    which: unicorn('Which word rhymes?'),
+    hintEnd: unicorn('Listen to the end of the word.'),
+    hintCard: unicorn('This one rhymes!'),
+  },
+  silly: {
+    read: unicorn('Read it. Which picture is it?'),
+    build: unicorn('Now you make one!'),
+    thanks: unicorn('Ooh, a silly one! Let me read it.'),
+    hintRead: unicorn("Let's read it together!"),
+    hintPic: unicorn('It is this one!'),
+    hintBuild: unicorn('Take one from each box!'),
+    hintParts: unicorn('Try these!'),
   },
 
   note: {
@@ -36,6 +67,9 @@ export const LINES = {
     touch: narrator('Touch a word on the board.'),
     short: narrator('Add one more tile.'),
     again: narrator('We have that flower! Try one more word.'),
+    other: narrator("That's a word too! Find the secret one."),
+    some: narrator('Some letters are right! They stay.'),
+    none: narrator("Let's try some other letters!"),
   },
 };
 

@@ -32,7 +32,7 @@ export const PLAYERS = {
 };
 
 /** One round against the friend, both at the same stage. Throws if it does not end or a move is refused. */
-export function playRound(game, { data, stage, seed, player, seen }) {
+export function playRound(game, { data, stage, seed, player = (state, ctx) => game.bot(state, 0, ctx), seen }) {
   const m = createMatch(game, { seed, data, seen, seats: [{ stage }, { stage, bot: true }] });
   const rng = createRng(`player:${seed}`);
   m.start();
@@ -43,4 +43,27 @@ export function playRound(game, { data, stage, seed, player, seen }) {
     if (!m.play(seat, move)) throw new Error(`${game.id}: refused ${JSON.stringify(move)} (stage ${stage}, seed ${seed})`);
   }
   return m;
+}
+
+/**
+ * The same round on two tablets that share nothing but the moves, each girl at her own stage, every move carried as text.
+ * player(game, state, seat, ctx) -> move. Returns both matches; throws if a move is refused or the two ever differ.
+ */
+export function playPair(game, { data, stages, seed, seen = [[], []], player = (g, state, seat, ctx) => g.bot(state, seat, ctx) }) {
+  const tablets = [0, 1].map((me) => createMatch(game, { seed: `${seed}:${me}`, data, seen: seen[me], seats: [0, 1].map((seat) => (seat === me ? { stage: stages[me] } : {})) }));
+  const carry = (from, move) => {
+    if (!move || !tablets[1 - from].receive(JSON.parse(JSON.stringify(move)))) throw new Error(`${game.id}: not carried ${JSON.stringify(move)} (seed ${seed})`);
+    if (JSON.stringify(tablets[0].state) !== JSON.stringify(tablets[1].state)) throw new Error(`${game.id}: the tablets differ (seed ${seed})`);
+  };
+  for (const me of [0, 1]) for (const move of tablets[me].start()) carry(me, move);
+  for (let n = 0; !tablets[0].over; n++) {
+    if (n > 200) throw new Error(`${game.id}: the round does not end (seed ${seed})`);
+    const seat = tablets[0].turn;
+    const t = tablets[seat];
+    const move = game.ready?.(t.state, seat, t.ctx(seat)) ?? player(game, t.state, seat, t.ctx(seat));
+    const full = t.play(seat, move);
+    if (!full) throw new Error(`${game.id}: refused ${JSON.stringify(move)} (seed ${seed})`);
+    carry(seat, full);
+  }
+  return tablets;
 }

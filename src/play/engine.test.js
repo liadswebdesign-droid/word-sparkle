@@ -78,15 +78,16 @@ describe('dict', () => {
 });
 
 describe('match', () => {
-  it('both seats deal, she starts, and the log replays to an equal state', () => {
+  it('both seats deal, the right seat starts, and the log replays to an equal state', () => {
     for (const game of PLAY_GAMES) {
       const m = createMatch(game, { seed: 7, data, seats: pair(3) });
       expect(m.turn).toBe(0);
       m.start();
       expect(m.log.map((x) => [x.n, x.seat, x.type])).toEqual([[0, 0, 'deal'], [1, 1, 'deal']]);
-      expect(m.turn).toBe(0);
+      const first = { guess: 1, silly: 1 }[game.id] ?? 0; // there the friend starts: it picks the first word, builds the first sentence
+      expect(m.turn).toBe(first);
       expect(replay(game, data, JSON.parse(JSON.stringify(m.log)))).toEqual(m.state);
-      expect(m.think()).toBe(null); // not the friend's turn
+      expect(m.think() === null).toBe(first === 0); // only on the friend's turn
     }
   });
   it('an illegal or out-of-turn move returns the same state object and is not logged', () => {
