@@ -18,3 +18,24 @@ const out = path.join(APP, 'src/gen/content.json');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, JSON.stringify({ items }, null, 2) + '\n');
 console.log(`content: tagged ${items.length} item(s), wrote`, path.relative(APP, out));
+
+// ---- game data for the word games: content/play/ -> src/gen/play.json ----
+import { buildPlay } from './play-lib.mjs';
+const rd = (f) => JSON.parse(fs.readFileSync(path.join(APP, 'content', f), 'utf8'));
+const built = buildPlay({
+  playDir: path.join(APP, 'content/play'),
+  stages: rd('stages.json').stages,
+  overrides: rd('word-overrides.json').overrides,
+  names: rd('names.json').names,
+  items,
+});
+if (built.errors.length) {
+  console.error(`play: ${built.errors.length} problem(s); nothing written:`);
+  for (const e of built.errors) console.error('  ' + e);
+  process.exit(1);
+}
+const playOut = path.join(APP, 'src/gen/play.json');
+fs.writeFileSync(playOut, JSON.stringify(built.play) + '\n');
+const { words, pictures, rhymes, gardens, parts } = built.play;
+console.log(`play: ${Object.keys(words).length} words, ${pictures.length} pictures, ${rhymes.length} rhymes, ${gardens.length} gardens, ` +
+  `${parts.who.length}/${parts.did.length}/${parts.where.length} parts, wrote`, path.relative(APP, playOut));

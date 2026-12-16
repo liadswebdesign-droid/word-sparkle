@@ -1,0 +1,241 @@
+# Words taken exactly as written: little words, numbers, colors, irregular verbs and plurals, uncountable nouns,
+# adjectives and adverbs. Words above the "--" line are the very common ones.
+# Little words
+a an and as at am be by do go he her him his if in is it its me my no of on or so to up us we you she the was for are
+but can did had has how now off our out she too two who why yes yet all any few new not one own say see use way
+then than them they this that what when with from into over also just much more most some such each very
+here there where were will your their about after again along also always among around away back been before
+below beside both down during even ever every first last next never often once only other still soon today
+under until upon while without already almost across against behind between inside outside through together
+because though maybe really too quite rather
+# Numbers
+one two three four five six seven eight nine ten eleven twelve twenty thirty forty fifty hundred
+first second third
+# Colors
+red blue green yellow orange pink purple brown black white gray grey gold silver tan
+# Adjectives and adverbs (no -er/-est)
+bad good best better worse worst fine fair fun real true new same different other another special
+hot wet dry sad mad glad ill sick well hurt  lost found hungry
+few many lots less least own half whole
+fast slow loud quiet soft hard easy gently softly loudly quickly slowly happily sadly
+alive asleep awake ready alone able afraid
+funny silly sunny rainy
+shiny sparkly glittery
+upset
+# Irregular verbs: base, -s, past, -ing, past participle
+am are is was were be been being
+run runs ran running
+sit sits sat sitting
+eat eats ate eaten eating
+see sees saw seen seeing
+go goes went gone going
+get gets got getting gotten
+give gives gave given giving
+take takes took taken taking
+make makes made making
+come comes came coming
+do does did done doing
+have has had having
+say says said saying
+tell tells told telling
+find finds found finding
+know knows knew known knowing
+think thinks thought thinking
+bring brings brought bringing
+buy buys bought buying
+catch catches caught catching
+teach teaches taught teaching
+begin begins began begun beginning
+blow blows blew blown blowing
+break breaks broke broken breaking
+build builds built building
+draw draws drew drawn drawing
+drink drinks drank  drinking
+drive drives drove driven driving
+fall falls fell fallen falling
+feel feels felt feeling
+fly flies flew flown flying
+forget forgets forgot forgotten forgetting
+grow grows grew grown growing
+hang hangs hung hanging
+hear hears heard hearing
+hide hides hid hidden hiding
+hits hitting
+hold holds held holding
+keep keeps kept keeping
+leave leaves left leaving
+let lets letting
+lose loses lost losing
+meet meets met meeting
+pay pays paid paying
+put puts putting
+read reads reading
+ride rides rode ridden riding
+ring rings rang rung ringing
+rise rises rose risen rising
+sell sells sold selling
+send sends sent sending
+set sets setting
+shake shakes shook shaken shaking
+shines shone shining
+sing sings sang sung singing
+sink sinks sank sunk sinking
+sleep sleeps slept sleeping
+slides slid sliding
+speak speaks spoke spoken speaking
+spend spends spent spending
+spins spun spinning
+stand stands stood standing
+steal steals stole stolen stealing
+sticks stuck sticking
+swim swims swam swum swimming
+swing swings swung swinging
+throw throws threw thrown throwing
+wake wakes woke woken waking
+wear wears wore worn wearing
+win wins won winning
+write writes wrote written writing
+bite bites bit bitten biting
+cut cuts cutting
+digs dug digging
+feed feeds fed feeding
+
+lay lays laid laying
+lead leads led leading
+lend lends lent lending
+light lights lit lighting
+shut shuts shutting
+sew sews sewed sewn
+tear tears tore torn tearing
+bend bends bent bending
+beat beats beaten beating
+burn burns burnt burning
+dream dreams dreamt
+cost costs
+hurt hurts hurting
+quit quits quitting
+split splits splitting
+spread spreads spreading
+bets
+chew chews chewed
+mean means meant meaning
+want wants wanted wanting
+deal deals dealt
+learn learns learnt
+
+# Irregular and uncountable nouns
+man men woman women child children foot feet tooth teeth mouse mice goose geese sheep fish deer ox oxen
+wolf wolves leaf leaves shelves  life lives wives loaf loaves calf calves half halves elf elves
+thief thieves scarves hoof hooves
+milk rice sugar salt water bread butter honey soup juice jam cheese corn snow rain wind ice mud dirt sand grass
+hair money music mail luck love hope fun help news time air fire  light dark noise paper cotton wool silk
+glass metal wood stone gold silver steel plastic rubber
+# Common nouns that do not take an ordinary plural, or that read better single
+home today tonight tomorrow yesterday sunshine moonlight daylight nighttime bedtime playtime lunchtime
+people pants jeans shorts pajamas scissors glasses clothes
+# Names of things that are used as one word
+mom dad mommy daddy mama papa grandma grandpa nana granny
+# Sounds and exclamations
+yes no wow oops hooray yay hello hi hey bye goodbye please thanks thank sorry okay yummy yuck yum ouch ahh
+bang boom pop zap zip buzz hiss splash splat crash thud thump tick tock ding beep honk toot quack moo oink
+meow woof roar chirp tweet peep cluck hoot
+# More little words and phrases-as-words
+let lets
+whose which whether
+either neither none nothing nobody everybody anybody somebody anything something everything everyone anyone someone
+# More adjectives
+beautiful wonderful colorful careful helpful playful cheerful joyful peaceful thankful thoughtful powerful wonderful
+terrible  lovely lonely friendly sleepy hungry angry silly empty busy
+dusty rusty bumpy lumpy bouncy flashy
+broken frozen golden wooden woolen
+young old new
+sleepy dreamy
+cloudy windy stormy foggy icy frosty snowy rainy sunny
+quiet loud
+alone
+# stage 1-4 plain words
+yak ox tax wax
+best next past fast last just must east soft left lost felt held kept sent went spent
+act cast gust mast
+brisk crisp damp fond glad glum grim plump swift vast
+fled sped swept wept slept crept sprang rang sang sank stung swung sung hung
+chalk stalk folk yolk
+stomp thump thud tick tock clang clank
+blank thin thick chilly chunky fluffy
+bless hush
+them than that this then thus with such much which
+plus
+else since those these twice quite whale while whine
+
+--
+# Verbs and forms (less common)
+dive dives diving
+tiptoe tiptoes tiptoed tiptoeing
+sweep sweeps swept sweeping
+creeps crept creeping
+kneel kneels knelt kneeling
+
+
+sting stings stung stinging
+stink stinks stank stunk stinking
+swell swells swelled
+weave weaves wove woven
+wind winds winding
+
+# Nouns less common
+oxen mice geese
+
+penny pennies nickel dime quarter dollar cent cents
+moose bison starfish jellyfish police snowman snowmen homework bull kid
+rainy windy cloudy snowy muddy sticky hairy furry bumpy lumpy crunchy juicy salty fuzzy lively lovely friendly
+huge great grand plain sunny shiny fluffy healthy tasty thirsty dizzy messy fancy jolly
+# nouns and words that take no plural
+frost dusk kelp zest west rust smog lint mist fund ninth width truth stuff staff jazz struck wives shelves dice
+sap odd fuzz shrink shrank shrunk
+chess brass moss mass cling clings clung clinging fling flings flung flinging string strings stringing
+far farther farthest mailman mailmen scarf peace creep creeps crept creeping
+hit hits hitting dig digs dug digging bet bets betting slide slides slid sliding spin spins spun spinning shine shines shone shining stick sticks stuck sticking celery
+# more people, places and things
+family parent parents lady fairy wizard mermaid alien monster wrist elbow shoulder heel ankle beard bedroom bathroom
+backyard stairs stew cocoa lemonade autumn season supper dessert
+remember borrow choose chooses chose chosen choosing decide decides decided deciding imagine imagines imagined
+pretend pretends pretended discover discovers discovered sneeze sneezes sneezed gallop galloped
+excited worried grumpy cranky spicy crispy shy
+wedge batch switch stitch sketch sport curl swirl whirl soil shove weight port ditch
+fog rag side art above son heart
+volcano volcanoes
+whiz
+cheered
+# Everyday words of stages 5-11 the first passes missed
+ago answer army artwork bacon bait bay bead beads bleed bleep bore bored breath breathe broad bubbly cable cause
+ceiling cell center charm chart cheap chief chord cinema claim claws clay clear clever climate clumsy cobweb collar
+comfy common court crazy crew crooked cruise curly curve cycle dairy daring dawn decorate delight design dew diamond
+diary dinosaur direct doorway dough dozen dryer eager earth easel echo eel eighty enemy energy engine enough enter
+equal erase error escape evening event exact example excuse exit expert extra eyebrow fable fail faith false fame
+fault favor fearless feast fern ferry fever fiddle fifteen fight figure final firm flavor fleece flight fluid foam
+folder forever forgive forward fourteen fourth fowl fraction freckle free freedom freight fright frighten front fuel
+funnel future garbage garlic gem genie ghost gigantic ginger gloomy glory goldfish gown graph grave greet groom
+ground group grumble guard guest guide guy habit hail halfway hammock harvest haul hawk hazel headband heal heap
+hearts herd hero heroes hiccup hobby hockey holiday homemade hoop hornet hotel howl human humor icicle ideal idle
+igloo indoor instead invent iron item ivy jaguar jay jeep jewel jewels juggle juggler jumper jury kayak keen ketchup
+kingdom knife knives ladle language large laundry lava lavender lawn layer leak lean leap leash leather legend level
+limb limit liquid loan locker loop lord loyal lug lunar magazine magical major manners maple master matter maybe
+mayor medicine medium member memory menu mermaids merry midnight milky million mineral minus mistake moat model
+modern moist moment mood moor motor mount movie muscle nature naughty naval navy nephew nerve nervous nibble niece
+ninety nor normal north novel oak oar oat oatmeal obey object offer office oil opposite orbit orchard order organ
+ought ounce outer oval owe owner pail pain palm panel panic pant part partner pastry patient pattern pause pavement
+pearl pedal perfume person photo phrase pill pint plaid platform pledge plenty plow plumber poem poet polar polite
+pollen pool popular possible potato potatoes pound powder power practice present private program project promise
+proof protect pudding pulley punch pupil pure question racer radar rail raise rapid ray rear recipe recycle reed
+relax remind remote repair repeat reply report result return reward rhyme ripple roam roast rocky roller roommate
+rooster root rotten route royal ruby ruin rumble saddle salmon salon sample sandy satin saucer scar scene science
+score scramble scratch screen scribble seam search seek seem senior sense seventy several shadow shallow shampoo
+shawl shelter sheriff shield should shown signal simple single sixteen sixty skew sleeve slippery smoke sneak sneaky
+soar soccer soda sofa solid soul south spare speech speed spinach spiral spoil sprinkle squirt stain statue steam
+strange straw student study stumble style subject subway suddenly suit suitcase sunlight super sure surf swallow
+swamp sword tablet tadpole tailor talent tangle tardy temple tender tennis thirteen thorn thousand thread throat
+timber title toad toaster toddler token tomato tomatoes total tough traffic tremble trial triangle trio tropical
+trouble tugboat tuna tunnel tutu unfair uniform unit unite universe unkind upper upstairs usual usually vacation
+vacuum vain vanilla vein video view visitor vitamin waist walnut walrus warn warrior weekend weird welcome whisker
+whiskers whom wicked wife willow windmill wisdom wobble wobbly woolly worry worth would wreath wrestle wrinkle wrong
+yacht yarn yoga youth zero zigzag zipper

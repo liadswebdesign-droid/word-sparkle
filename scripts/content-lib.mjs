@@ -22,7 +22,7 @@ function itemFiles(dir) {
   const out = [];
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
-    if (e.isDirectory()) out.push(...itemFiles(p));
+    if (e.isDirectory()) { if (e.name !== 'play') out.push(...itemFiles(p)); } // content/play holds the game data, not items
     else if (e.name.endsWith('.json')) out.push(p);
   }
   return out;
