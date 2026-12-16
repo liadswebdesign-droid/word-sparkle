@@ -4,14 +4,22 @@
 //                                    A sister visiting her shows here too, with a wave-bye button.
 //   <Doorbell fam />                 the host: her sister knocks. Ding-dong, her face, "Come in" or "Not now".
 //   <Knocking fam />                 the guest: a calm "knock, knock" while she waits, and a calm "maybe later" after.
+//   <PlayInvite fam />               a sister asks her to a word game (T5.4d): the game's picture, "Play" or "Not now". It stands
+//                                    where the doorbell does and only there: never in a quest, a round, the closet or the map.
+//   <Asking game sister />           the one who asked: her sister's face and the game while she waits (Back is the screen's)
 // Nothing here shows a clock, a count or anything of the sister's progress (BP-E, rule 7). Pictures first; every line
 // is also said out loud (lib/audio.js say: a recorded clip when there is one, else the device voice).
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { AvatarImg } from '../AvatarImg.jsx';
 import { Icon } from '../Icon.jsx';
 import { family } from '../../lib/family.js';
+import { useNav } from '../../lib/nav.js';
+import { profileStore } from '../../lib/store.js';
 import { say } from '../../lib/audio.js';
 import { play } from '../../lib/sfx.js';
+import { gameById } from '../../play/index.js';
+import { LINES } from '../../play/lines.js';
+import { VIEWS } from '../play/views.js';
 import '../../styles/family.css';
 
 export function SisterFace({ recipe, size = 72, lit = true, label }) {
@@ -90,6 +98,66 @@ export function Doorbell({ fam }) {
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+const GamePic = ({ id }) => {
+  const { Art, tint } = VIEWS[id];
+  return <span class="family-game" style={{ '--tint': tint }}><Art /></span>;
+};
+
+export function PlayInvite({ fam }) {
+  const nav = useNav();
+  const ask = fam.on && !fam.door.length ? fam.invites.find((x) => gameById(x.game)) : null; // the door comes first
+  const from = ask && profileStore(fam.profileId).get('learner') != null ? ask.kidId : null; // no stage yet: her first words come first
+  const line = ask && `${LINES.sister.invite.text} ${gameById(ask.game).title}!`;
+  useEffect(() => {
+    if (!from) return undefined;
+    play('sparkle');
+    const t = setTimeout(() => say(line), 600);
+    return () => clearTimeout(t);
+  }, [from, ask?.game]);
+  if (!from) return null;
+  const nick = nickOf(fam, from);
+  const yes = async () => {
+    if (!nav.timer.canStartNewItem()) { // her time for today is over: no round begins
+      family.answerAsk(from, 'no');
+      return nav.reset('rest', { profileId: fam.profileId });
+    }
+    if (!(await family.answerAsk(from, 'in'))) say(LINES.sister.later.text); // she has just taken it back
+    return undefined;
+  };
+  return (
+    <div class="family-scrim">
+      <div class="family-card play-invite" role="dialog" aria-label={`${nick} wants to play`}>
+        <button type="button" class="play-invite-hear" aria-label="Hear it" onClick={() => say(line)}>
+          <SisterFace recipe={recipeOf(fam, from)} size={150} />
+          <GamePic id={ask.game} />
+        </button>
+        <p class="family-line">{nick}</p>
+        <div class="family-actions">
+          <button type="button" class="family-btn is-no" aria-label="Not now" onClick={() => { say('Maybe later!'); family.answerAsk(from, 'no'); }}>
+            <Icon name="hand" size={44} /><span>Not now</span>
+          </button>
+          <button type="button" class="family-btn is-yes" aria-label="Play" onClick={yes}>
+            <Icon name="check" size={44} /><span>Play</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function Asking({ game, sister }) {
+  return (
+    <div class="family-card play-asking" role="status" aria-label={`Asking ${sister.nick}`}>
+      <div class="play-invite-hear">
+        <SisterFace recipe={sister.recipe} size={150} />
+        <GamePic id={game.id} />
+      </div>
+      <p class="family-line">{sister.nick}</p>
+      <span class="knock-dots" aria-hidden="true"><i /><i /><i /></span>
     </div>
   );
 }

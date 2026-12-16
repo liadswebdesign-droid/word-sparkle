@@ -26,10 +26,16 @@
 .is-n5 .play-game-name { font-size: clamp(22px, 2.2cqw, 30px); white-space: nowrap; }
 .play-partners { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--sp-5); width: 100%; }
 .play-partner { background: var(--c-lilac-100); padding: var(--sp-4) var(--sp-6) var(--sp-5); width: 100%; }
-.play-partner img { width: auto; height: 42cqh; }
+.play-partner > img { width: auto; height: 42cqh; }
 .play-partner-name { display: grid; place-items: center; min-height: 68px; padding: 0 var(--sp-5); border-radius: var(--r-pill); background: var(--c-wand); color: var(--c-on-action); box-shadow: 0 6px 0 var(--c-wand-deep); font-family: var(--font-ui); font-weight: 600; font-size: 26px; white-space: nowrap; }
 .play-partners .play-menu > li { flex-basis: 340px; }
 .play-wait { position: relative; }
+/* her sister's card beside the Unicorn's (T5.4d): the same size, her lit face in it; at the party a small one */
+.play-partners .play-menu { align-items: stretch; }
+.play-partner.is-sister .sister-face { margin: auto; }
+.play-second.is-sister { display: inline-flex; align-items: center; gap: var(--sp-3); }
+.play-asking { position: relative; }
+.play-later { position: relative; min-height: 64px; padding: 0 var(--sp-6); border: 0; border-radius: var(--r-pill); background: var(--c-cream); box-shadow: var(--sh-soft); cursor: pointer; font: 600 var(--fs-ui-lg) var(--font-ui); color: var(--c-wand-deep); }
 .play-ribbon {
   border: 4px solid var(--c-line); border-radius: var(--r-pill); background: var(--c-cream); cursor: pointer; min-height: 64px; padding: 4px var(--sp-6); box-shadow: var(--sh-soft);
   font-family: var(--font-ui); font-weight: 600; font-size: clamp(28px, 3.4cqw, 42px); line-height: 1.15; color: var(--c-wand-deep); text-align: center;

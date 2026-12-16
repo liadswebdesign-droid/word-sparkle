@@ -20,7 +20,7 @@ import { Face } from '../components/phone/Face.jsx';
 import { ThreadList, Chat } from '../components/phone/MessagesApp.jsx';
 import { QuestsApp } from '../components/phone/QuestsApp.jsx';
 import { FriendsApp } from '../components/phone/FriendsApp.jsx';
-import { Doorbell, Knocking } from '../components/family/Family.jsx';
+import { Doorbell, Knocking, PlayInvite } from '../components/family/Family.jsx';
 import { useFamily } from '../lib/family.js';
 import '../styles/phone.css';
 
@@ -48,6 +48,7 @@ export default function Phone() {
   const fam = useFamily(profileId, 'home');
   const [, bump] = useState(0); // a gift she sent changed her sparkles
   useEffect(() => { if (fam.out?.phase === 'in') nav.navigate('visit', { host: fam.out.host }); }, [fam.out?.phase]);
+  useEffect(() => { if (fam.match) nav.navigate('together'); }, [fam.match?.id]); // yes to a word game with her sister
   const [soon, setSoon] = useState(null);
   const [actor, setActor] = useState(null); // 'yay' | 'oops' for the friend beside the phone
   const actorTimer = useRef(0);
@@ -146,6 +147,7 @@ export default function Phone() {
           )}
         </div>
       </section>
+      <PlayInvite fam={fam} />
       <Doorbell fam={fam} />
       <Knocking fam={fam} />
     </main>

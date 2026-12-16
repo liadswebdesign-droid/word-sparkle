@@ -29,7 +29,7 @@ import { Stage } from '../components/room/Stage.jsx';
 import { Drawer } from '../components/room/Drawer.jsx';
 import { useRoom } from '../components/room/useRoom.js';
 import { GiftReveal } from '../components/rewards/GiftReveal.jsx';
-import { Doorbell, Knocking, SisterBadges } from '../components/family/Family.jsx';
+import { Doorbell, Knocking, PlayInvite, SisterBadges } from '../components/family/Family.jsx';
 import { family, useFamily } from '../lib/family.js';
 import '../styles/hub.css';
 
@@ -76,6 +76,8 @@ export default function Hub() {
   const [reveal, setReveal] = useState(null); // a sister's gift being unwrapped: { kind, id }
   // her room, for a visiting sister: once on start and whenever it is saved (lib/family.js waits a moment between)
   useEffect(() => { if (fam.ready) family.publishHome(r.room); }, [r.room, fam.ready]);
+  // she said yes to a word game with her sister: off to play
+  useEffect(() => { if (fam.match) nav.navigate('together'); }, [fam.match?.id]);
   // her sister let her in: off to the visit
   useEffect(() => { if (fam.out?.phase === 'in') nav.navigate('visit', { host: fam.out.host }); }, [fam.out?.phase]);
   const guests = useMemo(
@@ -161,6 +163,7 @@ export default function Hub() {
           </span>
         </div>
       )}
+      <PlayInvite fam={fam} />
       <Doorbell fam={fam} />
       <Knocking fam={fam} />
       {reveal && <GiftReveal gift={reveal} startOpen onDone={() => setReveal(null)} />}

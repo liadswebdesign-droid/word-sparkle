@@ -59,6 +59,32 @@ export const LINES = {
     hintParts: unicorn('Try these!'),
   },
 
+  // With her sister on the other tablet (T5.4d). start: the first line by game and seat (0 = the girl who asked)
+  sister: {
+    asking: narrator("Let's ask your sister!"),
+    later: narrator("Maybe later! Let's play."),
+    invite: narrator('Your sister wants to play!'),
+    here: narrator('Your sister is here! Play together?'), // at the party of a round with the Unicorn
+    friend: unicorn("I'm here! Let's finish it together!"), // her sister had to go: the Unicorn takes the seat
+    start: {
+      board: [narrator('Make a word. Start on the star!'), narrator('Your sister starts. Then you make a word!')],
+      garden: [narrator('Grow a garden together! Make a word.'), narrator('Grow a garden together! Your sister starts.')],
+      guess: [narrator('Your sister picks a secret word. You guess it!'), narrator('Pick a secret word for your sister!')],
+      rhyme: [narrator('Tap the word that rhymes!'), narrator('Your sister hits first. Then you hit!')],
+      silly: [narrator('Your sister makes a silly sentence. You read it!'), narrator('Make a silly sentence for your sister!')],
+    },
+    // what the Unicorn says of itself in a solo round, said of her sister
+    told: {
+      find: narrator('What is the secret word?'),
+      pick: narrator('Pick a word for your sister!'),
+      clues: narrator('Tap clues for your sister. One, two or three!'),
+      cluesSent: narrator('Those are good clues!'),
+      hintWord: narrator('The word is...'),
+      hintClues: narrator('These clues will help her!'),
+      bookSent: narrator('What a silly one! Your sister will read it.'),
+    },
+  },
+
   note: {
     word: narrator("I don't know that word. Try one more!"),
     star: narrator('Start on the star!'),
@@ -72,6 +98,14 @@ export const LINES = {
     none: narrator("Let's try some other letters!"),
   },
 };
+
+const { guess, silly, sister } = LINES;
+const TOLD = new Map([
+  [guess.find, sister.told.find], [guess.pick, sister.told.pick], [guess.clues, sister.told.clues], [guess.thanks, sister.told.cluesSent],
+  [guess.hintWord, sister.told.hintWord], [guess.hintClues, sister.told.hintClues], [silly.thanks, sister.told.bookSent],
+]);
+/** A line of a solo round as it is said when her sister sits there: the same, unless the Unicorn speaks of itself. */
+export const withSister = (line) => TOLD.get(line) ?? line;
 
 const flat = (x) => (x.text ? [x] : Object.values(x).flatMap(flat));
 /** [{ text, speaker }], each once. */

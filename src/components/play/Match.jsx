@@ -2,6 +2,10 @@
 // the friend's calm beat, speech, the hint button, the closing party. The game's own screen sits in the middle
 // (components/play/games/, contract in views.js); its rules are in src/play/.
 //
+// Her sister on the other tablet (T5.4d): `live` (lib/live-match.js) carries the moves and `sister` = { recipe, nick } stands
+// where the Unicorn does. Her turn takes as long as it takes: nothing nudges, counts or tells of it. When she has to go, the
+// Unicorn takes her seat at the next quiet moment and the round goes on from the same log.
+//
 // Kid-safety rules that live here: no clock anywhere; a try that does not work gets a soft sound and the narrator's short
 // note, and the Unicorn says nothing about it; the party is the same whoever has more points and names no winner.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -13,15 +17,13 @@ import { SpeakerIcon } from '../../games/GameFrame.jsx';
 import { hush, preloadVoice, sayAndWait, unlockAudio } from '../../lib/audio.js';
 import { play } from '../../lib/sfx.js';
 import { createMatch } from '../../play/match.js';
-import { LINES } from '../../play/lines.js';
+import { LINES, withSister } from '../../play/lines.js';
 import { PlayIcon } from './parts.jsx';
 
 const BASE = import.meta.env.BASE_URL;
 const BEAT_MS = 1200; // the friend thinks
 const SHOW_MS = 1900; // its word stays big at least this long
 const NOTE_MS = 4200;
-const ME = 0;
-const THEM = 1;
 const CHEERS = ['burst', 'confetti', 'wave', 'pop'];
 
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -30,8 +32,11 @@ const voiced = (x) => (typeof x === 'string' ? [x, { rate: 0.8 }] : [x.text, { s
 /** Says it and waits for the end, but never long: a device without a voice must not hold up the game. */
 const hear = (x) => Promise.race([sayAndWait(...voiced(x)), pause(1500 + 90 * voiced(x)[0].length)]);
 
-export function Match({ game, view, stage, data, seen, recipe, friend, onParty, onAgain, onBack }) {
+export function Match({ game, view, stage, data, seen, recipe, friend, live = null, sister = null, onParty, onAgain, onBack, offer = null }) {
+  const ME = live?.seat ?? 0;
+  const THEM = 1 - ME;
   const m = useMemo(() => {
+    if (live) return live.m;
     const made = createMatch(game, { seed: `${Date.now()}:${Math.random()}`, data, seen, seats: [{ stage }, { stage, bot: true }] });
     made.start();
     return made;
@@ -39,8 +44,11 @@ export function Match({ game, view, stage, data, seen, recipe, friend, onParty, 
   const [phase, setPhaseState] = useState(m.turn === THEM ? 'think' : 'mine'); // mine | cheer | think | watch | show | party
   const phaseNow = useRef(phase);
   const setPhase = (p) => { phaseNow.current = p; setPhaseState(p); };
-  const [line, setLine] = useState(LINES.start[game.id]); // the Unicorn's bubble
-  const again = useRef([LINES.start[game.id]]); // what "Hear it again" says
+  const start = live ? LINES.sister.start[game.id][ME] : LINES.start[game.id];
+  const [line, setLine] = useState(start); // the Unicorn's bubble
+  const again = useRef([start]); // what "Hear it again" says
+  const [together, setTogether] = useState(!!live); // her sister sits there (else the Unicorn)
+  const withHer = useRef(!!live);
   const [card, setCard] = useState(null); // the friend's word, big
   const [note, setNote] = useState(null);
   const [hint, setHint] = useState({ step: 0, tick: 0, of: null });
@@ -63,12 +71,13 @@ export function Match({ game, view, stage, data, seen, recipe, friend, onParty, 
   };
   /** The Unicorn's bubble. say: what is heard (her line); repeat: what the speaker button says later. */
   const speak = (l, say = [l], repeat = say) => {
-    setLine(l);
-    again.current = repeat.length ? repeat : [l];
-    return talk(...say);
+    const as = (x) => (withHer.current ? withSister(x) : x);
+    setLine(as(l));
+    again.current = (repeat.length ? repeat : [l]).map(as);
+    return talk(...say.map(as));
   };
   const move = (seat, mv) => {
-    const full = m.play(seat, mv);
+    const full = live && seat === ME ? live.play(mv) : m.play(seat, mv);
     if (full) redraw((n) => n + 1);
     return full;
   };
@@ -76,9 +85,16 @@ export function Match({ game, view, stage, data, seen, recipe, friend, onParty, 
   useEffect(() => {
     alive.current = true;
     const t = setTimeout(begin, 1100); // after "Play with Unicorn" has been said
+    const off = live?.onGone(() => phaseNow.current === 'mine' && !m.over && friendSits()); // any other moment: next() sees to it
     preloadVoice([...LINES.praise, LINES.yourTurn, LINES.hintTiles, LINES.hintPlace, LINES.party[game.id], ...Object.values(LINES[game.id] ?? {})]);
-    return () => { alive.current = false; clearTimeout(t); hush(); };
+    return () => { alive.current = false; clearTimeout(t); off?.(); hush(); };
   }, []);
+
+  const offered = !together && offer; // with her sister there, "Again" asks her
+  const partySaid = useRef(null);
+  useEffect(() => { // a sister came home: said once, after the party's own line, and not over a word she taps
+    if (phase === 'party' && offered) partySaid.current.then((whole) => whole && talk(LINES.sister.here));
+  }, [phase === 'party' && !!offered]);
 
   useEffect(() => {
     if (!note) return undefined;
@@ -88,20 +104,32 @@ export function Match({ game, view, stage, data, seen, recipe, friend, onParty, 
 
   /** The first turn. A friend who starts waits until it has said what the game is. */
   async function begin() {
-    const start = LINES.start[game.id];
+    if (left()) return next();
     if (m.turn === THEM) {
       await speak(start);
       if (alive.current) friendTurn();
-      return;
+      return undefined;
     }
     const say = [start, ...(view.turn?.({ state: m.state, me: ME }).say ?? [])];
     if (!talking.current) speak(start, say); // she may have begun already
+    return undefined;
+  }
+
+  /** Her sister had to go and nothing of hers waits to be shown. */
+  const left = () => withHer.current && live.gone && !m.over;
+  /** The Unicorn takes her seat. What she is in the middle of stays as it is, and so does what "Hear it again" says. */
+  function friendSits() {
+    live.friendSits();
+    withHer.current = false;
+    setTogether(false);
+    return speak(LINES.sister.friend, undefined, again.current);
   }
 
   /** After any move: the party, her turn, or the friend's. `same`: it was her turn already (she took new tiles). */
   function next(same = false) {
     if (!alive.current) return undefined;
     if (m.over) return party();
+    if (left()) return friendSits().then(() => next(same));
     if (m.turn === THEM) return friendTurn();
     const quiet = game.ready?.(m.state, ME, m.ctx(ME)); // nothing she holds fits: new tiles, without a word about it
     if (quiet && move(ME, quiet) && m.turn !== ME) return next();
@@ -116,10 +144,17 @@ export function Match({ game, view, stage, data, seen, recipe, friend, onParty, 
   async function friendTurn() {
     setPhase('think');
     setLine(null);
+    if (withHer.current) {
+      const moved = await live.next();
+      if (!alive.current) return undefined;
+      if (!moved) return next(); // she is gone
+      redraw((n) => n + 1);
+      return showTheirs();
+    }
     await pause(BEAT_MS);
-    if (!alive.current) return;
+    if (!alive.current) return undefined;
     move(THEM, m.think());
-    showTheirs();
+    return showTheirs();
   }
 
   /** The friend's move is in the state: watch it being made (if the game has something to see), then hear its word. */
@@ -145,7 +180,7 @@ export function Match({ game, view, stage, data, seen, recipe, friend, onParty, 
   function party() {
     setPhase('party');
     play('burst');
-    speak(LINES.party[game.id]);
+    partySaid.current = speak(LINES.party[game.id]);
     setPaid(onParty(m.state));
   }
 
@@ -205,6 +240,7 @@ export function Match({ game, view, stage, data, seen, recipe, friend, onParty, 
   };
   const { View, Backdrop, Badge, ownWords, Party: Made } = view;
   const isParty = phase === 'party';
+  const them = together ? sister.nick : friend.name;
   const hers = phase === 'mine' || phase === 'cheer';
   return (
     <div class={`play-root is-${phase}`} data-phase={phase} data-turn={isParty ? 'party' : hers ? 'me' : 'them'} onPointerDown={() => unlockAudio()}>
@@ -213,12 +249,14 @@ export function Match({ game, view, stage, data, seen, recipe, friend, onParty, 
 
       <aside class={`play-side is-them ${!hers && !isParty ? 'is-active' : ''}`}>
         {(line || phase === 'think') && !isParty && (
-          <button type="button" class="play-bubble" aria-label={line?.text ?? `${friend.name} is thinking`} onClick={() => line && talk(...again.current)}>
+          <button type="button" class="play-bubble" aria-label={line?.text ?? `${them} is thinking`} onClick={() => line && talk(...again.current)}>
             {line ? line.text : <Thinking size={64} />}
           </button>
         )}
         <div class="play-figure">
-          <img src={`${BASE}${friend.art}`} alt={friend.name} width="300" height="403" draggable={false} />
+          {together
+            ? <AvatarImg key="sister" recipe={sister.recipe} expr={isParty || phase === 'show' ? 'giggle' : 'happy'} size={300} blink title={sister.nick} />
+            : <img key="friend" src={`${BASE}${friend.art}`} alt={friend.name} width="300" height="403" draggable={false} />}
         </div>
         {!isParty && (
           <div class="play-helps">
@@ -233,7 +271,7 @@ export function Match({ game, view, stage, data, seen, recipe, friend, onParty, 
 
       <section class="play-mid" aria-label={game.title}>
         {isParty
-          ? <Party line={LINES.party[game.id]} made={ownWords || Made ? [] : state.made} say={r.say} paid={paid} onAgain={onAgain} onBack={onBack}>{Made && <Made state={state} r={r} />}</Party>
+          ? <Party line={LINES.party[game.id]} made={ownWords || Made ? [] : state.made} say={r.say} paid={paid} onAgain={() => onAgain(together)} onBack={onBack} offer={offered}>{Made && <Made state={state} r={r} />}</Party>
           : <View r={r} />}
         {card && (
           <div class="play-card" role="status">
@@ -253,8 +291,8 @@ export function Match({ game, view, stage, data, seen, recipe, friend, onParty, 
   );
 }
 
-/** The end of every round, the same for every round: what the two of them made, and two big buttons. */
-function Party({ line, made, say, paid, onAgain, onBack, children }) {
+/** The end of every round, the same for every round: what the two of them made, and two big buttons (offer: her sister's card, when she is home). */
+function Party({ line, made, say, paid, onAgain, onBack, offer, children }) {
   const [heard, setHeard] = useState(null);
   const words = [...new Set(made.map((x) => x.w))];
   const tap = (w) => {
@@ -277,6 +315,7 @@ function Party({ line, made, say, paid, onAgain, onBack, children }) {
       {children}
       <div class="play-choices">
         <button type="button" class="big-btn" onClick={onAgain}>{LINES.again.text}</button>
+        {offer}
         <button type="button" class="play-second" onClick={onBack}>{LINES.back.text}</button>
       </div>
     </div>
