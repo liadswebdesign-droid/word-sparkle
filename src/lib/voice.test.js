@@ -43,7 +43,7 @@ class FakeCtx {
 }
 
 let audio, voice, fetched, spoken;
-const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
+const flush = async () => { for (let i = 0; i < 24; i++) await Promise.resolve(); };
 
 beforeEach(async () => {
   vi.resetModules();
@@ -179,6 +179,30 @@ describe('playback', () => {
     spoken[0].onend();
     await p;
   });
+  it('a file that stalls is asked for again, and the recording still plays', async () => {
+    const ok = globalThis.fetch;
+    let n = 0;
+    globalThis.fetch = vi.fn((url) => (n++ ? ok(url) : new Promise(() => {}))); // the first request never answers
+    audio.say('Dog');
+    await vi.advanceTimersByTimeAsync(2600);
+    expect(n).toBe(2);
+    expect(ctx.sources.at(-1).started).toBe(1);
+    expect(spoken).toHaveLength(0);
+  });
+  it('a stalled file does not stay silent for good: the next tap plays it', async () => {
+    const ok = globalThis.fetch;
+    globalThis.fetch = vi.fn(() => new Promise(() => {}));
+    audio.say('Dog');
+    await vi.advanceTimersByTimeAsync(5100);
+    expect(spoken.map((s) => s.text)).toEqual(['Dog']); // this time the device voice says it
+    globalThis.fetch = ok;
+    const before = ctx.sources.length;
+    audio.say('Dog');
+    await flush();
+    await vi.advanceTimersByTimeAsync(5);
+    expect(ctx.sources.length).toBe(before + 1);
+    expect(spoken).toHaveLength(1);
+  });
 });
 
 describe('the generated index', () => {
@@ -191,5 +215,15 @@ describe('the generated index', () => {
       if (!real.lines[key]?.letters) missing.push(g);
     }
     expect(missing).toEqual([]);
+  });
+  it('every letter question says its question and its sound as recordings (games/HearPick.jsx)', async () => {
+    const real = (await vi.importActual('./voice-index.json')).default ?? realIndex;
+    if (!Object.keys(real.lines || {}).length) return;
+    const { items } = (await vi.importActual('../gen/content.json')).default;
+    const letters = items.filter((it) => it.game === 'hear-pick' && it.answer.length === 1);
+    expect(letters.length).toBeGreaterThan(0);
+    const said = (t) => real.lines[voiceKey(t)];
+    expect(said('Which one says')).toBeTruthy();
+    expect(letters.filter((it) => !said(it.say)).map((it) => it.id)).toEqual([]);
   });
 });

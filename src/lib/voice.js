@@ -23,6 +23,7 @@ const ORDER = ['narrator', 'unicorn', 'muddler', 'letters'];
 const LINES = INDEX.lines || {};
 const GAP_S = 0.12; // between the pieces of a composed line
 const LOAD_TIMEOUT_MS = 6000;
+const FETCH_TRY_MS = 2500; // one try at a file; a request that stalls is dropped and asked for once more
 
 const stats = { clips: 0, device: 0, misses: new Map() };
 const urlOf = (hash) => `${BASE}voice/${hash}.mp3`;
@@ -102,10 +103,20 @@ function remember(map, key, p, max) {
 function fetchBytes(url) {
   const have = bytes.get(url);
   if (have) return remember(bytes, url, have, BYTES_MAX);
-  return remember(bytes, url, fetch(url).then((r) => {
+  return remember(bytes, url, fetchOnce(url).catch(() => fetchOnce(url)), BYTES_MAX);
+}
+
+// A stalled request never settles by itself. Kept in the cache it would mute its line until the app is reopened (a
+// letter question with no sound, 2026-12-16), so each try has a limit and a failed file is forgotten (remember).
+function fetchOnce(url) {
+  const stop = new AbortController();
+  return withTimeout(fetch(url, { signal: stop.signal }).then((r) => {
     if (!r.ok) throw new Error(`voice ${r.status}`);
     return r.arrayBuffer();
-  }), BYTES_MAX);
+  }), FETCH_TRY_MS).catch((e) => {
+    stop.abort();
+    throw e;
+  });
 }
 
 function load(url, ctx) {

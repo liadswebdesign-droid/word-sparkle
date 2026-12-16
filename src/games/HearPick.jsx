@@ -20,6 +20,8 @@ export default function HearPick({ item, onResult, hint, onNext }) {
     item, onResult, hint, onNext,
     prompt: 'Which one says this?', // never print the word itself: she would match letters, not sounds
     sayPrompt: async (alive) => {
+      // a letter's sound goes out as one line with the question: both load first, so she never hears half a question
+      if (letter) return sayAndWait(`Which one says ${target}`);
       await sayAndWait('Which one says');
       if (alive()) await sayTarget(alive);
     },
