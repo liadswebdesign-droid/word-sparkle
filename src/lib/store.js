@@ -6,16 +6,30 @@
 //   ws:profile:<id>:<key>   one girl's own data: recipe, time, sparkles, and later the engine's history/learner state
 // Every read and write is guarded: private mode, a full quota or blocked storage must never crash the game; it then
 // runs from memory for the visit. Values are JSON; an unparsable value reads as the fallback.
+import { israelDate } from '../engine/days.js';
+
 const PREFIX = 'ws:';
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
+const TOP_STAGE = 11; // the last stage in content/stages.json (store.test.js checks it)
 
 /**
  * Migrations: MIGRATIONS[n] upgrades data at version n-1 to version n. Each gets the store and runs once, in order.
  * Version 0 is "nothing stored yet or a pre-versioning build"; there is no older data to convert, so 1 only stamps.
- * Add the next one as `2: (s) => { ... }` and bump SCHEMA_VERSION.
+ * Add the next one as `3: (s) => { ... }` and bump SCHEMA_VERSION.
  */
 export const MIGRATIONS = {
   1: () => {},
+  // 2026-12-16: reading was too easy. Every girl who already has a level moves up one stage, once, with a fresh level
+  // window; her words, reviews and sparkles stay. Players added later start from the Muddler's test, with no lift.
+  2: (s) => {
+    for (const k of s.keys()) {
+      if (!/^profile:[^:]+:learner$/.test(k)) continue;
+      const l = s.get(k);
+      if (l?.v !== 1 || !Number.isInteger(l.stage) || l.stage >= TOP_STAGE) continue;
+      const to = l.stage + 1;
+      s.set(k, { ...l, stage: to, recent: [], lastPassage: null, levelUps: [...(l.levelUps ?? []), { date: israelDate(Date.now()), to }] });
+    }
+  },
 };
 
 /** A store over any Storage-like backend ({getItem, setItem, removeItem, key, length}); tests pass a fake. */

@@ -192,7 +192,7 @@ export function createQuestRun({ quest, items, storage, stages, now = Date.now, 
       });
       history.onRecord(evt);
       paid = Number(rewards.onItemResult(storage, evt)?.sparkles) || 0;
-      // between decisions: she may have earned the next stage (95%+ first try over 20 items; learner.js)
+      // between decisions: she may have earned the next stage (90%+ first try over 20 items; learner.js)
       levelUp = learner.advanceIfReady?.() ?? null;
     }
     if (c.parts > 1 && c.part < c.parts - 1) {

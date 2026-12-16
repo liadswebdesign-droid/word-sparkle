@@ -6,7 +6,7 @@ export const KINDS = ['real', 'nonsense', 'heart', 'meaning'];
 export const REVIEW_OFFSETS = [1, 3, 7]; // days after the item was learned (BP-D: next day, ~3 days, ~1 week)
 export const ROLLING = 20; // first-try rate is measured over the last 20 items
 export const CONFIDENCE_BELOW = 0.75; // below this: prefer items she already knows
-export const ADVANCE_AT = 0.95; // at or above this over a full window: signal 'up'
+export const ADVANCE_AT = 0.9; // at or above this over a full window: signal 'up' (the target band is 80-90%, so 90%+ = too easy)
 export const WEAK_BELOW = 0.8; // a pattern under 80% first-try is weak (the 80-90% target band starts here)
 export const TAP_DOWN_RATIO = 1 / 3; // more than a third of a passage tapped -> 'down'
 // shortcut: a "passage" is any record with 3+ words; switch to an explicit kind if content needs 2-word passages.
@@ -101,7 +101,7 @@ export function createLearner({ storage, stages, now = Date.now }) {
     }
 
     // the level window counts only items at her CURRENT stage: a review of a lower-stage item (r.stage below hers)
-    // is easy by design and must not inflate the 95% that moves her up. No r.stage = counted.
+    // is easy by design and must not inflate the 90% that moves her up. No r.stage = counted.
     if (!Number.isInteger(r.stage) || r.stage >= state.stage) state.recent = [...state.recent, ok].slice(-ROLLING);
     const total = r.totalWords | 0;
     if (total >= PASSAGE_MIN_WORDS) state.lastPassage = { itemId, tapped: Math.max(0, r.tappedWords | 0), total, date };
@@ -117,7 +117,7 @@ export function createLearner({ storage, stages, now = Date.now }) {
   /** A pattern is mastered after first-try successes on two separate Israel-local days. */
   const isMastered = (pattern) => !!state.patterns[pattern]?.mastered;
 
-  /** 'down' | 'stay' | 'up'. down: the last passage had more than a third of its words tapped. up: 95%+ over 20 items. */
+  /** 'down' | 'stay' | 'up'. down: the last passage had more than a third of its words tapped. up: 90%+ over 20 items. */
   function levelSignal() {
     const lp = state.lastPassage;
     if (lp && lp.tapped / lp.total > TAP_DOWN_RATIO) return 'down';
@@ -127,7 +127,7 @@ export function createLearner({ storage, stages, now = Date.now }) {
   }
 
   /**
-   * advanceIfReady() -> { from, to } | null. If levelSignal() is 'up' (20 items at her stage, 95%+ first try), moves her
+   * advanceIfReady() -> { from, to } | null. If levelSignal() is 'up' (20 items at her stage, 90%+ first try), moves her
    * up one stage (setStage clears the window, so it fires once per 20 fresh items), logs { date, to } in
    * state.levelUps for the parent area and returns the move. Otherwise null. Call it BETWEEN items, never mid-item:
    * lib/session.js finish() does, and the escape-room quest steps may call it after a step too. Show the child no

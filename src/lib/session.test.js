@@ -56,6 +56,21 @@ describe('session pool', () => {
   });
 });
 
+describe('session in a map place', () => {
+  it('plays the place’s games at her stage, then every game once those hold nothing new there', () => {
+    const it1 = (id, game, stage) => ({ id, game, stage, zone: stage, kind: 'real', text: id });
+    const bank = [it1('r1', 'riddle', 1), it1('r2', 'riddle', 2), it1('p1', 'read-pick', 1), it1('p2', 'read-pick', 2), it1('p3', 'read-pick', 3)];
+    const s = createSession({ items: bank, storage: memStorage(), stages, timer: fakeTimer(), games: ['riddle'], now: () => NOON });
+    s.startAt(2);
+    expect(s.pool().map((it) => it.id)).toEqual(['r1', 'r2']);
+    const n = s.next();
+    expect(n.item.id).toBe('r2'); // her own stage first
+    s.finish(n.item, easy);
+    expect(s.pool().map((it) => it.id)).toEqual(['r1', 'r2', 'p1', 'p2']); // p3 is above her stage
+    expect(s.next().item.id).toBe('p2'); // not the easy riddle
+  });
+});
+
 describe('session record', () => {
   it('records through the learner into the daily history', () => {
     const { s } = make();

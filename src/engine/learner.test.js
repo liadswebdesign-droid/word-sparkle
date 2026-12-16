@@ -123,7 +123,7 @@ describe('level signal', () => {
     L.setStage(2);
     expect(L.levelSignal()).toBe('stay');
   });
-  it("'up' and advance after 20 items at 95%+ first try", () => {
+  it("'up' and advance after 20 items at 90%+ first try", () => {
     const L = createLearner({ storage: memStorage(), stages, now: () => NOON });
     for (let i = 0; i < 19; i++) L.record('w' + i, ok);
     expect(L.levelSignal()).toBe('stay');
@@ -162,12 +162,16 @@ describe('advanceIfReady', () => {
     run(L, 15, ok, 2);
     expect(L.advanceIfReady()).toEqual({ from: 2, to: 3 });
   });
-  it('two misses in 20 (90%) is under 95%: no level-up', () => {
-    const L = createLearner({ storage: memStorage(), stages, now: () => NOON });
-    L.setStage(1);
-    run(L, 18, ok, 1);
-    run(L, 2, miss, 1);
-    expect(L.advanceIfReady()).toBeNull();
+  it('two misses in 20 (90%) moves her up; three (85%) does not', () => {
+    const play = (misses) => {
+      const L = createLearner({ storage: memStorage(), stages, now: () => NOON });
+      L.setStage(1);
+      run(L, 20 - misses, ok, 1);
+      run(L, misses, miss, 1);
+      return L.advanceIfReady();
+    };
+    expect(play(2)).toEqual({ from: 1, to: 2 });
+    expect(play(3)).toBeNull();
   });
   it('never past the last stage', () => {
     const L = createLearner({ storage: memStorage(), stages, now: () => NOON });
