@@ -17,6 +17,9 @@
 //                             while the sister's "come in" pass exists (knocks below). The room's girl may remove a guest.
 //   knocks/{hostKid}/{guestKid}   {t, ans?}  the guest knocks (creates it, no ans); the host answers ans 'in' (the pass
 //                             for the whole visit) or 'no'; either girl removes it. Both sides arm onDisconnect removes.
+//   matches/{hostKid}/{guestKid}  {game, t, ans?, moves?: {n: move}}  a word game together (T5.4d): the host asks (creates
+//                             {game, t}), the guest answers ans 'in' or 'no', then both append their own moves (MATCH_MOVES
+//                             below), never edited. Either girl removes it; both sides arm onDisconnect removes.
 //   gifts/{toKid}/{pushId}    {from, itemId, ts}
 //   msgs/{toKid}/{pushId}     {from, phraseId?, stickerId?, ts} (at least one of the two)
 //   progress/{kidId}/{date}/{uid}  the daily record (engine/history.js), one copy per device; parent devices only read
@@ -48,6 +51,69 @@ export const STAGE_MAX = stagesJson.stages.length - 1;
 // Room-unit bounds for homes and presence: generous enough for any room size lib/room.js may use (3x wide and more).
 export const COORD_MAX = 10000;
 export const HOME_MAX_ITEMS = 100;
+
+// ---- the moves of a match (T5.4d) ---------------------------------------------------------------------------------------
+// What each word game may send, field by field (the moves themselves: src/play/<game>.js). The rules are built from this
+// table and moveFrom() reads a move back with it, so a new move type or field is added here and nowhere else (then
+// `npm run rules` and a rules deploy). No text of hers, no stage: a tile is 1-4 small letters, an id is id-shaped, a
+// place is a small whole number.
+//   { re, max? } a string   { int: [lo, hi] }   { list: kind, min, max }   { row: [kind, ...] } exactly these   { of: { field: kind } }
+export const MOVES_MAX = 200; // the longest round is 14 moves; the rest is room for new tiles on the board, which are free
+const at = (max) => ({ int: [0, max - 1] });
+const TILE = { re: /^[a-z]{1,4}$/ };
+const DICE = at(2 ** 31);
+const idList = (max) => ({ re: /^[a-z0-9]{2,4}(\.[a-z0-9]{2,4})*$/, max });
+export const MATCH_MOVES = Object.freeze({
+  board: {
+    deal: { rack: { list: TILE, min: 6, max: 6 } },
+    play: { at: { list: { row: [at(6), at(49)] }, min: 1, max: 6 }, draw: { list: TILE, min: 1, max: 6 } },
+    swap: { draw: { list: TILE, min: 6, max: 6 } },
+    pass: {},
+  },
+  garden: {
+    deal: { ids: { list: { re: /^[a-z0-9]{2,4}$/ }, min: 1, max: 130 }, r: DICE },
+    grow: { use: { list: at(8), min: 1, max: 8 } },
+  },
+  guess: {
+    deal: { pool: { list: { of: { w: { re: /^[a-z]{2,8}$/ }, t: { re: /^[a-z]{1,4}(-[a-z]{1,4}){7}$/ } } }, min: 1, max: 8 }, r: DICE },
+    clue: { card: at(3), send: { list: at(6), min: 1, max: 3 } },
+    fill: { use: { list: at(8), min: 1, max: 8 } },
+  },
+  rhyme: {
+    deal: { ids: idList(900), f: at(1000), r: DICE },
+    hit: { card: at(4) },
+  },
+  silly: {
+    deal: { who: idList(300), did: idList(300), where: idList(300), f: { row: [at(1000), at(1000), at(1000)] }, r: DICE },
+    build: { who: at(3), did: at(3), where: at(3) },
+    read: { pic: at(3) },
+  },
+});
+
+/** A list as the database gives it back (an array, or an object with the keys 0, 1, 2 ...) -> an array, or null. */
+export function listFrom(v) {
+  if (!v || typeof v !== 'object') return null;
+  const out = Array.from({ length: Object.keys(v).length }, (_, i) => v[i]);
+  return out.some((x) => x == null) ? null : out;
+}
+function valueFrom(kind, v) {
+  if (kind.list || kind.row) {
+    const list = listFrom(v)?.map((x, i) => valueFrom(kind.list ?? kind.row[i] ?? {}, x));
+    return list && !list.includes(null) && (!kind.row || list.length === kind.row.length) ? list : null;
+  }
+  if (kind.of) return fieldsFrom(kind.of, v);
+  return typeof v === (kind.re ? 'string' : 'number') ? v : null;
+}
+function fieldsFrom(fields, v) {
+  const out = Object.entries(fields).map(([k, kind]) => [k, valueFrom(kind, v?.[k])]);
+  return out.some(([, x]) => x === null) ? null : Object.fromEntries(out);
+}
+/** A move read from the database -> the very object the other tablet played (same fields, same order), or null. */
+export function moveFrom(game, v) {
+  const fields = MATCH_MOVES[game]?.[v?.type];
+  const own = fields && fieldsFrom(fields, v);
+  return own ? { type: v.type, ...own, n: v.n, seat: v.seat } : null;
+}
 
 /** The allow-lists the rules enforce (exported so the tests and the client check against the same thing). */
 export function allowLists() {
@@ -101,6 +167,70 @@ const keyOneOf = (key, list) => {
   oneOf(list); // same id checks
   return `${key}.matches(/^(${list.map(esc).join('|')})$/)`;
 };
+
+/** The keys 0 .. max-1 of a list. */
+const placeRe = (max) => {
+  if (max <= 10) return `/^[0-${max - 1}]$/`;
+  if (max < 110 || max > 200 || max % 10) throw new Error(`live-schema: a list of ${max}`);
+  return `/^([1-9]?[0-9]|1[0-${max / 10 - 11}][0-9])$/`;
+};
+const keys = (n) => `[${Array.from({ length: n }, (_, i) => `'${i}'`).join(', ')}]`;
+/** What a value of this kind must be, without what is inside it. */
+const kindIs = (k) => {
+  if (k.re) return re(k.re) + (k.max ? ` && newData.val().length <= ${k.max}` : '');
+  if (k.int) return int(...k.int);
+  return `newData.hasChildren(${k.of ? `[${Object.keys(k.of).map((f) => `'${f}'`).join(', ')}]` : keys(k.row?.length ?? k.min)})`;
+};
+const kindKey = (k) => JSON.stringify(k, (_, v) => (v instanceof RegExp ? String(v) : v));
+/**
+ * The rule of one place in a move. uses = [{ game, type, kind }]: the moves that have something there; up = how far the move
+ * is above it. Where several moves share a field name, each is held to its own kind.
+ */
+function placeRule(uses, up) {
+  const move = `newData${'.parent()'.repeat(up)}`;
+  const kinds = [...new Set(uses.map((u) => kindKey(u.kind)))];
+  const is = kinds.map((k) => {
+    const own = uses.filter((u) => kindKey(u.kind) === k);
+    const who = own.map((u) => `(${move}.child('type').val() === '${u.type}' && ${move}.parent().parent().child('game').val() === '${u.game}')`).join(' || ');
+    return up > 1 && kinds.length === 1 ? kindIs(own[0].kind) : `((${who}) && ${kindIs(own[0].kind)})`;
+  });
+  const inside = {};
+  const lists = uses.flatMap((u) => (u.kind.list ? [{ ...u, kind: u.kind.list, max: u.kind.max }] : (u.kind.row ?? []).map((kind, i) => ({ ...u, kind, i, max: u.kind.row.length }))));
+  if (lists.some((u) => u.i !== undefined)) lists.forEach((u) => { inside[u.i] = placeRule([u], up + 1); }); // a row: every place has its own kind
+  else if (lists.length) {
+    const rule = placeRule(lists, up + 1);
+    inside.$i = { ...rule, '.validate': `$i.matches(${placeRe(Math.max(...lists.map((u) => u.max)))}) && ${rule['.validate']}` };
+  }
+  const fields = uses.flatMap((u) => Object.entries(u.kind.of ?? {}).map(([f, kind]) => ({ ...u, f, kind })));
+  for (const f of new Set(fields.map((u) => u.f))) inside[f] = placeRule(fields.filter((u) => u.f === f), up + 1);
+  return { '.validate': is.join(' || '), ...inside, ...(Object.keys(inside).length && !inside.$i ? NO_OTHER : {}) };
+}
+
+/** matches/{host}/{guest}/moves: appended in order, each by the girl whose seat it is, never touched again. */
+function movesRule() {
+  const all = Object.entries(MATCH_MOVES).flatMap(([game, types]) => Object.entries(types).map(([type, fields]) => ({ game, type, fields })));
+  const names = [...new Set(all.flatMap((m) => Object.keys(m.fields)))];
+  const match = 'data.parent().parent()';
+  return {
+    $n: {
+      '.write': [
+        '!data.exists() && newData.exists()',
+        `${match}.child('ans').val() === 'in'`,
+        "($n === '0' || data.parent().child((newData.child('n').val() - 1) + '').exists())",
+        `((newData.child('seat').val() === 0 && ${OWNS('$hostKid')}) || (newData.child('seat').val() === 1 && ${OWNS('$guestKid')}))`,
+      ].join(' && '),
+      '.validate': `$n.matches(${placeRe(MOVES_MAX)}) && newData.hasChildren(['n', 'seat', 'type']) && (${all.map(({ game, type, fields }) => {
+        const need = Object.keys(fields);
+        return `(newData.child('type').val() === '${type}' && newData.parent().parent().child('game').val() === '${game}'${need.length ? ` && newData.hasChildren([${need.map((f) => `'${f}'`).join(', ')}])` : ''})`;
+      }).join(' || ')})`,
+      n: { '.validate': "newData.isNumber() && newData.val() + '' === $n" },
+      seat: { '.validate': 'newData.val() === 0 || newData.val() === 1' },
+      type: { '.validate': 'newData.isString()' }, // which ones: see above
+      ...Object.fromEntries(names.map((f) => [f, placeRule(all.filter((m) => m.fields[f]).map(({ game, type, fields }) => ({ game, type, kind: fields[f] })), 1)])),
+      ...NO_OTHER,
+    },
+  };
+}
 
 function recipeRule(L) {
   return {
@@ -269,6 +399,29 @@ export function buildRules(L = allowLists()) {
                   '.write': `${OWNS('$hostKid')} && data.parent().exists() && newData.exists()`,
                   '.validate': "newData.val() === 'in' || newData.val() === 'no'",
                 },
+                ...NO_OTHER,
+              },
+            },
+          },
+          matches: {
+            $hostKid: {
+              $guestKid: {
+                // The two girls' devices and nobody else. Nothing is granted above: nobody can list who plays with whom.
+                '.read': `${OWNS('$hostKid')} || ${OWNS('$guestKid')}`,
+                // The host asks (a new match, with no answer and no moves yet); either girl ends it. A parent may clean up.
+                '.write': [
+                  `(${OWNS('$hostKid')} && $guestKid !== $hostKid && !data.exists() && newData.exists() && !newData.hasChild('ans') && !newData.hasChild('moves') && ${kidExists('$guestKid')})`,
+                  `(!newData.exists() && (${OWNS('$hostKid')} || ${OWNS('$guestKid')} || ${PARENT}))`,
+                ].join(' || '),
+                '.validate': "newData.hasChildren(['game', 't'])",
+                game: { '.validate': oneOf(Object.keys(MATCH_MOVES)) },
+                t: { '.validate': TS },
+                // only the guest answers, once
+                ans: {
+                  '.write': `${OWNS('$guestKid')} && data.parent().exists() && !data.exists() && newData.exists()`,
+                  '.validate': "newData.val() === 'in' || newData.val() === 'no'",
+                },
+                moves: movesRule(),
                 ...NO_OTHER,
               },
             },

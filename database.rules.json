@@ -266,6 +266,139 @@
             }
           }
         },
+        "matches": {
+          "$hostKid": {
+            "$guestKid": {
+              ".read": "(auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($hostKid).exists()) || (auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($guestKid).exists())",
+              ".write": "((auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($hostKid).exists()) && $guestKid !== $hostKid && !data.exists() && newData.exists() && !newData.hasChild('ans') && !newData.hasChild('moves') && root.child('families').child($fid).child('kids').child($guestKid).exists()) || (!newData.exists() && ((auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($hostKid).exists()) || (auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($guestKid).exists()) || (auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('role').val() === 'parent')))",
+              ".validate": "newData.hasChildren(['game', 't'])",
+              "game": {
+                ".validate": "newData.isString() && newData.val().matches(/^(board|garden|guess|rhyme|silly)$/)"
+              },
+              "t": {
+                ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() >= now - 300000"
+              },
+              "ans": {
+                ".write": "(auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($guestKid).exists()) && data.parent().exists() && !data.exists() && newData.exists()",
+                ".validate": "newData.val() === 'in' || newData.val() === 'no'"
+              },
+              "moves": {
+                "$n": {
+                  ".write": "!data.exists() && newData.exists() && data.parent().parent().child('ans').val() === 'in' && ($n === '0' || data.parent().child((newData.child('n').val() - 1) + '').exists()) && ((newData.child('seat').val() === 0 && (auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($hostKid).exists())) || (newData.child('seat').val() === 1 && (auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($guestKid).exists())))",
+                  ".validate": "$n.matches(/^([1-9]?[0-9]|1[0-9][0-9])$/) && newData.hasChildren(['n', 'seat', 'type']) && ((newData.child('type').val() === 'deal' && newData.parent().parent().child('game').val() === 'board' && newData.hasChildren(['rack'])) || (newData.child('type').val() === 'play' && newData.parent().parent().child('game').val() === 'board' && newData.hasChildren(['at', 'draw'])) || (newData.child('type').val() === 'swap' && newData.parent().parent().child('game').val() === 'board' && newData.hasChildren(['draw'])) || (newData.child('type').val() === 'pass' && newData.parent().parent().child('game').val() === 'board') || (newData.child('type').val() === 'deal' && newData.parent().parent().child('game').val() === 'garden' && newData.hasChildren(['ids', 'r'])) || (newData.child('type').val() === 'grow' && newData.parent().parent().child('game').val() === 'garden' && newData.hasChildren(['use'])) || (newData.child('type').val() === 'deal' && newData.parent().parent().child('game').val() === 'guess' && newData.hasChildren(['pool', 'r'])) || (newData.child('type').val() === 'clue' && newData.parent().parent().child('game').val() === 'guess' && newData.hasChildren(['card', 'send'])) || (newData.child('type').val() === 'fill' && newData.parent().parent().child('game').val() === 'guess' && newData.hasChildren(['use'])) || (newData.child('type').val() === 'deal' && newData.parent().parent().child('game').val() === 'rhyme' && newData.hasChildren(['ids', 'f', 'r'])) || (newData.child('type').val() === 'hit' && newData.parent().parent().child('game').val() === 'rhyme' && newData.hasChildren(['card'])) || (newData.child('type').val() === 'deal' && newData.parent().parent().child('game').val() === 'silly' && newData.hasChildren(['who', 'did', 'where', 'f', 'r'])) || (newData.child('type').val() === 'build' && newData.parent().parent().child('game').val() === 'silly' && newData.hasChildren(['who', 'did', 'where'])) || (newData.child('type').val() === 'read' && newData.parent().parent().child('game').val() === 'silly' && newData.hasChildren(['pic'])))",
+                  "n": {
+                    ".validate": "newData.isNumber() && newData.val() + '' === $n"
+                  },
+                  "seat": {
+                    ".validate": "newData.val() === 0 || newData.val() === 1"
+                  },
+                  "type": {
+                    ".validate": "newData.isString()"
+                  },
+                  "rack": {
+                    ".validate": "(((newData.parent().child('type').val() === 'deal' && newData.parent().parent().parent().child('game').val() === 'board')) && newData.hasChildren(['0', '1', '2', '3', '4', '5']))",
+                    "$i": {
+                      ".validate": "$i.matches(/^[0-5]$/) && newData.isString() && newData.val().matches(/^[a-z]{1,4}$/)"
+                    }
+                  },
+                  "at": {
+                    ".validate": "(((newData.parent().child('type').val() === 'play' && newData.parent().parent().parent().child('game').val() === 'board')) && newData.hasChildren(['0']))",
+                    "$i": {
+                      "0": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5 && newData.val() % 1 === 0"
+                      },
+                      "1": {
+                        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 48 && newData.val() % 1 === 0"
+                      },
+                      ".validate": "$i.matches(/^[0-5]$/) && newData.hasChildren(['0', '1'])",
+                      "$other": {
+                        ".validate": false
+                      }
+                    }
+                  },
+                  "draw": {
+                    ".validate": "(((newData.parent().child('type').val() === 'play' && newData.parent().parent().parent().child('game').val() === 'board')) && newData.hasChildren(['0'])) || (((newData.parent().child('type').val() === 'swap' && newData.parent().parent().parent().child('game').val() === 'board')) && newData.hasChildren(['0', '1', '2', '3', '4', '5']))",
+                    "$i": {
+                      ".validate": "$i.matches(/^[0-5]$/) && newData.isString() && newData.val().matches(/^[a-z]{1,4}$/)"
+                    }
+                  },
+                  "ids": {
+                    ".validate": "(((newData.parent().child('type').val() === 'deal' && newData.parent().parent().parent().child('game').val() === 'garden')) && newData.hasChildren(['0'])) || (((newData.parent().child('type').val() === 'deal' && newData.parent().parent().parent().child('game').val() === 'rhyme')) && newData.isString() && newData.val().matches(/^[a-z0-9]{2,4}(\\.[a-z0-9]{2,4})*$/) && newData.val().length <= 900)",
+                    "$i": {
+                      ".validate": "$i.matches(/^([1-9]?[0-9]|1[0-2][0-9])$/) && newData.isString() && newData.val().matches(/^[a-z0-9]{2,4}$/)"
+                    }
+                  },
+                  "r": {
+                    ".validate": "(((newData.parent().child('type').val() === 'deal' && newData.parent().parent().parent().child('game').val() === 'garden') || (newData.parent().child('type').val() === 'deal' && newData.parent().parent().parent().child('game').val() === 'guess') || (newData.parent().child('type').val() === 'deal' && newData.parent().parent().parent().child('game').val() === 'rhyme') || (newData.parent().child('type').val() === 'deal' && newData.parent().parent().parent().child('game').val() === 'silly')) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 2147483647 && newData.val() % 1 === 0)"
+                  },
+                  "use": {
+                    ".validate": "(((newData.parent().child('type').val() === 'grow' && newData.parent().parent().parent().child('game').val() === 'garden') || (newData.parent().child('type').val() === 'fill' && newData.parent().parent().parent().child('game').val() === 'guess')) && newData.hasChildren(['0']))",
+                    "$i": {
+                      ".validate": "$i.matches(/^[0-7]$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 7 && newData.val() % 1 === 0"
+                    }
+                  },
+                  "pool": {
+                    ".validate": "(((newData.parent().child('type').val() === 'deal' && newData.parent().parent().parent().child('game').val() === 'guess')) && newData.hasChildren(['0']))",
+                    "$i": {
+                      ".validate": "$i.matches(/^[0-7]$/) && newData.hasChildren(['w', 't'])",
+                      "w": {
+                        ".validate": "newData.isString() && newData.val().matches(/^[a-z]{2,8}$/)"
+                      },
+                      "t": {
+                        ".validate": "newData.isString() && newData.val().matches(/^[a-z]{1,4}(-[a-z]{1,4}){7}$/)"
+                      },
+                      "$other": {
+                        ".validate": false
+                      }
+                    }
+                  },
+                  "card": {
+                    ".validate": "(((newData.parent().child('type').val() === 'clue' && newData.parent().parent().parent().child('game').val() === 'guess')) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 2 && newData.val() % 1 === 0) || (((newData.parent().child('type').val() === 'hit' && newData.parent().parent().parent().child('game').val() === 'rhyme')) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 3 && newData.val() % 1 === 0)"
+                  },
+                  "send": {
+                    ".validate": "(((newData.parent().child('type').val() === 'clue' && newData.parent().parent().parent().child('game').val() === 'guess')) && newData.hasChildren(['0']))",
+                    "$i": {
+                      ".validate": "$i.matches(/^[0-2]$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 5 && newData.val() % 1 === 0"
+                    }
+                  },
+                  "f": {
+                    "0": {
+                      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999 && newData.val() % 1 === 0"
+                    },
+                    "1": {
+                      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999 && newData.val() % 1 === 0"
+                    },
+                    "2": {
+                      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 999 && newData.val() % 1 === 0"
+                    },
+                    ".validate": "(((newData.parent().child('type').val() === 'deal' && newData.parent().parent().parent().child('game').val() === 'rhyme')) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 999 && newData.val() % 1 === 0) || (((newData.parent().child('type').val() === 'deal' && newData.parent().parent().parent().child('game').val() === 'silly')) && newData.hasChildren(['0', '1', '2']))",
+                    "$other": {
+                      ".validate": false
+                    }
+                  },
+                  "who": {
+                    ".validate": "(((newData.parent().child('type').val() === 'deal' && newData.parent().parent().parent().child('game').val() === 'silly')) && newData.isString() && newData.val().matches(/^[a-z0-9]{2,4}(\\.[a-z0-9]{2,4})*$/) && newData.val().length <= 300) || (((newData.parent().child('type').val() === 'build' && newData.parent().parent().parent().child('game').val() === 'silly')) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 2 && newData.val() % 1 === 0)"
+                  },
+                  "did": {
+                    ".validate": "(((newData.parent().child('type').val() === 'deal' && newData.parent().parent().parent().child('game').val() === 'silly')) && newData.isString() && newData.val().matches(/^[a-z0-9]{2,4}(\\.[a-z0-9]{2,4})*$/) && newData.val().length <= 300) || (((newData.parent().child('type').val() === 'build' && newData.parent().parent().parent().child('game').val() === 'silly')) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 2 && newData.val() % 1 === 0)"
+                  },
+                  "where": {
+                    ".validate": "(((newData.parent().child('type').val() === 'deal' && newData.parent().parent().parent().child('game').val() === 'silly')) && newData.isString() && newData.val().matches(/^[a-z0-9]{2,4}(\\.[a-z0-9]{2,4})*$/) && newData.val().length <= 300) || (((newData.parent().child('type').val() === 'build' && newData.parent().parent().parent().child('game').val() === 'silly')) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 2 && newData.val() % 1 === 0)"
+                  },
+                  "pic": {
+                    ".validate": "(((newData.parent().child('type').val() === 'read' && newData.parent().parent().parent().child('game').val() === 'silly')) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 2 && newData.val() % 1 === 0)"
+                  },
+                  "$other": {
+                    ".validate": false
+                  }
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
         "gifts": {
           "$toKid": {
             ".read": "(auth != null && root.child('families').child($fid).child('devices').child(auth.uid).child('kids').child($toKid).exists())",

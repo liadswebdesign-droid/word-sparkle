@@ -20,6 +20,12 @@
 //   live.knocks.subscribe(hostKid, cb)           cb({ guestKid: {t, ans?} }): who is at the door / let in
 //   live.knocks.answer(hostKid, guestKid, ans)   'in' (come in: the pass for the whole visit) | 'no' (not now)
 //   live.knocks.end(hostKid, guestKid)           takes the knock / pass away (either girl), and the host sees a guest out
+//   live.matches.ask(hostKid, guestKid, game)    a word game together (T5.4d): the host asks (removed if her line drops)
+//   live.matches.watch(hostKid, guestKid, cb)    cb({game, t, ans?, moves:[...]} | null, error?); moves in order, each the very
+//                                                object that was played (null for one that is not a move)
+//   live.matches.answer(hostKid, guestKid, ans)  the guest, once: 'in' (play) | 'no' (not now)
+//   live.matches.send(hostKid, guestKid, move)   appends her move; rejects when the match is gone or the rules refuse it
+//   live.matches.end(hostKid, guestKid)          takes the match away (either girl)
 //   await live.sendGift(fromKid, toKid, itemId) / await live.sendMsg(fromKid, toKid, {phraseId, stickerId})
 //   live.inbox(kidId, cb)                        cb({ msgs:[...], gifts:[...] }), oldest first; deletes msgs > 60 days
 //   await live.removeMsg(kidId, id) / await live.claimGift(kidId, id)
@@ -37,7 +43,7 @@ import {
 } from 'firebase/database';
 import { firebaseConfig } from './firebase-config.js';
 import { familyIdFor, formatCode, newCode, newKidId, parentKeyFor, KID_RE } from './live-code.js';
-import { allowLists, WEAR_SLOTS, COORD_MAX, HOME_MAX_ITEMS, ITEM_ID_RE, MSG_RETENTION_MS, NICK_RE, STAGE_MAX } from './live-schema.js';
+import { allowLists, listFrom, moveFrom, WEAR_SLOTS, COORD_MAX, HOME_MAX_ITEMS, ITEM_ID_RE, MSG_RETENTION_MS, NICK_RE, STAGE_MAX } from './live-schema.js';
 import { local as appLocal } from './live-local.js';
 import { normalizeRecipeV2 } from '../avatar/recipe.js';
 import { normalizeRoom } from './room.js';
@@ -405,6 +411,31 @@ export function createLive({ config = firebaseConfig, emulator = null, local = a
     },
   };
 
+  // ---- matches: a word game with her sister, carried move by move (T5.4d) -----------------------------------------------
+  // matches/{host}/{guest} = {game, t, ans?, moves?}. Both sides arm onDisconnect on the whole match, so a tablet that closes
+  // or drops its line ends it for both, and a move sent again after that finds no match and is refused.
+  const matches = {
+    async ask(hostKid, guestKid, game) {
+      const r = fam(`matches/${hostKid}/${guestKid}`);
+      await remove(r).catch(() => {}); // what a crash or a "not now" left
+      await onDisconnect(r).remove();
+      await set(r, { game, t: serverTimestamp() });
+    },
+    watch: (hostKid, guestKid, cb) => listen(fam(`matches/${hostKid}/${guestKid}`), cb, (v) => v && { game: v.game, t: v.t, ans: v.ans, moves: (listFrom(v.moves) ?? []).map((m) => moveFrom(v.game, m)) }),
+    async answer(hostKid, guestKid, ans) {
+      if (ans !== 'in' && ans !== 'no') throw new TypeError('matches.answer: in | no');
+      const r = fam(`matches/${hostKid}/${guestKid}`);
+      if (ans === 'in') await onDisconnect(r).remove();
+      await set(fam(`matches/${hostKid}/${guestKid}/ans`), ans);
+    },
+    send: (hostKid, guestKid, move) => set(fam(`matches/${hostKid}/${guestKid}/moves/${move.n}`), move),
+    async end(hostKid, guestKid) {
+      const r = fam(`matches/${hostKid}/${guestKid}`);
+      await onDisconnect(r).cancel().catch(() => {});
+      await remove(r).catch(() => {});
+    },
+  };
+
   // Room units (lib/room.js); rounded to 0.01 so a normalised 0..3 layout keeps its precision.
   const clampX = (x) => Math.max(0, Math.min(COORD_MAX, Math.round((Number(x) || 0) * 100) / 100));
   const clampY = clampX;
@@ -526,7 +557,7 @@ export function createLive({ config = firebaseConfig, emulator = null, local = a
     app, db, auth, uid, serverNow,
     status, onStatus: (cb) => (statusSubs.add(cb), cb(status()), () => statusSubs.delete(cb)),
     createFamily, joinFamily, addParentCode, leaveFamily,
-    publishKid, publishOwned, unlinkKid, kids, homes, presence, knocks,
+    publishKid, publishOwned, unlinkKid, kids, homes, presence, knocks, matches,
     sendGift, sendMsg, inbox, removeMsg, claimGift, pruneMsgs,
     progress, syncDevice,
     /** Tests and the offline drill: drop and restore this client's connection. */

@@ -23,6 +23,7 @@
 //   m.play(0, { type: 'play', ... })   // a local seat's move -> the full move (to send on), or null if refused
 //   m.receive(move)              // a full move from the other tablet -> true if it was accepted
 //   m.think()                    // the bot seat's move (not yet played), or null when it is not its turn
+//   m.friendSits(1, 3)           // the friend takes the seat of a tablet that went away, at stage 3: same log, same state
 //   m.state, m.log, m.turn, m.over, m.ctx(seat)
 //   replay(game, data, log) -> state
 import { createRng, hashSeed } from './rng.js';
@@ -43,8 +44,9 @@ export function replay(game, data, log) {
 export function createMatch(game, { seed, data, seats, seen = [], log: past = [] }) {
   const log = [];
   let state = game.init();
-  const ctxs = seats.map((s, i) => (Number.isInteger(s.stage)
-    ? { stage: s.stage, rng: createRng(hashSeed(`${seed}:${i}`)), data, seen } : null));
+  const ctxFor = (stage, i) => ({ stage, rng: createRng(hashSeed(`${seed}:${i}`)), data, seen });
+  const ctxs = seats.map((s, i) => (Number.isInteger(s.stage) ? ctxFor(s.stage, i) : null));
+  const bots = seats.map((s) => !!s.bot);
 
   function accept(move) {
     const next = apply(game, data, state, move, log.length);
@@ -74,10 +76,14 @@ export function createMatch(game, { seed, data, seats, seen = [], log: past = []
       return seats.map((_, i) => (ctxs[i] && !dealt.has(i) ? play(i, { type: 'deal', ...game.deal(ctxs[i]) }) : null)).filter(Boolean);
     },
     play,
+    friendSits(seat, stage) {
+      ctxs[seat] = ctxFor(stage, seat);
+      bots[seat] = true;
+    },
     receive: (move) => (isMove(move) && !ctxs[move.seat] ? accept(move) : false),
     think() {
       const seat = game.turnOf(state);
-      return seat !== null && seats[seat].bot ? game.bot(state, seat, ctxs[seat]) : null;
+      return seat !== null && bots[seat] ? game.bot(state, seat, ctxs[seat]) : null;
     },
   };
 }

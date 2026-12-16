@@ -8,6 +8,9 @@ import { createLive } from '../../src/lib/live.js';
 import { createLocal } from '../../src/lib/live-local.js';
 import { createStore, memoryBackend } from '../../src/lib/store.js';
 import { newCode } from '../../src/lib/live-code.js';
+import { joinMatch } from '../../src/lib/live-match.js';
+import { PLAY_GAMES } from '../../src/play/index.js';
+import data from '../../src/gen/play.json';
 
 const PROJECT = 'demo-word-sparkle';
 const config = { apiKey: 'demo-key', projectId: PROJECT, authDomain: `${PROJECT}.firebaseapp.com`, databaseURL: `https://${PROJECT}-default-rtdb.firebaseio.com` };
@@ -210,6 +213,53 @@ describe('lib/live.js on the emulator', () => {
     });
     expect(await B.pruneMsgs(KB)).toBe(1);
     expect(await B.pruneMsgs(KB)).toBe(0);
+  });
+
+  it('a word game: asked, answered, all five games played to the end over the wire with the same log on both, then gone', async () => {
+    const node = async () => {
+      let v;
+      await env.withSecurityRulesDisabled(async (ctx) => { v = (await ctx.database(NS_URL).ref('families').once('value')).val(); });
+      return Object.values(v)[0].matches ?? null;
+    };
+    const wire = (c) => ({ watch: (cb) => c.matches.watch(KA, KB, cb), send: (m) => c.matches.send(KA, KB, m), end: () => c.matches.end(KA, KB) });
+    for (const game of PLAY_GAMES) {
+      await A.matches.ask(KA, KB, game.id);
+      expect(await first((cb) => B.matches.watch(KA, KB, cb), (v) => !!v)).toMatchObject({ game: game.id, moves: [] });
+      await B.matches.answer(KA, KB, 'in');
+      await first((cb) => A.matches.watch(KA, KB, cb), (v) => v?.ans === 'in');
+      const pair = [[A, 2], [B, 8]].map(([c, stage], seat) => joinMatch(game, { data, stage, seed: `${game.id}${seat}`, seen: [], seat, wire: wire(c) }));
+      await Promise.all(pair.map((t) => t.ready));
+      for (let i = 0; i < 100 && !pair[0].m.over; i++) {
+        const t = pair[pair[0].m.turn];
+        const c = t.m.ctx(t.seat);
+        expect(t.play(game.ready?.(t.m.state, t.seat, c) ?? game.bot(t.m.state, t.seat, c))).toBeTruthy();
+        expect(await pair[1 - t.seat].next()).toBe(true);
+      }
+      expect(pair[0].m.over, game.id).toBe(true);
+      expect(JSON.stringify(pair[0].m.log)).toBe(JSON.stringify(pair[1].m.log));
+      await until(async () => (await node()) === null);
+      pair.forEach((t) => t.leave());
+    }
+  }, 60000);
+
+  it('a word game whose line drops for a moment ends for both, leaves nothing, and a new one can be asked', async () => {
+    await A.matches.ask(KA, KB, 'rhyme');
+    await B.matches.answer(KA, KB, 'in');
+    const seen = [];
+    const offA = A.matches.watch(KA, KB, (v) => seen.push(v));
+    await until(() => seen.at(-1)?.ans === 'in');
+    B.goOffline();
+    await until(() => seen.at(-1) === null);
+    B.goOnline();
+    await until(() => B.status().connected);
+    await expect(B.matches.send(KA, KB, { type: 'hit', card: 0, n: 0, seat: 1 })).rejects.toThrow(/permission/i);
+    offA();
+    await B.matches.ask(KB, KA, 'silly');
+    expect(await first((cb) => A.matches.watch(KB, KA, cb), (v) => !!v)).toMatchObject({ game: 'silly' });
+    await A.matches.answer(KB, KA, 'no');
+    await expect(A.matches.answer(KB, KA, 'in')).rejects.toThrow(/permission/i);
+    await B.matches.end(KB, KA);
+    expect(await first((cb) => A.matches.watch(KB, KA, cb), (v) => v === null)).toBe(null);
   });
 
   it('leaving the family removes the device and the local state', async () => {
