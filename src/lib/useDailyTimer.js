@@ -17,7 +17,7 @@ const TICK_MS = 1000;
 const INPUT_EVENTS = ['pointerdown', 'keydown', 'wheel'];
 
 /** A timer object for any girl; cheap, state lives in storage. Used for grown-ups' views and extensions. */
-export const timerFor = (profileId) => createTimer({ limitMin: dailyLimitMin, storage: profileStore(profileId) });
+export const timerFor = (profileId) => createTimer({ limitMin: () => dailyLimitMin(), storage: profileStore(profileId) });
 
 /** Today's numbers for the parent screen: {usedMin, limitMin, leftMin}. */
 export function timeToday(profileId) {
@@ -43,7 +43,7 @@ export function useDailyTimer(profileId, handlers) {
     // The live timer also feeds her daily record (minutes for the parent charts), the same stretch it counts for the limit.
     const storage = profileStore(profileId);
     const timer = createTimer({
-      limitMin: dailyLimitMin, storage,
+      limitMin: () => dailyLimitMin(), storage,
       onActive: (ms, t) => createHistory({ storage, now: () => t }).addMinutes(ms / 60000),
     });
     const off = timer.onEvent(({ type }) => {

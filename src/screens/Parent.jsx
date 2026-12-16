@@ -6,7 +6,7 @@ import { useNav } from '../lib/nav.js';
 import { RoundButton } from '../components/RoundButton.jsx';
 import { AvatarImg } from '../components/AvatarImg.jsx';
 import { PinFlow } from './ParentGate.jsx';
-import { LIMIT_OPTIONS, getSettings, saveSettings } from '../lib/settings.js';
+import { DAILY_LIMIT_ON, LIMIT_OPTIONS, getSettings, saveSettings } from '../lib/settings.js';
 import { NAME_MAX, canAddProfile, deleteProfile, getRecipe, listProfiles, renameProfile } from '../lib/profiles.js';
 import { extendToday, timeToday } from '../lib/useDailyTimer.js';
 import { resetPlacement } from './Placement.jsx';
@@ -63,9 +63,9 @@ function PlayerRow({ p, focus, onChange, onRedo }) {
       ) : (
         <div class="player-main">
           <p class="player-name">{p.name}</p>
-          <p class="player-time">Played today: {used} of {t.limitMin} min</p>
+          <p class="player-time">Played today: {used}{DAILY_LIMIT_ON ? ` of ${t.limitMin}` : ''} min</p>
           <div class="row-actions">
-            {EXTRA.map((m) => (
+            {DAILY_LIMIT_ON && EXTRA.map((m) => (
               <button key={m} type="button" class="pill-btn primary" aria-label={`Add ${m} minutes today for ${p.name}`} onClick={() => { extendToday(p.id, m); onChange(); }}>+{m} min</button>
             ))}
             <button type="button" class="pill-btn" onClick={() => setMode('rename')}>Rename</button>
@@ -118,8 +118,10 @@ export default function Parent() {
         <div class="parent-col">
           <section class="panel">
             <h2 class="panel-title">Daily limit</h2>
-            <p class="panel-note">Active play only; paused when the tablet is idle or the game is closed.</p>
-            <div class="seg" role="radiogroup" aria-label="Daily limit in minutes">
+            <p class="panel-note">
+              {DAILY_LIMIT_ON ? 'Active play only; paused when the tablet is idle or the game is closed.' : 'Off for now: the girls can play as long as they like. Minutes are still counted.'}
+            </p>
+            {DAILY_LIMIT_ON && <div class="seg" role="radiogroup" aria-label="Daily limit in minutes">
               {LIMIT_OPTIONS.map((m) => (
                 <button
                   key={m}
@@ -132,7 +134,7 @@ export default function Parent() {
                   {m} min
                 </button>
               ))}
-            </div>
+            </div>}
           </section>
 
           <section class="panel">

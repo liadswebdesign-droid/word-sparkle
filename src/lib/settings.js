@@ -1,6 +1,9 @@
 // Device-wide settings, ws:settings = {dailyLimitMin, soundOn}. The parent screen writes them; the timer reads them.
 import { get, set } from './store.js';
 
+// The daily limit is switched off for now, on every device, whatever limit is saved there. Set to true to bring it
+// back: each device returns to its own saved limit. Minutes are still counted for the parent screen.
+export const DAILY_LIMIT_ON = false;
 export const LIMIT_OPTIONS = [15, 20, 30, 45, 60];
 export const DEFAULT_LIMIT_MIN = 30;
 export const MUSIC_VOLUMES = ['softer', 'quiet', 'louder'];
@@ -24,4 +27,5 @@ export function saveSettings(patch) {
   set('settings', next);
   return next;
 }
-export const dailyLimitMin = () => getSettings().dailyLimitMin;
+/** The limit the timer enforces, in minutes; Infinity while the daily limit is switched off. */
+export const dailyLimitMin = (on = DAILY_LIMIT_ON) => (on ? getSettings().dailyLimitMin : Infinity);

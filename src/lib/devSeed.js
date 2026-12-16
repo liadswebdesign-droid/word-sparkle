@@ -7,7 +7,7 @@
 import { store, profileStore } from './store.js';
 import { addProfile, setRecipe } from './profiles.js';
 import { setPin } from './pin.js';
-import { dailyLimitMin } from './settings.js';
+import { getSettings } from './settings.js';
 import { israelDay } from '../engine/timer.js';
 
 const LOOKS = [
@@ -31,7 +31,8 @@ export async function devStart(q) {
   }
   const profileId = ids[(Number(q.get('player')) || 1) - 1] ?? null;
   if (profileId && q.get('over') === '1') {
-    profileStore(profileId).set('time', { day: israelDay(Date.now()), usedMs: dailyLimitMin() * 60000, extraMin: 0, warnedFor: dailyLimitMin(), limitedFor: dailyLimitMin() });
+    const limit = getSettings().dailyLimitMin;
+    profileStore(profileId).set('time', { day: israelDay(Date.now()), usedMs: limit * 60000, extraMin: 0, warnedFor: limit, limitedFor: limit });
   }
   if (profileId && q.get('sparkles')) profileStore(profileId).set('sparkles', Number(q.get('sparkles')));
   const screen = q.get('screen') || 'profiles';
