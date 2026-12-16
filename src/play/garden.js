@@ -74,16 +74,22 @@ function left(state, { stage, data }) {
   return dictOf(data).buildable(state.tiles, Math.max(stage, own)).filter((x) => !state.made.some((m) => m.w === x.w));
 }
 
+/** Of the words left, the everyday ones; all of them once those are used up. */
+function everyday(words, ctx) {
+  const plain = words.filter((x) => !dictOf(ctx.data).isRare(x.w));
+  return plain.length ? plain : words;
+}
+
 /** { use, w }: an easy one for her, a word of three letters or more if there is one. */
 function hint(state, seat, ctx) {
-  const words = left(state, ctx);
+  const words = everyday(left(state, ctx), ctx);
   const x = words.find((y) => y.w.length > 2) ?? words[0];
   return x ? { use: x.use, w: x.w } : null;
 }
 
 /** The friend takes one of the harder words and leaves her the easy ones. */
 function bot(state, seat, ctx) {
-  const words = left(state, ctx);
+  const words = everyday(left(state, ctx), ctx);
   const hard = words.slice(Math.floor(words.length * 0.6));
   return { type: 'grow', use: hard[int(ctx.rng, hard.length)].use };
 }

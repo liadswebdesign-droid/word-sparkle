@@ -229,7 +229,7 @@ function fill(places, { stage, rng, data }) {
 export function dealRack(ctx) {
   const dict = dictOf(ctx.data);
   const taught = new Set(dict.tilesUpTo(ctx.stage).map((e) => e.t));
-  const good = dict.entriesUpTo(ctx.stage).filter((e) => e.tiles.length >= 2 && e.tiles.length <= 4 && e.w.length > 2 && e.tiles.every((t) => taught.has(t)));
+  const good = dict.entriesUpTo(ctx.stage).filter((e) => !dict.isRare(e.w) && e.tiles.length >= 2 && e.tiles.length <= 4 && e.w.length > 2 && e.tiles.every((t) => taught.has(t)));
   const word = good[int(ctx.rng, good.length)].tiles;
   return shuffled(ctx.rng, fill(Array.from({ length: RACK }, (_, i) => word[i] ?? null), ctx));
 }
@@ -241,7 +241,7 @@ export function drawFor(state, seat, at, ctx) {
   let rack;
   for (let tries = 0; tries < 60; tries++) {
     rack = fill(kept, ctx);
-    const words = dictOf(ctx.data).buildable(rack, ctx.stage).filter((x) => x.w.length > 2);
+    const words = dictOf(ctx.data).buildable(rack, ctx.stage).filter((x) => x.w.length > 2 && !dictOf(ctx.data).isRare(x.w));
     if (words.length >= (tries < 30 ? 3 : 1)) break;
   }
   return used.map((i) => rack[i]);
@@ -274,7 +274,8 @@ const ready = (state, seat, ctx) => (movesFor(state, seat, ctx.data, ctx.stage).
 
 /** A friendly, short word worth having: { at, w }. The same answer for the same board, so step two matches step one. */
 function hint(state, seat, ctx) {
-  const worth = (m) => Math.min(m.pts, 8) - Math.abs(m.w.length - 4) - (state.made.some((x) => x.w === m.w) ? 4 : 0);
+  const { isRare } = dictOf(ctx.data);
+  const worth = (m) => Math.min(m.pts, 8) - Math.abs(m.w.length - 4) - (isRare(m.w) ? 6 : 0) - (state.made.some((x) => x.w === m.w) ? 4 : 0);
   const best = movesFor(state, seat, ctx.data, ctx.stage).sort((a, b) => worth(b) - worth(a) || (a.w < b.w ? -1 : 1))[0];
   return best ? { at: best.at, w: best.w } : null;
 }
@@ -318,8 +319,9 @@ function bot(state, seat, ctx) {
   const gap = state.pts[1 - seat] - state.pts[seat];
   const aim = gap > 2 && ctx.rng() < PASS_HER ? gap + 1 + int(ctx.rng, 2) : gap - int(ctx.rng, 3);
   const old = new Set(state.made.map((x) => x.w));
-  // nearest to the aim; then, of those, a word not yet on the board and a real one (3+ letters) before "at"
-  const far = (m) => Math.abs(m.pts - aim) + (old.has(m.w) ? 0.6 : 0) + (m.w.length < 3 ? 0.3 : 0);
+  const { isRare } = dictOf(ctx.data);
+  // nearest to the aim; then, of those, an everyday word not yet on the board and a real one (3+ letters) before "at"
+  const far = (m) => Math.abs(m.pts - aim) + (old.has(m.w) ? 0.6 : 0) + (m.w.length < 3 ? 0.3 : 0) + (isRare(m.w) ? 2 : 0);
   const ranked = shuffled(ctx.rng, moves).map((m) => ({ m, far: far(m) })).sort((a, b) => a.far - b.far);
   // of the near ones, the first that leaves the board open, so the two of them never run out of places
   let best = null;

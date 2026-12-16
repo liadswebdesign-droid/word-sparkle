@@ -83,3 +83,17 @@ describe.each(STAGES)('stage %i', (stage) => {
     expect(gardens.size).toBeGreaterThan(1);
   }, 120_000);
 });
+
+describe('the friend says everyday words', () => {
+  it('hardly ever a word few children say', () => {
+    const said = { garden: [], board: [] };
+    for (const game of [garden, board]) for (const stage of [2, 4]) for (let seed = 0; seed < 60; seed++) {
+      const { made } = playRound(game, { data, stage, seed, player: game === board ? PLAYERS.plain : PLAYERS.grow }).state;
+      said[game.id].push(...made.filter((x) => x.seat === 1).map((x) => x.w));
+    }
+    const rare = (words) => words.filter(dictOf(data).isRare).length / words.length;
+    expect(Object.values(data.words).filter((x) => x.r).length).toBeGreaterThan(500); // the list does hold some
+    expect(rare(said.garden)).toBeLessThan(0.02);
+    expect(rare(said.board)).toBeLessThan(0.06);
+  });
+});

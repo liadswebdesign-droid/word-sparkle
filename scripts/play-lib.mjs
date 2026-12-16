@@ -213,7 +213,8 @@ export function buildWords({ playDir, tagger, names = [], items = [] }) {
     if (info.from === 'sweep' && r.stage > SWEEP_MAX_STAGE) { sweepExtra.add(word); continue; }
     // the list has to stay under 6000: forms like "sparkled" of an uncommon word that reads at stage 8+ are accepted, not played
     if (info.tier === 2 && info.base !== word && !info.listed && r.stage >= 8 && info.from !== 'content' && !fromContent.has(word)) { sweepExtra.add(word); continue; }
-    words[word] = { s: r.stage, t: tiles.join('-') };
+    // r: 1 = known from the dictionary sweep alone (opt, gist): taken when she builds it, the friend's last choice
+    words[word] = { s: r.stage, t: tiles.join('-'), ...(info.from === 'sweep' && !fromContent.has(word) ? { r: 1 } : {}) };
     units[word] = graphemes;
     tier.set(word, info.tier);
   }

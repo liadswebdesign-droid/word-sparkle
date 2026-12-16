@@ -3,6 +3,7 @@
 //   const dict = dictOf(data);              // cached createDict(data)
 //   dict.isWord('ship')                     // she may build it: a known word of any stage, or one of data.extra
 //   dict.stageOf('ship')                    // 3, or undefined
+//   dict.isRare('opt')                     // true: few children say it
 //   dict.wordsUpTo(3)                       // ['am', 'an', ...] easiest first
 //   dict.tilesUpTo(3)                       // [{ t: 'sh', n: 14, s: 3 }, ...] how often each tile is used, where it is taught
 //   dict.buildable(['sh','i','p'], 3)       // [{ w: 'ship', s: 3, use: [0, 1, 2] }, ...] words made from those tiles
@@ -96,6 +97,7 @@ export function createDict(data) {
     root, step, branches, buildable, tilesUpTo, entriesUpTo,
     isWord: (w) => words.has(w) || extra.has(w),
     stageOf: (w) => words.get(w)?.s,
+    isRare: (w) => words.get(w)?.r === 1, // a word few children say (opt, gist): the friend and the hints take it last
     tilesOf: (w) => words.get(w)?.t.split('-') ?? [...w],
     wordsUpTo: (stage) => cached(`w${stage}`, () => entriesUpTo(stage).map((x) => x.w)),
   };
