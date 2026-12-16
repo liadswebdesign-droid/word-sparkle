@@ -1,6 +1,6 @@
 {
  "v": 1,
- "extra": ["ebb", "fib", "keg", "rut", "sod", "tam", "vat"],
+ "extra": ["ebb", "fib", "keg", "rut", "sod", "vat"],
  "words": {
   "am": {"s":0,"t":"a-m"}, "an": {"s":0,"t":"a-n"}, "and": {"s":0,"t":"a-n-d"}, "at": {"s":0,"t":"a-t"}, "fan": {"s":0,"t":"f-a-n"}, "fin": {"s":0,"t":"f-i-n"},
   "fit": {"s":0,"t":"f-i-t"}, "for": {"s":0,"t":"f-or"}, "if": {"s":0,"t":"i-f"}, "in": {"s":0,"t":"i-n"}, "is": {"s":0,"t":"i-s"}, "it": {"s":0,"t":"i-t"},
