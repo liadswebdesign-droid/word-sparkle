@@ -20,6 +20,7 @@ const { isOwned } = await import('./shop.js');
 const tick = () => new Promise((r) => setTimeout(r, 0));
 function makeFake() {
   const cb = {};
+  const asked = {}; // what she asked stays on the server
   let where = null;
   const f = {
     cb,
@@ -37,6 +38,13 @@ function makeFake() {
       watch: (host, guest, fn) => ((cb.watch = fn), fn(null), () => { cb.watch = null; }),
       knock: vi.fn(async () => {}),
       answer: vi.fn(async () => {}),
+      end: vi.fn(async () => {}),
+    },
+    matches: {
+      watch: (host, guest, fn) => ((cb[`m:${host}:${guest}`] = fn), fn(asked[`${host}:${guest}`] ?? null), () => { delete cb[`m:${host}:${guest}`]; }),
+      ask: vi.fn(async (host, guest, game) => { asked[`${host}:${guest}`] = { game, t: Date.now(), moves: [] }; }),
+      answer: vi.fn(async () => {}),
+      send: vi.fn(async () => {}),
       end: vi.fn(async () => {}),
     },
     inbox: (kid, fn) => ((cb.inbox = fn), fn({ msgs: [], gifts: [] }), () => {}),
@@ -189,5 +197,151 @@ describe('lib/family.js (T5.2)', () => {
     expect(await family.sendMsg('kB', { phraseId: 'yes' })).toEqual({ ok: true });
     expect(fake.sendMsg).toHaveBeenCalledWith('kA', 'kB', { phraseId: 'yes', stickerId: undefined });
     off();
+  });
+});
+
+describe('lib/family.js: word games together (T5.4d)', () => {
+  const node = (more = {}) => ({ game: 'rhyme', t: Date.now(), moves: [], ...more });
+  const home = async (profile = 'pA') => {
+    const off = family.attach(profile, 'home');
+    await tick();
+    return off;
+  };
+  /** The other girl plays on this tablet: her id comes second. */
+  const asB = () => { state = { fid: 'f1', role: 'kid', code: null, kids: { pB: 'kB' } }; };
+
+  it('her sister can play only when the server knows matches (older rules refuse the read)', async () => {
+    const off = await home();
+    expect(family.get().sisters[0].canPlay).toBe(true);
+    fake.cb['m:kB:kA'](null, new Error('permission_denied'));
+    expect(family.get().sisters[0].canPlay).toBe(false);
+    expect(family.get().invites).toEqual([]);
+    off();
+  });
+
+  it('she asks: yes begins the match as seat 0; "not now" and no answer end the same calm way and take the ask away', async () => {
+    const off = await home();
+    await family.ask('kB', 'rhyme');
+    await tick();
+    expect(fake.matches.ask).toHaveBeenCalledWith('kA', 'kB', 'rhyme');
+    expect(family.get().ask).toEqual({ to: 'kB', game: 'rhyme', phase: 'waiting' });
+    fake.cb['m:kA:kB'](node({ ans: 'no' }));
+    expect(family.get().ask).toEqual({ to: 'kB', game: 'rhyme', phase: 'no' });
+    expect(fake.matches.end).toHaveBeenCalledWith('kA', 'kB');
+
+    vi.useFakeTimers();
+    await family.ask('kB', 'rhyme');
+    await vi.advanceTimersByTimeAsync(KNOCK_WAIT_MS + 10);
+    expect(family.get().ask.phase).toBe('later');
+    vi.useRealTimers();
+
+    await family.ask('kB', 'garden');
+    await tick();
+    fake.cb['m:kA:kB'](node({ game: 'garden', ans: 'in' }));
+    expect(family.get().ask).toBe(null);
+    expect(family.get().match).toMatchObject({ seat: 0, sister: 'kB', game: 'garden' });
+    family.closeMatch();
+    expect(family.get().match).toBe(null);
+    off();
+  });
+
+  it('a server that refuses or a line that is down: "later", never an error', async () => {
+    const off = await home();
+    fake.matches.ask.mockRejectedValueOnce(new Error('permission_denied'));
+    await family.ask('kB', 'rhyme');
+    await tick();
+    expect(family.get().ask.phase).toBe('later');
+    off();
+  });
+
+  it('a sister asks: an invite only while she is home and free; a stale or answered one is not shown', async () => {
+    const off = await home();
+    fake.cb['m:kB:kA'](node({ t: Date.now() - 2 * 60 * 1000 }));
+    expect(family.get().invites).toEqual([]);
+    fake.cb['m:kB:kA'](node());
+    expect(family.get().invites).toEqual([{ kidId: 'kB', game: 'rhyme' }]);
+    const offRound = family.attach('pA', 'round'); // a round begins: not home, nothing is asked
+    off();
+    family.attach('pA', 'round')();
+    expect(family.get().invites).toEqual([]);
+    expect(fake.presence.where()).toBe(null);
+    const offHome = family.attach('pA', 'home'); // the party
+    offRound();
+    expect(family.get().invites).toHaveLength(1);
+    expect(await family.answerAsk('kB', 'in')).toBe(true);
+    expect(fake.matches.answer).toHaveBeenCalledWith('kB', 'kA', 'in');
+    expect(family.get().match).toMatchObject({ seat: 1, sister: 'kB', game: 'rhyme' });
+    expect(family.get().invites).toEqual([]);
+    offHome();
+  });
+
+  it('a yes that no screen is left to play: the match is taken away, not kept for later', async () => {
+    vi.useFakeTimers();
+    const off = family.attach('pA', 'home');
+    await vi.runOnlyPendingTimersAsync();
+    fake.cb['m:kB:kA'](node());
+    expect(await family.answerAsk('kB', 'in')).toBe(true);
+    off();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(fake.matches.end).toHaveBeenCalledWith('kB', 'kA');
+    expect(family.get().match).toBe(null);
+  });
+
+  it('"not now" is answered; a yes that comes too late begins nothing', async () => {
+    const off = await home();
+    fake.cb['m:kB:kA'](node());
+    await family.answerAsk('kB', 'no');
+    expect(fake.matches.answer).toHaveBeenCalledWith('kB', 'kA', 'no');
+    fake.cb['m:kB:kA'](node());
+    fake.matches.answer.mockRejectedValueOnce(new Error('permission_denied'));
+    expect(await family.answerAsk('kB', 'in')).toBe(false);
+    expect(family.get().match).toBe(null);
+    off();
+  });
+
+  it('both ask at once: the first id keeps her ask, the other one takes hers back and says yes', async () => {
+    const off = await home();
+    await family.ask('kB', 'rhyme');
+    await tick();
+    fake.cb['m:kB:kA'](node({ game: 'silly' })); // kA comes first: hers stands
+    expect(family.get().ask.phase).toBe('waiting');
+    expect(fake.matches.answer).not.toHaveBeenCalled();
+    off();
+
+    asB();
+    family._reset();
+    fake = makeFake();
+    const offB = await home('pB');
+    await family.ask('kA', 'silly');
+    await tick();
+    fake.cb['m:kA:kB'](node());
+    await tick();
+    expect(fake.matches.end).toHaveBeenCalledWith('kB', 'kA');
+    expect(fake.matches.answer).toHaveBeenCalledWith('kA', 'kB', 'in');
+    expect(family.get().match).toMatchObject({ seat: 1, sister: 'kA', game: 'rhyme' });
+    offB();
+  });
+
+  it('she lets a sister in while she asks one: the ask is taken back', async () => {
+    const off = await home();
+    await family.ask('kB', 'rhyme');
+    await tick();
+    family.answer('kB', 'in');
+    expect(family.get().ask).toBe(null);
+    expect(fake.matches.end).toHaveBeenCalledWith('kA', 'kB');
+    off();
+  });
+
+  it('a round does not end a visit: she stays in her room while a guest is there, and leaves it with her', async () => {
+    const off = await home();
+    fake.cb['p:kA']({ kA: { t: 1 }, kB: { x: 5, t: 1 } });
+    const offRound = family.attach('pA', 'round');
+    off();
+    family.attach('pA', 'round')();
+    expect(fake.knocks.end).not.toHaveBeenCalled();
+    expect(fake.presence.where()).toEqual({ room: 'kA' });
+    fake.cb['p:kA']({ kA: { t: 1 } });
+    expect(fake.presence.where()).toBe(null);
+    offRound();
   });
 });

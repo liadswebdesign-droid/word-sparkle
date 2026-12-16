@@ -4,8 +4,9 @@
 // family, a parent device or a girl not linked to the family, `on` stays false and nothing here does anything, so the
 // single-player game is untouched.
 //
-//   const fam = useFamily(profileId, 'home' | 'visit')    the state below; the screen counts as home / visiting while shown
-//   fam = { on, ready, connected, myKid, sisters:[{kidId, nick, recipe, owned, home}], guests:{kidId: presence},
+//   const fam = useFamily(profileId, 'home' | 'visit' | 'round')    the state below; the screen counts as home / visiting /
+//                                                         playing a word game (not home, not to be asked) while shown
+//   fam = { on, ready, connected, myKid, sisters:[{kidId, nick, recipe, owned, home, canPlay}], guests:{kidId: presence},
 //           rooms:{sisterKid: {kidId: presence}} (who is in each sister's room: the host and her guest on a visit),
 //           door:[kidId] (knocking, unanswered), out: null | {host, phase}, visitOver, inbox:{msgs, gifts}, unread }
 //   out.phase: 'waiting' (she knocked), 'in' (come in: go to the visit screen), 'no' | 'later' (back home, calmly)
@@ -14,6 +15,12 @@
 //   family.enterVisit(host, pos) / family.leaveVisit()                     the guest
 //   family.watchHome(host, cb) -> off       her sister's saved room, live (cb gets the raw home; pass it to normalizeRoom)
 //   family.move({x, y, expr, seat, hop})    where she is (the room stage reports it; lib/live.js throttles the writes)
+//   Word games together (T5.4d), like a knock: one asks, the other says yes or not now, nothing lasts.
+//   fam.ask: null | {to, game, phase}       she asked: phase 'waiting', then 'no' | 'later' (or fam.match)
+//   fam.invites: [{kidId, game}]            a sister asks her; empty unless she is home and free
+//   fam.match: null | {id, sister, game, seat, wire}   it is on: screens/PlayTogether.jsx plays it over wire (live-match.js)
+//   family.ask(sister, gameId) / family.cancelAsk()         family.answerAsk(sister, 'in' | 'no') -> true when it is on
+//   family.closeMatch()                     the round is over or left: she can be asked again (live-match.js ends the wire)
 //   family.publishHome(room)                her saved layout, for a visiting sister (on start and on every save)
 //   family.sendGift(toKid, itemId) -> {ok, reason?}   family.openGift(gift) -> lib/gifts.js openGift result
 //   family.sendMsg(toKid, {phraseId, stickerId}) -> {ok}   family.markRead()
@@ -36,11 +43,12 @@ const SEND_TIMEOUT_MS = 8000;
 const HOME_PUBLISH_MS = 600;
 const READ_KEY = 'sister-read';
 
-const OFF = Object.freeze({ on: false, ready: false, connected: false, myKid: null, profileId: null, sisters: [], guests: {}, rooms: {}, door: [], out: null, visitOver: null, inbox: { msgs: [], gifts: [] }, unread: 0 });
+const OFF = Object.freeze({ on: false, ready: false, connected: false, myKid: null, profileId: null, sisters: [], guests: {}, rooms: {}, door: [], out: null, ask: null, invites: [], match: null, visitOver: null, inbox: { msgs: [], gifts: [] }, unread: 0 });
 let S = OFF;
 const subs = new Set();
 const emit = (patch) => {
   S = { ...S, ...patch };
+  if (ses?.live) S.invites = invitesOf(ses);
   subs.forEach((cb) => cb(S));
 };
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
@@ -68,7 +76,7 @@ function start(profileId) {
     S = { ...OFF, profileId };
     return;
   }
-  const s = { profileId, myKid, live: null, offs: [], scopes: { home: 0, visit: 0 }, grace: 0, rooms: {}, kids: {}, homes: {}, knocks: {}, out: null, lastPos: null, visiting: null, homeTimer: 0 };
+  const s = { profileId, myKid, live: null, offs: [], scopes: { home: 0, visit: 0, round: 0 }, grace: 0, rooms: {}, kids: {}, homes: {}, knocks: {}, asked: {}, canPlay: {}, out: null, ask: null, asking: null, match: null, lastPos: null, visiting: null, homeTimer: 0 };
   ses = s;
   S = { ...OFF, on: true, profileId, myKid };
   loadLive().then((m) => {
@@ -86,7 +94,7 @@ const unreadOf = (msgs) => {
 };
 
 function sistersOf(s) {
-  return Object.entries(s.kids).filter(([k]) => k !== s.myKid).map(([kidId, k]) => ({ kidId, nick: k.nick, recipe: k.recipe, owned: k.owned || [], home: !!s.homes[kidId] }));
+  return Object.entries(s.kids).filter(([k]) => k !== s.myKid).map(([kidId, k]) => ({ kidId, nick: k.nick, recipe: k.recipe, owned: k.owned || [], home: !!s.homes[kidId], canPlay: !!s.canPlay[kidId] }));
 }
 
 function wire(s) {
@@ -104,8 +112,20 @@ function wire(s) {
         s.roomOf = { ...(s.roomOf || {}), [kidId]: p || {} };
         // the sister went away while she was knocking: she is not coming to the door
         if (s.out?.host === kidId && !s.visiting && S.out?.phase === 'waiting' && !s.homes[kidId]) finishKnock(s, 'later');
+        if (s.ask?.to === kidId && s.homes[kidId]) s.ask.wasHome = true;
+        else if (s.ask?.wasHome && s.ask.to === kidId && S.ask?.phase === 'waiting') endAsk(s, 'later'); // she went off: no need to wait
         emit({ sisters: sistersOf(s), rooms: s.roomOf });
       });
+      // What she asks of me. A server without the rules for it refuses the read: then there is no playing together.
+      s.offs.push(live.matches.watch(kidId, myKid, (v, err) => {
+        if (ses !== s) return;
+        s.canPlay[kidId] = !err;
+        s.asked[kidId] = v;
+        if (s.match) return; // a move of the round in play
+        // both asked at once: the ask of the one whose id comes first stands, on both tablets
+        if (s.ask?.to === kidId && s.ask.game && isFresh(s, v) && kidId < myKid) join(s, kidId);
+        emit({ sisters: sistersOf(s) });
+      }));
     }
     emit({ sisters: sistersOf(s) });
   }));
@@ -113,6 +133,7 @@ function wire(s) {
   s.offs.push(live.presence.subscribe(myKid, (p) => {
     if (ses !== s) return;
     emit({ guests: Object.fromEntries(Object.entries(p || {}).filter(([k]) => k !== myKid)) });
+    if (s.scopes.round > 0) notHome(s); // her guest left while she plays
   }));
   // Her door: who knocks (unanswered, fresh) and who holds a pass.
   const door = () => {
@@ -153,12 +174,19 @@ function enterHome(s) {
     .catch(() => {});
 }
 
+/** In a round she is not home: no sister sees her lit, knocks or asks. Only a guest in her room keeps her there. */
+function notHome(s) {
+  if (s.live && !s.scopes.home && !s.scopes.visit && !Object.keys(S.guests).length) s.live.presence.leave().catch(() => {});
+}
+
 /** Off every live screen (a quest, the map, the closet) or the tablet put away: she is not home, and no visit goes on. */
 function goIdle(s) {
   if (!s.live) return;
   s.live.presence.leave().catch(() => {});
   for (const g of Object.keys(S.guests || {})) s.live.knocks.end(s.myKid, g).catch(() => {});
   if (s.out) finishKnock(s, null);
+  if (s.ask) endAsk(s, null);
+  s.match?.wire.end(); // her sister's round goes on with the Unicorn, and so does hers (lib/live-match.js)
   if (s.visiting) {
     s.live.knocks.end(s.visiting, s.myKid).catch(() => {});
     s.visiting = null;
@@ -172,11 +200,18 @@ function attach(profileId, scope) {
   clearTimeout(s.grace);
   s.scopes[scope]++;
   if (scope === 'home') enterHome(s);
+  if (scope === 'round') notHome(s);
+  if (s.live) emit({}); // whether she can be asked depends on where she is
   return () => {
     s.scopes[scope]--;
-    if (ses !== s || s.scopes.home + s.scopes.visit > 0) return;
+    const gone = () => ses === s && s.scopes.home + s.scopes.visit + s.scopes.round === 0;
+    if (!gone()) return;
     clearTimeout(s.grace);
-    s.grace = setTimeout(() => ses === s && s.scopes.home + s.scopes.visit === 0 && goIdle(s), AWAY_GRACE_MS);
+    s.grace = setTimeout(() => {
+      if (!gone()) return;
+      goIdle(s);
+      closeMatch(); // a yes that came as she walked off: no screen is there to play it
+    }, AWAY_GRACE_MS);
   };
 }
 
@@ -263,7 +298,10 @@ async function leaveVisit() {
 }
 
 // ---- the host -------------------------------------------------------------------------------------------------------------
-const answer = (guest, ans) => ses?.live?.knocks.answer(ses.myKid, guest, ans).catch(() => {});
+function answer(guest, ans) {
+  if (ans === 'in' && ses?.ask) endAsk(ses, null); // a sister comes in: she is not asking her any more
+  return ses?.live?.knocks.answer(ses.myKid, guest, ans).catch(() => {});
+}
 const seeOut = (guest) => ses?.live?.knocks.end(ses.myKid, guest).catch(() => {});
 
 function move(state) {
@@ -278,6 +316,108 @@ function publishHome(room) {
   if (!s?.live) return;
   clearTimeout(s.homeTimer);
   s.homeTimer = setTimeout(() => ses === s && s.live.homes.publish(s.myKid, room).catch(() => {}), HOME_PUBLISH_MS);
+}
+
+// ---- word games together (T5.4d) ----------------------------------------------------------------------------------------
+const isFresh = (s, v) => !!v && !v.ans && s.live.serverNow() - (v.t || 0) < KNOCK_FRESH_MS;
+
+/** Who asks her to play: only while she is home and free. */
+function invitesOf(s) {
+  if (!s.scopes.home || s.out || s.visiting || s.ask || s.match) return [];
+  return Object.entries(s.asked).filter(([, v]) => isFresh(s, v)).map(([kidId, v]) => ({ kidId, game: v.game }));
+}
+
+/** Her ask is over; phase = what she sees of it ('no' | 'later'), or null. */
+function endAsk(s, phase) {
+  const o = s.ask;
+  if (!o) return;
+  clearTimeout(o.timer);
+  o.off?.();
+  s.ask = null;
+  s.live.matches.end(s.myKid, o.to).catch(() => {});
+  emit({ ask: phase ? { to: o.to, game: o.game, phase } : null });
+}
+
+function begin(s, host, guest, game) {
+  const { matches } = s.live;
+  s.match = {
+    id: `${host}:${Date.now()}`, seat: host === s.myKid ? 0 : 1, sister: host === s.myKid ? guest : host, game,
+    wire: { watch: (cb) => matches.watch(host, guest, cb), send: (move) => matches.send(host, guest, move), end: () => matches.end(host, guest).catch(() => {}) },
+  };
+  emit({ match: s.match, ask: null });
+}
+
+async function ask(to, game) {
+  const s = ses;
+  if (!s?.live || s.ask || s.match || s.out || s.visiting) return;
+  const o = { to, game, timer: 0, off: null, wasHome: !!s.homes[to] };
+  s.ask = o;
+  emit({ ask: { to, game, phase: 'waiting' } });
+  o.timer = setTimeout(() => s.ask === o && endAsk(s, 'later'), KNOCK_WAIT_MS);
+  if (to < s.myKid && isFresh(s, s.asked[to])) return void join(s, to); // hers came first
+  const before = s.asking; // an ask she took back may still be on its way
+  s.asking = (async () => {
+    await before;
+    if (s.ask !== o) return;
+    try {
+      await s.live.matches.ask(s.myKid, to, game);
+    } catch {
+      if (s.ask === o) endAsk(s, 'later');
+      return;
+    }
+    if (s.ask !== o) return void (await s.live.matches.end(s.myKid, to).catch(() => {}));
+    const off = s.live.matches.watch(s.myKid, to, (v) => {
+      if (s.ask !== o) return;
+      if (v?.ans === 'in') {
+        clearTimeout(o.timer);
+        o.off?.();
+        s.ask = null;
+        begin(s, s.myKid, to, game);
+      } else if (!v || v.ans) endAsk(s, v ? 'no' : 'later');
+    });
+    if (s.ask === o) o.off = off;
+    else off();
+  })();
+}
+
+/** Yes to a sister's ask. When she was asking her too (`mine`), that ask goes and this one stands. */
+async function join(s, from) {
+  const mine = s.ask;
+  const o = { to: from };
+  const { game } = s.asked[from];
+  s.ask = o;
+  if (mine) {
+    clearTimeout(mine.timer);
+    mine.off?.();
+    s.live.matches.end(s.myKid, from).catch(() => {});
+  } else emit({}); // the card goes at once
+  try {
+    await withTimeout(s.live.matches.answer(from, s.myKid, 'in'), SEND_TIMEOUT_MS);
+  } catch { // she has just taken it back, or the line is down
+    if (s.ask === o) endAsk(s, mine ? 'later' : null);
+    return false;
+  }
+  if (ses !== s || s.ask !== o) { // and she took hers back meanwhile
+    s.live.matches.end(from, s.myKid).catch(() => {});
+    return false;
+  }
+  s.ask = null;
+  begin(s, from, s.myKid, game);
+  return true;
+}
+
+async function answerAsk(from, ans) {
+  const s = ses;
+  if (!s?.live || !s.asked[from] || s.ask || s.match) return false;
+  if (ans === 'in') return join(s, from);
+  await s.live.matches.answer(from, s.myKid, 'no').catch(() => {});
+  return false;
+}
+
+function closeMatch() {
+  if (!ses?.match) return;
+  ses.match = null;
+  emit({ match: null });
 }
 
 // ---- gifts and messages -------------------------------------------------------------------------------------------------
@@ -342,6 +482,8 @@ export const family = {
   get: () => S,
   subscribe: (cb) => (subs.add(cb), () => subs.delete(cb)),
   attach, knock, cancelKnock: () => ses && finishKnock(ses, null), clearOut: () => emit({ out: null }),
+  ask, answerAsk, closeMatch,
+  cancelAsk: () => (ses?.ask ? endAsk(ses, null) : emit({ ask: null })),
   answer, seeOut, enterVisit, leaveVisit, move,
   publishHome, sendGift, openGift, sendMsg, markRead, ownedChanged,
   watchHome: (host, cb) => (ses?.live ? ses.live.homes.subscribe(host, cb) : () => {}),
@@ -349,7 +491,7 @@ export const family = {
   _reset: stop,
 };
 
-/** The family state for this girl; the calling screen counts as 'home' (room, phone) or 'visit' while it is shown. */
+/** The family state for this girl; the calling screen counts as 'home' (room, phone, games menu), 'visit' or 'round' while it is shown. */
 export function useFamily(profileId, scope = 'home') {
   const [s, set] = useState(() => (S.profileId === profileId ? S : OFF));
   useEffect(() => {

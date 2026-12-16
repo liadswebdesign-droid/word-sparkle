@@ -431,8 +431,8 @@ export function createLive({ config = firebaseConfig, emulator = null, local = a
     send: (hostKid, guestKid, move) => set(fam(`matches/${hostKid}/${guestKid}/moves/${move.n}`), move),
     async end(hostKid, guestKid) {
       const r = fam(`matches/${hostKid}/${guestKid}`);
-      await onDisconnect(r).cancel().catch(() => {});
-      await remove(r).catch(() => {});
+      // both at once, as in presence.leave(): a page that closes has no time for a second round trip
+      await Promise.all([onDisconnect(r).cancel().catch(() => {}), remove(r).catch(() => {})]);
     },
   };
 
