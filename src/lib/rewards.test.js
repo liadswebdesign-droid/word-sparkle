@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createSession } from './session.js';
-import { buy, getSparkles, masteredWords, onItemResult, onQuestDone, playedDays, spend, wordOf } from './rewards.js';
+import { buy, getSparkles, masteredWords, onItemResult, onQuestDone, onRoundDone, playedDays, ROUNDS_PAID, spend, wordOf } from './rewards.js';
 import { SHOP_ITEMS, grant, isOwned, ownedIds, pickGift } from './shop.js';
 import { ACTIONS, SPELL_WORDS, actionOf, knownSpells } from './spells.js';
 import stagesJson from '../../content/stages.json';
@@ -102,6 +102,17 @@ describe('the sparkle rule: no reward path from taps or time', () => {
     expect(first.sparkles).toBe(3);
     for (let i = 0; i < 10; i++) expect(onQuestDone(storage, q)).toEqual({ sparkles: 0, gift: null, firstTime: false });
     expect(getSparkles(storage)).toBe(3);
+  });
+
+  it('a finished word-game round pays 1, three times a day at most, and only the day and the count are kept', () => {
+    const storage = memStorage();
+    const paid = Array.from({ length: 6 }, (_, i) => onRoundDone(storage, NOON + i * 60_000).sparkles);
+    expect(paid).toEqual([1, 1, 1, 0, 0, 0]);
+    expect(getSparkles(storage)).toBe(ROUNDS_PAID);
+    expect([...storage.m.keys()].sort()).toEqual(['rounds-paid', 'sparkles']);
+    expect(storage.get('rounds-paid')).toEqual({ day: '2026-12-13', n: 3 });
+    expect(onRoundDone(storage, NOON + DAY).sparkles).toBe(1); // a new Israel day
+    expect(storage.get('rounds-paid')).toEqual({ day: '2026-12-14', n: 1 });
   });
 
   it('the shop and the garden read state but never add sparkles', () => {

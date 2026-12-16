@@ -1,4 +1,4 @@
-// The five home-screen app icons (STYLE.md 5.4): chunky, plum-lined, drawn on a 64 grid. Decorative; the tile carries
+// The six home-screen app icons (STYLE.md 5.4): chunky, plum-lined, drawn on a 64 grid. Decorative; the tile carries
 // the label (also spoken on tap) so a child who cannot read it yet is not stuck.
 const S = { stroke: 'var(--c-line)', 'stroke-width': 4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' };
 
@@ -30,6 +30,19 @@ const ICONS = {
       <path d="M26 14a6 6 0 1 1 6 6v5" fill="none" {...S} />
       <path d="M32 25 8 42c-2 1.5-1 5 2 5h44c3 0 4-3.5 2-5z" fill="var(--c-cloud)" {...S} />
       <path d="M18 40l14-9 14 9" fill="none" stroke="var(--c-wand)" stroke-width="3.5" stroke-linecap="round" />
+    </>
+  ),
+  // two letter tiles and a flower: the word games
+  games: (
+    <>
+      <rect x="6" y="26" width="25" height="27" rx="7" fill="var(--c-cloud)" {...S} />
+      <rect x="33" y="26" width="25" height="27" rx="7" fill="var(--c-petal-200)" {...S} />
+      <path d="M23 35v11M23 40.500a4.600 4.600 0 1 0 0 .100" fill="none" stroke="var(--c-wand-deep)" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M41 33v13M41 41.500a4.400 4.400 0 1 1 0 .100" fill="none" stroke="var(--c-wand-deep)" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round" />
+      <g fill="var(--c-lilac-300)" {...S} stroke-width="3">
+        <circle cx="32" cy="7.500" r="4.600" /><circle cx="38.500" cy="12.200" r="4.600" /><circle cx="36" cy="19.600" r="4.600" /><circle cx="28" cy="19.600" r="4.600" /><circle cx="25.500" cy="12.200" r="4.600" />
+      </g>
+      <circle cx="32" cy="13.800" r="3.800" fill="var(--c-cloud)" {...S} stroke-width="3" />
     </>
   ),
   friends: (

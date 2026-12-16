@@ -32,6 +32,7 @@ export const TRACK_FOR = {
   placement: 'quest',
   quest: 'quest',
   play: 'quest',
+  together: 'quest',
 };
 export const trackForScreen = (id) => TRACK_FOR[id] || null;
 

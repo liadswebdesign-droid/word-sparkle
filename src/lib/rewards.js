@@ -1,15 +1,19 @@
 // Rewards (PLAN T4.2, BP-E). The ONLY module that pays sparkles or hands out gifts.
 //
-// THE SPARKLE RULE: a sparkle is paid for exactly two things.
+// THE SPARKLE RULE: a sparkle is paid for exactly three things.
 //   (a) an item becoming mastered: learner.record() flags the one result that does it (`itemMastered`: a first-try
 //       success on the item's 2nd Israel-local day). Pays MASTERED_PAYS, once per item, because mastery never un-happens;
-//   (b) a finished quest, the FIRST time only, `quest.reward` sparkles (plus a surprise gift).
+//   (b) a finished quest, the FIRST time only, `quest.reward` sparkles (plus a surprise gift);
+//   (c) a finished round of a word game (screens/PlayTogether.jsx): ROUND_PAYS, the same whatever happened in it, for the
+//       first ROUNDS_PAID rounds of an Israel-local day. After that a round simply pays nothing and no one says so.
 // Nothing is paid for taps, tries, hints, time, opening the app or a streak. Nothing expires or is lost, and sparkles
 // are spent only on cosmetics (buy), never on skipping or buying reading.
 //
 //   onItemResult(storage, evt)   evt = learner.record(...)'s event. Returns { sparkles } paid now (0 if none).
 //   onQuestDone(storage, quest)  quest = the content item (game 'quest'). Pays on the FIRST finish only.
 //                                Returns { sparkles, gift, firstTime }; gift is null or { kind, id } (always new to her).
+//   onRoundDone(storage, now?)   Returns { sparkles }. Keeps only today's date and how many rounds it paid (`rounds-paid`):
+//                                no score, no game, no history.
 //   getSparkles(storage)         her balance (number).
 //   spend(storage, n)            false (and no change) when she has less than n.
 //   buy(storage, itemId)         { ok, reason? }: a two-tap confirm in the UI, then this. Never below 0; a piece she owns
@@ -17,9 +21,12 @@
 //   masteredWords(storage, items) / playedDays(storage)   what the garden shows (words she can read, days she played).
 import { grant, isOwned, pickGift, priceOf, shopItem } from './shop.js';
 import { createHistory } from '../engine/history.js';
+import { israelDate } from '../engine/days.js';
 
 const KEY = 'sparkles';
 export const MASTERED_PAYS = 1;
+export const ROUND_PAYS = 1;
+export const ROUNDS_PAID = 3; // a day
 
 export const getSparkles = (storage) => Math.max(0, Math.floor(Number(storage.get(KEY, 0)) || 0));
 const add = (storage, n) => storage.set(KEY, getSparkles(storage) + n);
@@ -39,6 +46,16 @@ export function onQuestDone(storage, quest) {
   const pick = pickGift(storage, quest.zone);
   if (pick) grant(storage, pick.id); // kept at once: she never loses a gift by leaving before she opens it
   return { sparkles: n, gift: pick ? { kind: pick.kind, id: pick.id } : null, firstTime: true };
+}
+
+export function onRoundDone(storage, now = Date.now()) {
+  const day = israelDate(now);
+  const had = storage.get('rounds-paid', null);
+  const n = had?.day === day && Number.isInteger(had.n) ? had.n : 0;
+  if (n >= ROUNDS_PAID) return { sparkles: 0 };
+  storage.set('rounds-paid', { day, n: n + 1 });
+  add(storage, ROUND_PAYS);
+  return { sparkles: ROUND_PAYS };
 }
 
 export function spend(storage, n) {

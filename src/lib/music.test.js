@@ -61,12 +61,12 @@ const bus = () => ctx.gains[0].gain;
 describe('screen -> track mapping', () => {
   it('maps the play screens, and leaves rest / parent silent', () => {
     for (const id of ['hub', 'map', 'garden', 'closet', 'phone', 'title', 'profiles']) expect(music.trackForScreen(id)).toBe('calm');
-    for (const id of ['quest', 'play', 'placement']) expect(music.trackForScreen(id)).toBe('quest');
+    for (const id of ['quest', 'play', 'placement', 'together']) expect(music.trackForScreen(id)).toBe('quest');
     for (const id of ['rest', 'parent', 'parent-gate', 'add-player', 'nope']) expect(music.trackForScreen(id)).toBeNull();
   });
   it('every screen in src/screens/ is deliberately mapped or deliberately silent', () => {
     const silent = ['rest', 'parent', 'parent-gate', 'add-player'];
-    const ids = ['closet', 'hub', 'add-player', 'garden', 'map', 'phone', 'parent-gate', 'placement', 'parent', 'quest', 'rest', 'play', 'profiles', 'title'];
+    const ids = ['closet', 'hub', 'add-player', 'garden', 'map', 'phone', 'parent-gate', 'placement', 'parent', 'quest', 'rest', 'play', 'profiles', 'title', 'together'];
     for (const id of ids) expect(silent.includes(id) ? music.trackForScreen(id) === null : !!music.trackForScreen(id)).toBe(true);
   });
   it('the track files exist and are small, and are not in the precache globs', () => {

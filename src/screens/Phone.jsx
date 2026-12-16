@@ -1,9 +1,10 @@
 // The in-game phone (PLAN T2.4), opened from the Hub's phone button (screen id 'phone'). A big phone slides in over
-// the dimmed room (STYLE.md 5.4); a friend stands beside it. Five apps, each a big tile that SAYS its name when tapped:
+// the dimmed room (STYLE.md 5.4); a friend stands beside it. Six apps, each a big tile that SAYS its name when tapped:
 //   Messages  texts from friends, read at her stage, answered with preset buttons (components/phone/MessagesApp.jsx,
 //             rules and pacing in lib/messages.js)       Quests  collections "0/10"       Map  screen 'map' if it exists
 //   Closet    screen 'closet'                            Friends  her sister (live play, T5.2: components/phone/
 //             FriendsApp.jsx): visit, picture messages, gifts; the old placeholder when this tablet plays alone
+//   Games     screen 'together': the word games (T5.4)
 // T5.2: the phone counts as "home" for live play (lib/family.js), so a knock rings here too and a visit goes on.
 // No text field exists anywhere in here: she only ever taps preset buttons (PLAN constraint 10).
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -32,6 +33,7 @@ const APPS = [
   { id: 'map', label: 'Map', tint: 'var(--c-sky-300)' },
   { id: 'closet', label: 'Closet', tint: 'var(--c-petal-200)' },
   { id: 'friends', label: 'Friends', tint: 'var(--c-lilac-200)' },
+  { id: 'games', label: 'Games', tint: 'var(--c-peach-100)', screen: 'together' },
 ];
 
 export default function Phone() {
@@ -64,7 +66,8 @@ export default function Phone() {
       if (app.id === 'friends' && !fam.on) setTimeout(() => say('Your sister can visit soon!'), 700);
       return setView(app.id === 'friends' ? { name: 'friends', sub: 'list' } : { name: app.id });
     }
-    if (nav.hasScreen(app.id)) return nav.navigate(app.id);
+    const screen = app.screen ?? app.id;
+    if (nav.hasScreen(screen)) return nav.navigate(screen);
     setSoon(app.id);
     setTimeout(() => say('Coming soon!'), 700);
     setTimeout(() => setSoon((s) => (s === app.id ? null : s)), 2400);
