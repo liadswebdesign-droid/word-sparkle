@@ -1,9 +1,9 @@
 // The word games' data (PLAN T5.4 INTERFACES: words, pictures, rhymes, gardens, parts). A dynamic import, so the word
 // list is its own chunk and only a girl who opens the games downloads it into memory.
 //
-// THE ONE PLACE the file is named: `npm run content` writes the real list to src/gen/play.json. Until that build step is
-// merged this points at a small fixture of the same shape; switching is this one line ('../gen/play.json').
-const importData = () => import('./fixture.json');
+// THE ONE PLACE the file is named: `npm run content` writes it to src/gen/play.json. The unit tests use fixture.json, a
+// small list of the same shape.
+const importData = () => import('../gen/play.json');
 
 let loading = null;
 

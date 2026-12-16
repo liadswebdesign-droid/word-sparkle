@@ -253,7 +253,7 @@ describe('Word Garden', () => {
   });
 });
 
-describe('speed with about 4,000 words', () => {
+describe('speed with thousands of words', () => {
   // made-up words of real tiles, as long and as varied as real ones; the real word list has the same size
   const rng = createRng('big');
   const heads = 'b c d f g h j k l m n p r s t v w sh ch th wh st tr br cl fl gr pl sp sn sk sl'.split(' ');
@@ -268,14 +268,15 @@ describe('speed with about 4,000 words', () => {
     if (w.length <= 8 && !words[w]) words[w] = { s: 1 + int(rng, 11), t: t.join('-') };
   }
   const big = { ...data, words };
-  it('a friend move, a hint and a new rack on a busy board each take well under 150 ms', () => {
+  it.each(['made-up', 'real'])('%s list: a friend move, a hint and a new rack on a busy board each take well under 150 ms', async (kind) => {
+    const list = kind === 'real' ? { ...(await loadPlayData()) } : big; // a copy: its dictionary is built here
     const t0 = performance.now();
-    dictOf(big);
+    dictOf(list);
     const build = performance.now() - t0;
     const worst = { bot: 0, hint: 0, ready: 0 };
     const time = (k, fn) => { const t = performance.now(); const r = fn(); worst[k] = Math.max(worst[k], performance.now() - t); return r; };
     for (let seed = 0; seed < 30; seed++) {
-      const m = createMatch(board, { seed, data: big, seats: pair(11) });
+      const m = createMatch(board, { seed, data: list, seats: pair(11) });
       m.start();
       while (!m.over) {
         const seat = m.turn;
@@ -284,8 +285,28 @@ describe('speed with about 4,000 words', () => {
         m.play(seat, time('bot', () => board.bot(m.state, seat, m.ctx(seat))));
       }
     }
-    if (process.env.PLAY_REPORT) console.log(`board speed, ${Object.keys(words).length} words: dictionary ${build.toFixed(0)} ms, worst bot ${worst.bot.toFixed(1)} ms, hint ${worst.hint.toFixed(1)} ms, ready ${worst.ready.toFixed(1)} ms`);
+    if (process.env.PLAY_REPORT) console.log(`board speed, ${kind}, ${Object.keys(list.words).length} words: dictionary ${build.toFixed(0)} ms, worst bot ${worst.bot.toFixed(1)} ms, hint ${worst.hint.toFixed(1)} ms, ready ${worst.ready.toFixed(1)} ms`);
     expect(Math.max(worst.bot, worst.hint, worst.ready)).toBeLessThan(150);
+  });
+});
+
+describe('the real lists fit the games', () => {
+  it('every stage: racks hold a word, tiles fit the board, and gardens can be read and filled', async () => {
+    const real = await loadPlayData();
+    const dict = dictOf(real);
+    for (let stage = 0; stage <= 11; stage++) {
+      expect(dict.tilesUpTo(stage).filter((x) => x.t.length > 4)).toEqual([]);
+      for (let seed = 0; seed < 100; seed++) {
+        const tiles = dealRack({ stage, rng: createRng(`${stage}:${seed}`), data: real });
+        expect(dict.buildable(tiles, stage).some((x) => x.w.length > 2)).toBe(true);
+      }
+      expect(real.gardens.filter((g) => g.s <= stage).length).toBeGreaterThan(1); // the next round can bring another
+    }
+    for (const g of real.gardens) {
+      expect(g.tiles.length, g.id).toBe(7);
+      expect(dict.buildable(g.tiles, g.s).length, g.id).toBeGreaterThanOrEqual(8);
+    }
+    expect(real.extra.filter((w) => real.words[w])).toEqual([]);
   });
 });
 
