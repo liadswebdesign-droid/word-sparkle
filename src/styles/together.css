@@ -65,11 +65,12 @@
 .play-figure .avatar-img img { height: 100%; }
 
 .play-bubble {
-  display: grid; place-items: center; min-height: 56px; max-width: 100%; padding: var(--sp-2) var(--sp-3); cursor: pointer;
+  position: relative; z-index: 1; display: grid; place-items: center; min-height: 56px; max-width: 100%; padding: var(--sp-2) var(--sp-3); cursor: pointer;
   background: var(--c-cream); border: 3px solid var(--c-line); border-radius: var(--r-md); box-shadow: var(--sh-soft);
   font-family: var(--font-ui); font-weight: 600; font-size: 22px; line-height: 1.2; color: var(--c-ink); text-align: center;
   animation: play-in var(--dur-ui) var(--ease-out) both;
 }
+.is-them .play-figure:has(.avatar-img) { margin-top: 26px; } /* her sister may wear a tall hat: it stays clear of the bubble */
 .play-helps { display: flex; gap: var(--sp-3); }
 .round-btn.is-off, .round-btn.is-off:active { opacity: 0.5; box-shadow: none; cursor: default; transform: none; }
 .play-hint:not(.is-off) { background: var(--c-wand); color: var(--c-on-action); border-color: var(--c-wand); box-shadow: 0 5px 0 var(--c-wand-deep); }

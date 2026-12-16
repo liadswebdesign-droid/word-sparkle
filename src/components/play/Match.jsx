@@ -266,7 +266,7 @@ export function Match({ game, view, stage, data, seen, recipe, friend, live = nu
             <RoundButton class={line ? '' : 'is-off'} label="Hear it again" onClick={() => line && talk(...again.current)}><SpeakerIcon /></RoundButton>
           </div>
         )}
-        {Badge && !isParty && <Badge state={state} seat={THEM} me={ME} />}
+        {Badge && !live && !isParty && <Badge state={state} seat={THEM} me={ME} />}{/* a sister's points are never shown, also not once the Unicorn has her seat */}
       </aside>
 
       <section class="play-mid" aria-label={game.title}>
