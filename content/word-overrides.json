@@ -970,6 +970,146 @@
       "word": "buckle",
       "stage": 6,
       "comment": "-le after ck (tickle, pickle, buckle): a closed syllable then -le; no segmentation fits"
+    },
+    {
+      "word": "folk",
+      "stage": 9,
+      "comment": "al/ol before k, m, t, d or f is not the short a or o it spells (folk, yolk, stalk, palm, bald, halt, malt, qualm; same family as talk, walk, calm, salt)"
+    },
+    {
+      "word": "yolk",
+      "stage": 9,
+      "comment": "al/ol before k, m, t, d or f is not the short a or o it spells (folk, yolk, stalk, palm, bald, halt, malt, qualm; same family as talk, walk, calm, salt)"
+    },
+    {
+      "word": "stalk",
+      "stage": 9,
+      "comment": "al/ol before k, m, t, d or f is not the short a or o it spells (folk, yolk, stalk, palm, bald, halt, malt, qualm; same family as talk, walk, calm, salt)"
+    },
+    {
+      "word": "palm",
+      "stage": 9,
+      "comment": "al/ol before k, m, t, d or f is not the short a or o it spells (folk, yolk, stalk, palm, bald, halt, malt, qualm; same family as talk, walk, calm, salt)"
+    },
+    {
+      "word": "palms",
+      "stage": 9,
+      "comment": "al/ol before k, m, t, d or f is not the short a or o it spells (folk, yolk, stalk, palm, bald, halt, malt, qualm; same family as talk, walk, calm, salt)"
+    },
+    {
+      "word": "bald",
+      "stage": 9,
+      "comment": "al/ol before k, m, t, d or f is not the short a or o it spells (folk, yolk, stalk, palm, bald, halt, malt, qualm; same family as talk, walk, calm, salt)"
+    },
+    {
+      "word": "halt",
+      "stage": 9,
+      "comment": "al/ol before k, m, t, d or f is not the short a or o it spells (folk, yolk, stalk, palm, bald, halt, malt, qualm; same family as talk, walk, calm, salt)"
+    },
+    {
+      "word": "halts",
+      "stage": 9,
+      "comment": "al/ol before k, m, t, d or f is not the short a or o it spells (folk, yolk, stalk, palm, bald, halt, malt, qualm; same family as talk, walk, calm, salt)"
+    },
+    {
+      "word": "malt",
+      "stage": 9,
+      "comment": "al/ol before k, m, t, d or f is not the short a or o it spells (folk, yolk, stalk, palm, bald, halt, malt, qualm; same family as talk, walk, calm, salt)"
+    },
+    {
+      "word": "malts",
+      "stage": 9,
+      "comment": "al/ol before k, m, t, d or f is not the short a or o it spells (folk, yolk, stalk, palm, bald, halt, malt, qualm; same family as talk, walk, calm, salt)"
+    },
+    {
+      "word": "qualm",
+      "stage": 9,
+      "comment": "al/ol before k, m, t, d or f is not the short a or o it spells (folk, yolk, stalk, palm, bald, halt, malt, qualm; same family as talk, walk, calm, salt)"
+    },
+    {
+      "word": "waft",
+      "stage": 9,
+      "comment": "al/ol before k, m, t, d or f is not the short a or o it spells (folk, yolk, stalk, palm, bald, halt, malt, qualm; same family as talk, walk, calm, salt)"
+    },
+    {
+      "word": "swat",
+      "stage": 9,
+      "comment": "a after w or qu says short o (swat, squat; same family as wash, wasp, want)"
+    },
+    {
+      "word": "swats",
+      "stage": 9,
+      "comment": "a after w or qu says short o (swat, squat; same family as wash, wasp, want)"
+    },
+    {
+      "word": "squat",
+      "stage": 9,
+      "comment": "a after w or qu says short o (swat, squat; same family as wash, wasp, want)"
+    },
+    {
+      "word": "squats",
+      "stage": 9,
+      "comment": "a after w or qu says short o (swat, squat; same family as wash, wasp, want)"
+    },
+    {
+      "word": "pint",
+      "stage": 6,
+      "comment": "long i before nt (pint): same group as find, mind, child"
+    },
+    {
+      "word": "pints",
+      "stage": 6,
+      "comment": "long i before nt (pint): same group as find, mind, child"
+    },
+    {
+      "word": "ninth",
+      "stage": 5,
+      "comment": "-th after a long vowel pattern the tagger cannot see: nine+th, true+th"
+    },
+    {
+      "word": "truth",
+      "stage": 5,
+      "comment": "-th after a long vowel pattern the tagger cannot see: nine+th, true+th"
+    },
+    {
+      "word": "island",
+      "stage": 10,
+      "comment": "silent letter: island (s), debt (b)"
+    },
+    {
+      "word": "islands",
+      "stage": 10,
+      "comment": "silent letter: island (s), debt (b)"
+    },
+    {
+      "word": "debt",
+      "stage": 10,
+      "comment": "silent letter: island (s), debt (b)"
+    },
+    {
+      "word": "doubt",
+      "stage": 11,
+      "comment": "silent b in doubt"
+    },
+    {
+      "word": "doubts",
+      "stage": 11,
+      "comment": "silent b in doubt"
+    },
+    {
+      "word": "doubted",
+      "stage": 11,
+      "comment": "silent b in doubt"
+    },
+    {
+      "word": "chalk",
+      "stage": 9,
+      "comment": "al before k says aw (chalk; same family as talk, walk)"
+    },
+    {
+      "word": "chalks",
+      "stage": 9,
+      "comment": "al before k says aw (chalk; same family as talk, walk)"
     }
   ]
 }

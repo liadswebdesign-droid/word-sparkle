@@ -11,6 +11,8 @@ rule on the written file and shows each rule failing on deliberately broken data
 | `adjs.txt` | adjectives that take `-er` / `-est` |
 | `plain.txt` | words taken exactly as written: little words, numbers, colours, irregular verbs and forms, mass nouns |
 | `blocklist.json` | whole words kept out of the merge (mild, short); it only matters for words the content or an inflection would bring in |
+| `sweep-nouns.txt`, `sweep-verbs.txt`, `sweep-plain.txt` | ordinary words found by reading the system dictionary (every 2-6 letter word that stages 0-4 read, every 2-5 letter word above); those the tagger reads at stage 4 or lower join the word list, the rest go to `extra` |
+| `extra.txt` | real, harmless words a grown-up knows but a 2nd-grader may not (keg, rut, thyme ...): `extra` in play.json |
 | `pictures.json` | Guess My Word: the word, its picture, 4 clue pictures |
 | `rhymes.json` | families by American sound; `sound` is the same string for families that sound alike (`air`, `ear`, `ie` ...) |
 | `parts.json` | silly sentence parts: `who`, `did` (with an `effect`), `where` |
@@ -21,8 +23,13 @@ too (unless it is on the blocklist).
 
 ## Rules worth knowing
 
-- **Stage** comes from `scripts/tagger.mjs`. One refinement: a plural, `-ed`, `-ing` or comparative form is never earlier
-  than the word it comes from, because the tagger reads some of them lower (`giraffes` reads below `giraffe`).
+- **`extra`** (play.json): a sorted list of spellings only. The games accept them when a girl builds them; nothing else
+  plays or hints them and none is in `words`. Words that fit the sweep but read at stage 5 or higher, and the inflected forms
+  of uncommon tier-2 words that read at stage 8 or higher (to keep `words` under 5,000), live here too.
+
+- **Stage** comes from `scripts/tagger.mjs`. One refinement: a form made from another word in the list (plural, `-ed`, `-ing`, `-er`, `-est`, `-ly`, `-ful`, `-y`)
+  is never earlier than that word (`flying` is not easier than `fly`). `baseCandidates` finds the base; `FALSE_PAIRS` lists the few
+  words that only look like word + ending (`story`, `army`).
 - **Overrides**: words that decode easier than they sound live in `content/word-overrides.json` (each with a comment). Only
   words that are not in the reading content may be added there; an override on a content word changes `content.json`.
 - **Tiles** (`t`): one tile per grapheme; a split vowel is two letter tiles (`cake` is `c-a-k-e`); an `-s` / `-ed` suffix is cut

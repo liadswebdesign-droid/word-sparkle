@@ -12,7 +12,7 @@
     {"id": "og", "sound": "og", "words": ["dog", "fog", "hog", "jog", "log"]},
     {"id": "ad", "sound": "ad", "words": ["bad", "dad", "had", "mad", "sad"]},
     {"id": "et", "sound": "et", "words": ["bet", "get", "jet", "let", "met", "net", "pet", "set", "vet", "wet", "yet"]},
-    {"id": "ip", "sound": "ip", "words": ["dip", "hip", "lip", "nip", "sip", "tip", "zip"]},
+    {"id": "ip", "sound": "ip", "words": ["dip", "hip", "lip", "sip", "tip", "zip"]},
     {"id": "ug", "sound": "ug", "words": ["bug", "hug", "jug", "mug", "rug", "tug"]},
     {"id": "ap2", "sound": "ap", "words": ["cap", "gap", "lap", "zap", "clap", "flap", "snap", "trap"]},
     {"id": "an2", "sound": "an", "words": ["can", "ran", "van", "clan", "plan", "scan", "span"]},
@@ -21,7 +21,7 @@
     {"id": "op", "sound": "op", "words": ["hop", "mop", "pop", "top", "drop", "flop", "stop", "crop"]},
     {"id": "end", "sound": "end", "words": ["bend", "end", "lend", "mend", "send", "tend"]},
     {"id": "ent", "sound": "ent", "words": ["bent", "dent", "rent", "sent", "tent", "went"]},
-    {"id": "ump", "sound": "ump", "words": ["bump", "dump", "jump", "lump", "pump", "hump"]},
+    {"id": "ump", "sound": "ump", "words": ["bump", "dump", "jump", "lump", "pump"]},
     {"id": "ack", "sound": "ack", "words": ["back", "black", "pack", "quack", "track", "snack", "stack"]},
     {"id": "ick", "sound": "ick", "words": ["kick", "lick", "pick", "quick", "sick", "stick", "thick", "tick", "trick", "chick", "brick"]},
     {"id": "ock", "sound": "ock", "words": ["block", "clock", "dock", "lock", "rock", "sock", "stock"]},
@@ -86,7 +86,7 @@
     {"id": "air2", "sound": "air", "words": ["chair", "hair", "pair", "stair", "fair"]},
     {"id": "air3", "sound": "air", "words": ["bear", "pear", "wear", "there", "where", "their"]},
     {"id": "ear", "sound": "ear", "words": ["ear", "hear", "near", "fear", "year", "dear"]},
-    {"id": "or", "sound": "ore", "words": ["door", "floor", "roar", "board"]},
+    {"id": "or", "sound": "ore", "words": ["door", "floor", "roar", "pour"]},
     {"id": "aut", "sound": "ought", "words": ["bought", "brought", "thought", "caught", "taught"]},
     {"id": "ate2", "sound": "ate", "words": ["eight", "great", "wait", "weight"]}
   ]

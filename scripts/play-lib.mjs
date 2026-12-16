@@ -94,7 +94,16 @@ export function candidateWords(playDir) {
     add(word, tier, 'adjs.txt');
     for (const f of adjForms(word)) add(f, tier, 'adjs.txt', word);
   }
-  for (const { word, tier } of parseWordFile(readText(path.join(playDir, 'plain.txt')))) add(word, tier, 'plain.txt');
+  for (const { word, tier } of parseWordFile(readText(path.join(playDir, 'plain.txt')))) { add(word, tier, 'plain.txt'); cand.get(word).listed = true; }
+  // the dictionary sweep: ordinary words found by reading the system dictionary (see README); only the ones that read at
+  // stage 4 or lower join the word list, the rest are accepted as "extra"
+  for (const { word } of parseWordFile(readText(path.join(playDir, 'sweep-nouns.txt')))) {
+    add(word, 2, 'sweep'); add(plural(word), 2, 'sweep', word);
+  }
+  for (const { word } of parseWordFile(readText(path.join(playDir, 'sweep-verbs.txt')))) {
+    add(word, 2, 'sweep'); for (const f of verbForms(word)) add(f, 2, 'sweep', word);
+  }
+  for (const { word } of parseWordFile(readText(path.join(playDir, 'sweep-plain.txt')))) add(word, 2, 'sweep');
   return cand;
 }
 
@@ -146,6 +155,31 @@ export function cutTiles(word, tagger) {
  * words: { word: { s, t } }; tier: Map word -> 1|2; dropped: [{word, why}] (untaggable); contentOnly: words that came in
  * only through the reading content (listed for review).
  */
+/** Possible base words of a word: strip s/es/ed/ing/er/est/ly/ful/y with e-drop, doubling and y-to-i. */
+export function baseCandidates(w) {
+  const out = new Set();
+  const add = (b) => { if (b.length >= 2 && b !== w) out.add(b); };
+  const sufs = ['s', 'es', 'ed', 'ing', 'er', 'est', 'ly', 'ful', 'y', 'ier', 'iest', 'ies', 'ied', 'ily', 'ness', 'less'];
+  for (const suf of sufs) {
+    if (!w.endsWith(suf) || w.length - suf.length < 2) continue;
+    const stem = w.slice(0, -suf.length);
+    if (suf === 'es' && !/(s|x|z|ch|sh)$/.test(stem)) continue; // "stares" is stare + s, not star + es
+    add(stem);
+    if (['ed', 'ing', 'er', 'est', 'y'].includes(suf) && stem.length >= 3) add(stem + 'e'); // e-drop: baking -> bake
+    if (['ed', 'ing', 'er', 'est', 'y'].includes(suf) && /(.)\1$/.test(stem)) add(stem.slice(0, -1)); // doubling: hopping -> hop
+    if (['ier', 'iest', 'ies', 'ied', 'ily'].includes(suf)) add(stem + 'y'); // y-to-i: happier -> happy
+  }
+  if (w.endsWith('ying')) add(w.slice(0, -4) + 'ie');
+  if (w.endsWith('ves')) { add(w.slice(0, -3) + 'f'); add(w.slice(0, -3) + 'fe'); }
+  return out;
+}
+/** Pairs that only look like word + ending (the longer word is a different word); they keep their own stage. */
+export const FALSE_PAIRS = new Set(['his', 'hiss', 'does', 'news', 'doing', 'forest', 'forests', 'early', 'earlier', 'earliest', 'weary', 'cower', 'cowers', 'cowered', 'cowering',
+  'number', 'numbers', 'numbered', 'sewer', 'sewers', 'bully', 'bullies', 'army', 'story', 'forty', 'fury', 'drawer', 'drawers']);
+
+/** Words from the dictionary sweep above this stage are accepted (extra) but not played. */
+export const SWEEP_MAX_STAGE = 4;
+
 export function buildWords({ playDir, tagger, names = [], items = [] }) {
   const block = loadBlocklist(playDir);
   const nameSet = new Set(names.map((n) => n.toLowerCase()));
@@ -157,6 +191,7 @@ export function buildWords({ playDir, tagger, names = [], items = [] }) {
   const units = {};
   const tier = new Map();
   const dropped = [];
+  const sweepExtra = new Set();
   for (const [word, info] of [...cand].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
     if (!WORD_RE.test(word)) { dropped.push({ word, why: 'not 2-8 letters a-z', from: info.from }); continue; }
     if (block.has(word) || nameSet.has(word)) continue;
@@ -175,18 +210,29 @@ export function buildWords({ playDir, tagger, names = [], items = [] }) {
     }
     const tiles = spellingTiles(word, graphemes).flatMap((t, i, a) => (t === 'q' && a[i + 1] === 'u' ? ['qu'] : t === 'u' && a[i - 1] === 'q' ? [] : [t])); // qu is one tile
     if (tiles.join('') !== word) { dropped.push({ word, why: 'tiles do not spell it', from: info.from }); continue; }
+    if (info.from === 'sweep' && r.stage > SWEEP_MAX_STAGE) { sweepExtra.add(word); continue; }
+    // the list has to stay under 5000: forms like "sparkled" of an uncommon word that reads at stage 8+ are accepted, not played
+    if (info.tier === 2 && info.base !== word && !info.listed && r.stage >= 8 && info.from !== 'content' && !fromContent.has(word)) { sweepExtra.add(word); continue; }
     words[word] = { s: r.stage, t: tiles.join('-') };
     units[word] = graphemes;
     tier.set(word, info.tier);
   }
-  // An inflected form never reads earlier than the word it comes from ("giraffes" is not easier than "giraffe"; the
-  // tagger reads a plural -s on a heart or override word as a plain consonant cluster).
-  for (const [w, i] of cand) {
-    const b = words[i.base];
-    if (b && i.base !== w && words[w] && words[w].s < b.s) words[w].s = b.s;
+  // An inflected or derived form never reads earlier than the word it comes from ("giraffes" is not easier than
+  // "giraffe"; "flying" is not easier than "fly"): the stage is the higher of the two.
+  for (let round = 0; round < 3; round++) {
+    for (const w of Object.keys(words)) {
+      for (const b of baseCandidates(w)) {
+        if (FALSE_PAIRS.has(w) || !words[b]) continue;
+        if (words[w].s < words[b].s) words[w].s = words[b].s;
+      }
+    }
   }
   const base = new Map([...cand].map(([w, i]) => [w, i.base]));
-  return { words, tier, units, base, dropped, contentOnly: contentOnly.filter((w) => words[w]) };
+  // extra: real, harmless words a grown-up knows; accepted when built, never played, in no other list
+  const extra = new Set(sweepExtra);
+  for (const { word } of parseWordFile(readText(path.join(playDir, 'extra.txt')))) extra.add(word);
+  for (const w of [...extra]) if (words[w] || block.has(w) || nameSet.has(w) || !WORD_RE.test(w)) extra.delete(w);
+  return { words, tier, units, base, dropped, extra: [...extra].sort(), contentOnly: contentOnly.filter((w) => words[w]) };
 }
 
 // ---- shared helpers ----
@@ -449,7 +495,7 @@ export function buildPlay({ playDir, stages, overrides, names, items }) {
   const { createTagger } = TAGGER;
   const tagger = createTagger({ stages, overrides, names });
   const errors = [];
-  const { words, tier, units, dropped, contentOnly } = buildWords({ playDir, tagger, names, items });
+  const { words, tier, units, dropped, extra, contentOnly } = buildWords({ playDir, tagger, names, items });
   const n = Object.keys(words).length;
   if (n < 3500 || n > 5000) errors.push(`words: ${n} words, expected 3500-5000`);
   const pictures = buildPictures({ playDir, words, errors });
@@ -458,5 +504,5 @@ export function buildPlay({ playDir, stages, overrides, names, items }) {
   const parts = buildParts({ playDir, tagger, words, errors });
   const gc = countBy(gardens, (g) => g.s);
   gc.forEach((n, s) => { if (n < 1) errors.push(`gardens: none for stage ${s}`); });
-  return { play: { v: 1, words, pictures, rhymes, gardens, parts }, errors, notes: { dropped, contentOnly }, tier, units, tagger };
+  return { play: { v: 1, words, extra, pictures, rhymes, gardens, parts }, errors, notes: { dropped, contentOnly }, tier, units, tagger };
 }

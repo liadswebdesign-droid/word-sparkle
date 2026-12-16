@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createTagger } from '../../scripts/tagger.mjs';
 import { EFFECTS } from '../../scripts/content-lib.mjs';
-import { okEmoji, buildable, tilesUpTo, loadBlocklist, MIN, MAX_RHYMES_PER_STAGE, plural, verbForms } from '../../scripts/play-lib.mjs';
+import { okEmoji, buildable, tilesUpTo, loadBlocklist, MIN, MAX_RHYMES_PER_STAGE, plural, verbForms, baseCandidates, FALSE_PAIRS } from '../../scripts/play-lib.mjs';
 
 const APP = path.resolve(import.meta.dirname, '../..');
 const rd = (f) => JSON.parse(fs.readFileSync(path.join(APP, f), 'utf8'));
@@ -21,10 +21,10 @@ const bytes = (v) => JSON.stringify(v).length;
 
 // words that must never appear in any list, whatever the sources say (the blocklist file holds the merge exceptions)
 const NEVER = ['kill', 'killed', 'die', 'died', 'dead', 'death', 'fat', 'ugly', 'dumb', 'stupid', 'hate', 'gun', 'sex', 'beer', 'wine',
-  'drunk', 'drug', 'drugs', 'blood', 'hell', 'damn', 'butt', 'poop', 'pee', 'sin', 'devil', 'slave', 'stab', 'shoot', 'murder', 'war'];
+  'drunk', 'drug', 'drugs', 'blood', 'hell', 'damn', 'butt', 'poop', 'pee', 'sin', 'devil', 'slave', 'stab', 'shoot', 'murder', 'war',
+  'suck', 'sucks', 'sucked', 'sucking', 'hump', 'humps', 'nips', 'bikini'];
 // graphemes of a word; an override word is one big grapheme, so decode it as if it were a made-up word when that works
 const unitsOf = (w) => { try { return tagger.stageOf(w, { nonsense: true }).graphemes; } catch { return tagger.stageOf(w).graphemes; } };
-const DERIVED = /(s|es|ed|d|ing|er|est|ier|iest|ied|ies|ying)$/;
 
 // ---- every machine-checkable rule is a function from the data to a list of problems ----
 const rules = {
@@ -58,7 +58,30 @@ const rules = {
       const r = tagger.stageOf(w);
       if (!r) { out.push(`${w}: the tagger cannot read it`); continue; }
       if (e.s < r.stage) out.push(`${w}: stage ${e.s} is below the tagger's ${r.stage}`);
-      else if (e.s > r.stage && !DERIVED.test(w)) out.push(`${w}: stage ${e.s} is above the tagger's ${r.stage} and it is not an inflected form`);
+      else if (e.s > r.stage && ![...baseCandidates(w)].some((b) => p.words[b])) out.push(`${w}: stage ${e.s} is above the tagger's ${r.stage} and it is not an inflected form`);
+    }
+    return out;
+  },
+  /** a plural, -ed, -ing, comparative or -y/-ly/-ful form is never below the word it is made from */
+  derived(p) {
+    const out = [];
+    for (const [w, e] of Object.entries(p.words)) {
+      if (FALSE_PAIRS.has(w)) continue;
+      for (const b of baseCandidates(w)) if (p.words[b] && e.s < p.words[b].s) out.push(`${w} (stage ${e.s}) is below ${b} (stage ${p.words[b].s})`);
+    }
+    return out;
+  },
+  /** extra: sorted real words that are accepted but never played; in no other list */
+  extra(p) {
+    const out = [];
+    if (!Array.isArray(p.extra) || p.extra.length < 100) out.push('extra is missing or tiny');
+    const x = p.extra ?? [];
+    if (x.join() !== [...x].sort().join()) out.push('extra is not sorted');
+    if (new Set(x).size !== x.length) out.push('extra repeats a word');
+    for (const w of x) {
+      if (!/^[a-z]{2,8}$/.test(w)) out.push(`extra ${w}: must be 2-8 letters a-z`);
+      if (p.words[w]) out.push(`extra ${w}: is also in words`);
+      if (blocklist.has(w) || NEVER.includes(w)) out.push(`extra ${w}: unsafe`);
     }
     return out;
   },
@@ -193,7 +216,7 @@ const rules = {
 describe('play.json on the real data', () => {
   it('has the agreed shape', () => {
     expect(PLAY.v).toBe(1);
-    expect(Object.keys(PLAY).sort()).toEqual(['gardens', 'parts', 'pictures', 'rhymes', 'v', 'words']);
+    expect(Object.keys(PLAY).sort()).toEqual(['extra', 'gardens', 'parts', 'pictures', 'rhymes', 'v', 'words']);
     expect(Object.keys(PLAY.parts).sort()).toEqual(['did', 'where', 'who']);
   });
   for (const name of Object.keys(rules)) it(`rule: ${name}`, () => expect(rules[name](PLAY)).toEqual([]));
@@ -229,11 +252,19 @@ describe('every rule fails on broken data', () => {
   bad('words', (p) => { p.words.sat.t = 's-a-m'; }, /do not spell/);
   bad('words', (p) => { p.words['Cat'] = { s: 0, t: 'C-a-t' }; }, /2-8 letters/);
   bad('words', (p) => { p.words.sat.s = 12; }, /not 0-11/);
-  bad('words', (p) => { for (const w of Object.keys(p.words).slice(0, 1100)) delete p.words[w]; }, /needs 3500-5000/);
+  bad('words', (p) => { for (const w of Object.keys(p.words).slice(0, 1500)) delete p.words[w]; }, /needs 3500-5000/);
   bad('tilesKnown', (p) => { p.words.sat.t = 'sa-t'; p.words.sat.s = 0; }, /not taught/);
   bad('tilesKnown', (p) => { p.words.ship.s = 1; }, /"sh"/);
   bad('stages', (p) => { p.words.ship.s = 0; }, /below the tagger/);
   bad('stages', (p) => { p.words.ship.s = 9; }, /not an inflected form/);
+  bad('derived', (p) => { p.words.flying.s = 3; }, /below fly/);
+  bad('derived', (p) => { p.words.colorful.s = 2; }, /below color/);
+  bad('extra', (p) => { p.extra.push('zzz'); p.extra.sort(); p.extra.push('aaa'); }, /not sorted/);
+  bad('extra', (p) => { p.extra.push(p.extra[0]); p.extra.sort(); }, /repeats/);
+  bad('extra', (p) => { p.extra = p.extra.concat(['cat']).sort(); }, /also in words/);
+  bad('extra', (p) => { p.extra = p.extra.concat(['suck']).sort(); }, /unsafe/);
+  bad('extra', (p) => { p.extra = p.extra.concat(['Zebra9']).sort(); }, /2-8 letters/);
+  bad('noBlocked', (p) => { p.words.suck = { s: 3, t: 's-u-ck' }; }, /never be a word/);
   bad('noBlocked', (p) => { p.words.dead = { s: 2, t: 'd-ea-d' }; }, /blocklist|never/);
   bad('noBlocked', (p) => { p.words.kill = { s: 3, t: 'k-i-ll' }; }, /never be a word/);
   bad('pictures', (p) => { p.pictures[0].clues[1] = p.pictures[0].clues[0]; }, /repeats/);
