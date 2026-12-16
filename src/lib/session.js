@@ -24,8 +24,9 @@ const wordsOf = (text) => String(text ?? '').split(/\s+/).map(lower).filter(Bool
  * @param {{get(key, fallback?), set(key, value)}} o.storage her profileStore
  * @param {Array} o.stages content/stages.json stages
  * @param {{beginItem(), endItem(), canStartNewItem(): boolean}} o.timer nav.timer
+ * @param {string[]} [o.games] the games of the map place she plays in (lib/places.js); default: all of PLAYABLE
  */
-export function createSession({ items, storage, stages, timer, now = Date.now }) {
+export function createSession({ items, storage, stages, timer, games = null, now = Date.now }) {
   const learner = createLearner({ storage, stages, now });
   const history = createHistory({ storage, now });
   const byId = new Map(items.map((it) => [it.id, it]));
@@ -37,7 +38,13 @@ export function createSession({ items, storage, stages, timer, now = Date.now })
   const pool = () => {
     const c = cap();
     // placement probes (placement: true) belong to the placement check only
-    return items.filter((it) => PLAYABLE.includes(it.game) && !it.placement && Number.isInteger(it.stage) && it.stage <= c);
+    const all = items.filter((it) => PLAYABLE.includes(it.game) && !it.placement && Number.isInteger(it.stage) && it.stage <= c);
+    if (!games) return all;
+    // a place plays its own games while they still hold something new at her stage; after that every game joins in, so
+    // a place never falls back to the easy items of lower stages
+    const seen = storage.get('learner')?.items ?? {};
+    const here = all.filter((it) => games.includes(it.game));
+    return here.some((it) => it.stage === c && !seen[it.id]) ? here : all;
   };
 
   const real = new Set();
@@ -73,7 +80,7 @@ export function createSession({ items, storage, stages, timer, now = Date.now })
     // the passage she just read had more than a third of its words tapped: quietly ease the rest of the session
     if ((result.totalWords | 0) >= PASSAGE_MIN_WORDS && learner.levelSignal() === 'down') drop++;
     if (item.game === 'scramble' && item.chain) followUp = item.chain;
-    // 95%+ first try over 20 items at her stage: she moves up now, between items; the next next() uses the new pool
+    // 90%+ first try over 20 items at her stage: she moves up now, between items; the next next() uses the new pool
     const levelUp = learner.advanceIfReady();
     if (levelUp) drop = 0;
     return { ...evt, sparkles, levelUp };

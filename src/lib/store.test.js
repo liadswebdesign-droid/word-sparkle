@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SCHEMA_VERSION, createStore, memoryBackend } from './store.js';
+import { createLearner } from '../engine/learner.js';
+import stagesData from '../../content/stages.json';
 
 describe('store', () => {
   it('reads and writes JSON under ws: keys, with fallbacks for missing or broken values', () => {
@@ -53,6 +55,26 @@ describe('store', () => {
     s.migrate(migrations, 2);
     expect(ran).toEqual([1, 2]); // nothing runs twice
     expect(createStore(memoryBackend()).migrate()).toBe(SCHEMA_VERSION);
+  });
+
+  it('v2 lifts every girl who has a level by one stage, once, and keeps her words', () => {
+    const { stages } = stagesData;
+    const top = stages.length - 1;
+    const s = createStore(memoryBackend());
+    s.set('v', 1);
+    const learnerOf = (id) => createLearner({ storage: s.profileStore(id), stages });
+    learnerOf('a').setStage(3);
+    learnerOf('a').record('cat', { correct: true, firstTry: true, hintsUsed: 0, kind: 'real' });
+    learnerOf('b').setStage(top);
+    s.profileStore('c').set('sparkles', 4); // no test yet: no level to lift
+    s.migrate();
+    s.migrate();
+    expect(learnerOf('a').getStage()).toBe(4);
+    expect(learnerOf('a').rollingRate()).toBe(null); // a fresh level window
+    expect(learnerOf('a').levelUps()).toEqual([{ date: expect.any(String), to: 4 }]);
+    expect(s.profileStore('a').get('learner').items.cat.seen).toBe(1);
+    expect(learnerOf('b').getStage()).toBe(top);
+    expect(s.profileStore('c').get('learner')).toBe(null);
   });
 
   it('keeps working in memory when the backend throws (private mode, full quota)', () => {

@@ -1,20 +1,16 @@
 // The level-up moment (learner.advanceIfReady): the unicorn celebrates out loud. Shared by Play and the quest screen.
-// No numbers, no stage names; the new map place (zone === the new stage) is named when there is one. Styles:
+// No numbers, no stage names. The stories that open with the new stage wear the NEW badge on the map. Styles:
 // styles/games.css .game-levelup.
 import { useEffect } from 'preact/hooks';
 import { RoundButton } from './RoundButton.jsx';
 import { Twinkle } from './Icon.jsx';
 import { say } from '../lib/audio.js';
 import { play } from '../lib/sfx.js';
-import { PLACES } from '../lib/places.js';
 
 const BASE = import.meta.env.BASE_URL;
 
-/** What the unicorn says when she moves up to stage `to`. */
-export function levelUpLine(to) {
-  const place = PLACES.find((p) => p.zone === to);
-  return `Wow! You are ready for harder words! ${place ? `A new place opened on the map: the ${place.art}!` : 'Great job!'}`;
-}
+/** What the unicorn says when she moves up a stage. */
+export const LEVEL_UP_LINE = 'Wow! You are ready for harder words! Great job!';
 
 export function LevelUp({ line, onDone }) {
   useEffect(() => {

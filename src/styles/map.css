@@ -19,7 +19,7 @@
   background: transparent; border-radius: 40%; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .map-spot:focus-visible { outline: 4px solid var(--c-wand); outline-offset: 4px; }
-.map-place.is-open .map-spot:active { transform: scale(0.97); }
+.map-spot:active { transform: scale(0.97); }
 
 /* the name and the NEW badge, drawn by the app in the space above the building (below it at the top edge) */
 .map-tag {
@@ -41,28 +41,7 @@
 .map-new .twinkle { position: absolute; right: -12px; top: -12px; }
 @keyframes map-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 
-/* a locked place: the building pale and wrapped in the Muddler's slow lilac swirl; the clue in a Cream panel on tap.
-   The pale building is --mist, the same spot of the map with grayscale(0.55) brightness(1.14) blur(1px) baked in
-   (art/pipeline/perf_art.py, one file per zone): a live backdrop-filter here was re-run on every frame of the swirl. */
-.map-mist {
-  position: absolute; inset: 4%; border-radius: 45%; overflow: hidden;
-  -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent); mask-image: radial-gradient(closest-side, #000 62%, transparent);
-  background: radial-gradient(closest-side, rgb(236 224 255 / 0.55), rgb(236 224 255 / 0.25) 70%, transparent), var(--mist) center / 100% 100% no-repeat;
-}
-/* the swirl turns on its own layer beside the mist (not inside its mask); Swirl in Map.jsx fades its own edge */
-.map-swirl-box { position: absolute; inset: 4%; pointer-events: none; }
-.map-swirl { position: absolute; left: 50%; top: 50%; width: 86%; height: 86%; translate: -50% -50%; animation: map-swirl 14s linear infinite; }
-@keyframes map-swirl { to { transform: rotate(360deg); } }
-.map-clue {
-  width: max-content; max-width: min(320px, 30vw); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); background: var(--c-cream);
-  border: 3px solid var(--c-cloud); box-shadow: var(--sh-float); white-space: normal; text-align: center;
-  font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-ui-sm); line-height: 1.3; color: var(--c-ink);
-  animation: map-clue-in var(--dur-ui) var(--ease-out) both;
-}
-@keyframes map-clue-in { from { opacity: 0; transform: scale(0.95); } }
-.map-place.is-told { z-index: 3; }
-
-/* ---- the quest list of an open place ------------------------------------------------------------------------------ */
+/* ---- a place's sheet: Play and its stories ------------------------------------------------------------------------------ */
 .map-sheet-wrap {
   position: absolute; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
   background: rgb(74 43 94 / 0.18); animation: map-fade var(--dur-ui) var(--ease-out) both;
@@ -76,6 +55,14 @@
 @keyframes map-sheet-in { from { opacity: 0; transform: translateY(16px) scale(0.95); } }
 .map-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); margin-bottom: var(--sp-4); }
 .map-sheet-title { font-size: clamp(30px, 3.2vw, 40px); }
+/* the games of this place, at her own stage */
+.map-play {
+  width: 100%; min-height: 96px; margin-bottom: var(--sp-5); display: flex; align-items: center; justify-content: center; gap: var(--sp-3);
+  border: 0; border-radius: var(--r-pill); cursor: pointer; background: var(--c-wand); color: var(--c-on-action);
+  font-family: var(--font-ui); font-weight: 600; font-size: 36px; box-shadow: var(--sh-lip-wand);
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out);
+}
+.map-play:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--c-wand-deep); }
 .map-quests { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-4); }
 .map-quest { display: flex; align-items: stretch; gap: var(--sp-3); }
 .map-quest-hear {
@@ -97,5 +84,5 @@
 .map-quest-none { font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-ui-md); color: var(--c-ink-soft); text-align: center; }
 
 @media (prefers-reduced-motion: reduce) {
-  .map-new, .map-swirl { animation: none; }
+  .map-new { animation: none; }
 }
