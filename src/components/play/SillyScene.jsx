@@ -13,7 +13,7 @@ import { Pic } from './parts.jsx';
  */
 const STAND = {
   lap: 'in a pan|in a dish|in a bed|in a puzzle|in an onion|in a balloon|in a cloud|in a rocket|on a kite|on a pizza|on the moon|in a chair|on a star|in a shell|in a tree',
-  front: 'in the sand|in a lake|in a river|in a forest|in a garden|in a jungle|in a puddle|in the rain|on a road|on a farm|on a bridge|in a hut|in a tent|in a house|in a shop',
+  front: 'in the sand|in a lake|in a river|in a forest|in a garden|in a jungle|in the sky|in the rain|on a road|on a bridge|in a hut|in a tent|in a house|in a shop',
   hole: 'in a pit',
 };
 const stands = new Map(Object.entries(STAND).flatMap(([how, texts]) => texts.split('|').map((t) => [t, how])));
@@ -24,11 +24,11 @@ const LOW = { 'on a sled': 13, 'on a bike': 13, 'in a car': 13, 'in a purse': 9,
 
 /** What is painted behind it. Anything not named here is in a room. */
 const GROUND = {
-  land: 'in a pit|on a log|in a hut|on a hill|on a rock|on a bus|in a truck|in a car|on a bike|on a road|in a tent|on a farm|in a house|at school|at the castle|at the circus|in a garden|on a train|in a shop|on a bridge|in a basket|in a puddle',
+  land: 'in a pit|on a log|in a hut|on a hill|on a rock|on a bus|in a truck|in a car|on a bike|on a road|in a tent|in a house|at school|at the castle|at the circus|in a garden|on a train|in a shop|on a bridge|in a basket',
   wood: 'in a forest|in a jungle|in a tree',
   sea: 'on a ship|in a boat|in a lake|in a river',
   sand: 'in the sand|in a shell',
-  sky: 'on a plane|on a kite|in a balloon|in a cloud',
+  sky: 'on a plane|on a kite|in a balloon|in a cloud|in the sky',
   night: 'on a star|on the moon|in a rocket',
   snow: 'on a sled',
   rain: 'in the rain',
