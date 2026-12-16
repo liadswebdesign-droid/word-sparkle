@@ -30,7 +30,7 @@ import { AVATAR_CANVAS, LEGS, avatarLayers } from '../../avatar/recipe.js';
 import { EXPRESSIONS, exprFor } from '../../avatar/expr.js';
 import { RoundButton } from '../RoundButton.jsx';
 import { RoomIcon } from './RoomIcons.jsx';
-import { MID_X, ROOM_W, SEAM, WIDE_W, clampFloorPoint, furniture, roomBg, seatAt, seatSpot, sortedItems, takenSeats } from '../../lib/room.js';
+import { MID_X, ROOM_W, SEAM, WIDE_W, clampFloorPoint, furniture, petBeside, roomBg, seatAt, seatSpot, sortedItems, takenSeats } from '../../lib/room.js';
 import { GiftBox } from '../rewards/GiftReveal.jsx';
 import { MOVE_PX } from './useRoom.js';
 import { ACTIONS } from '../../lib/spells.js';
@@ -377,7 +377,8 @@ export function Stage({ r, decorating, recipe, petId, spell, others = NO_OTHERS,
   }, [spell?.n]);
 
   // The pet: on the pet bed when one is placed, otherwise it trots along at her side (behind her once she walks, the
-  // side she came from, which is on screen); against an end wall it goes to her other side.
+  // side she came from, which is on screen); against an end wall it goes to her other side. While she sits or lies it
+  // waits beside the piece (petBeside), clear of her feet.
   // On a visit the pet is the host's and trots along at the host's side (petFollows); with no host in view it waits.
   const petBed = room.items.find((i) => i.id === 'pet-bed');
   const pet = PETS.includes(petId) ? petId : 'kitty';
@@ -385,9 +386,15 @@ export function Stage({ r, decorating, recipe, petId, spell, others = NO_OTHERS,
   const owner = petFollows ? (remote[petFollows] ? { ...remote[petFollows], ps: -remote[petFollows].dir } : null) : me;
   let trail = owner && clampFloorPoint(owner.x + owner.ps * 150, owner.y + 4);
   if (owner && Math.abs(trail.x - owner.x) < 100) trail = clampFloorPoint(owner.x - owner.ps * 150, owner.y + 4);
+  const ownerSeat = petFollows ? others.find((o) => o.id === petFollows)?.seat : room.seat;
+  const ownerItem = ownerSeat && room.items.find((i) => i.uid === ownerSeat && furniture(i.id)?.seat);
+  if (owner && ownerItem) {
+    const held = [room.seat, ...others.map((o) => o.seat)].filter((uid) => uid && uid !== ownerSeat);
+    trail = petBeside(ownerItem, owner.ps, held.map((uid) => seatSpot(room.items.find((i) => i.uid === uid))?.x).filter(Number.isFinite));
+  }
   const petPos = petBed
     ? { x: petBed.x, y: petBed.y - bedF.h * 0.1, z: petBed.z + 1 }
-    : owner ? { ...trail, z: 10000 + Math.round((owner.y + 4) * 10) } : null;
+    : owner ? { ...trail, z: 10000 + Math.round(trail.y * 10) } : null;
   // Her pose this frame: carried (standing, over everything), seated (on the piece, between it and its front) or
   // standing where `me` says. `pivot` = the point of her box that sits on (x, y), and that she scales about.
   let pose = { kind: 'stand', x: me.x, y: me.y, z: 10000 + Math.round(me.y * 10), pivot: 1, scale: 1, legs: null, dur: me.dur };

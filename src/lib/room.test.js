@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   EXTRA_FURNITURE, FLOOR_Y, FURNITURE, LAYOUT_V, MAX_ITEMS, MID_X, ROOMS, ROOM_W, ROOM_X, SEAM, WALL_BOTTOM, WIDE_ART, WIDE_W,
-  clampFloorPoint, defaultRoom, furniture, inventory, loadRoom, makeItem, migrateRoom, normalizeRoom, saveRoom, seatAt, seatOf,
+  clampFloorPoint, defaultRoom, furniture, inventory, loadRoom, makeItem, migrateRoom, normalizeRoom, petBeside, saveRoom, seatAt, seatOf,
   seatSpot, snap, sortedItems, takenSeats, validSeat, zOf,
 } from './room.js';
 import { profileStore } from './store.js';
@@ -242,6 +242,25 @@ describe('seats (T4.10)', () => {
     expect(seatAt(room, p.x, p.y, taken)).toBeNull();
     expect(seatAt(room, middleOf(room.items[1]).x, middleOf(room.items[1]).y, taken)?.uid).toBe('i2');
     expect(takenSeats(undefined, 'me').size).toBe(0);
+  });
+
+  it('the pet waits beside the piece she is on: clear of her feet and of the piece, on either side', () => {
+    for (const f of FURNITURE.filter((x) => x.seat)) for (const flip of [false, true]) for (const side of [1, -1]) {
+      const item = { ...at('i1', f.id, 1500, 560), flip };
+      const pet = petBeside(item, side);
+      expect(Math.sign(pet.x - item.x), f.id).toBe(side);
+      expect(Math.abs(pet.x - item.x) - 50, f.id).toBeGreaterThanOrEqual(f.w / 2); // 50 = half the pet
+      expect(Math.abs(pet.x - seatSpot(item).x) - 50, f.id).toBeGreaterThanOrEqual(85); // half of her, legs out
+      expect(clampFloorPoint(pet.x, pet.y)).toEqual(pet);
+    }
+  });
+
+  it('the pet takes the other side at an end wall, or where her sister sits', () => {
+    expect(petBeside(at('i1', 'bed', WIDE_W - 240, 560), 1).x).toBeLessThan(WIDE_W - 440);
+    expect(petBeside(at('i1', 'bed', 240, 560), -1).x).toBeGreaterThan(440);
+    const chair = at('i1', 'egg-chair', 1500, 560);
+    expect(petBeside(chair, 1, [1690]).x).toBeLessThan(1500);
+    expect(petBeside(chair, 1, [1690, 1310]).x).toBeGreaterThan(1500); // both taken: the side it wanted
   });
 
   it('saves and loads her seat with the layout', () => {

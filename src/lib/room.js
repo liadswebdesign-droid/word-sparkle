@@ -271,6 +271,21 @@ export function seatSpot(item) {
 }
 
 /**
+ * Where the pet waits while its girl sits or lies on `item`: on the floor just past the piece's edge, so it covers
+ * neither her feet nor the piece. side = +1 right / -1 left, the side it would rather be on; it takes the other one
+ * when a wall is in the way or another seated avatar is there (avoid = their x).
+ */
+export function petBeside(item, side, avoid = []) {
+  const reach = furniture(item.id).w / 2 + PET_GAP;
+  const spots = [side, -side].map((s) => ({ x: item.x + s * reach, p: clampFloorPoint(item.x + s * reach, item.y + 12) }));
+  const open = spots.filter((c) => Math.abs(c.x - c.p.x) <= 1); // not pushed back over the piece by an end wall
+  const free = open.find((c) => avoid.every((x) => Math.abs(x - c.x) >= PET_CLEAR));
+  return (free ?? open[0] ?? spots[0]).p;
+}
+const PET_GAP = 60; // from the piece's edge to the pet's middle (the pet is 100 wide)
+const PET_CLEAR = 130; // the pet's middle to a seated avatar's middle: clear of her feet
+
+/**
  * The seats other avatars hold. "Occupied" is a property of everyone in the room, not of her layout: today she is
  * alone, so this is empty; a visiting sister (T5.2, presence `seat`) adds hers. avatars = [{ id, seat }].
  */
