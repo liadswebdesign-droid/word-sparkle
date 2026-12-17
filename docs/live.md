@@ -22,6 +22,11 @@ rules and by the client.
 
 - **A device is a uid.** On first use, each tablet or browser profile signs in anonymously once. The uid is kept in
   that origin's IndexedDB. Clearing site data makes the device a new one, and a grown-up then joins it again.
+- **Sign in first, then connect.** `createLive` keeps the database offline until the device has its uid (a kept one, or
+  the first anonymous sign-in in `uid()`). The SDK reads the auth token as it opens a connection, and a read begun
+  during the first sign-in can come back "no user" after the sign-in's own token update and overwrite it. That
+  connection then never sends its credential, and the join's write is refused as a wrong code (on the emulator, 7 to
+  16 of 40 back-to-back joins; `@firebase/database` 1.1.7 and 1.1.8). A device with no uid can do nothing anyway.
 - **A girl is a kid id**, `k` + 16 base32 characters (80 random bits). It is family-wide, so the same girl can play on
   two tablets. Each device keeps its own map `ws:live.kids = {localProfileId: kidId}`.
 - **Device roles:**
@@ -133,6 +138,12 @@ area keeps showing each tablet's own local numbers (T6.1).
   lasts the whole visit. Ending the visit (either girl, or either tablet going away: both arm `onDisconnect`
   removes) deletes the knock, and the host's device also removes the guest's presence. A guest can't re-enter
   without knocking again.
+- **Ending in one go.** `presence.leave`, `knocks.end` and `matches.end` send their removes and then the `onDisconnect`
+  cancels in the same moment, with no round trip between, and await only the removes. If the line goes mid-way, the
+  server has applied only the start of the batch, and with the removes first every start ends with the nodes gone (a
+  cancel that did not arrive leaves its handler, which removes the node). Cancels first lost the remove in 8 of 12
+  tries on the emulator (a knock left behind keeps her pass). A cancel cut off by a drop is never answered (the SDK
+  forgets the requests in flight), so awaiting it would hang.
 - **Look, don't touch.** The guest reads `homes/{host}` and draws it. She can walk, hop, sit on a free seat and tap
   things; her seat lives only in her own presence. She has no write access to the host's home at all.
 - **Client:** `src/lib/family.js` (main bundle; loads this chunk only on a joined device) keeps one session per girl

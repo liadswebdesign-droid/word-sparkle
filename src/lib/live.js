@@ -148,6 +148,19 @@ export function createLive({ config = firebaseConfig, emulator = null, local = a
     connectAuthEmulator(auth, `http://${emulator.host}:${emulator.authPort}`, { disableWarnings: true });
     connectDatabaseEmulator(db, emulator.host, emulator.dbPort);
   }
+  // The database connects only once this device has its uid (goLive, from uid() or a uid kept from before). The SDK
+  // fetches the auth token as it opens a connection. A fetch begun before the first anonymous sign-in answers "no
+  // user", can land after the sign-in's own token update and overwrite it, and the connection then never signs in:
+  // the join's write goes out anonymous and is refused as if the code were wrong (@firebase/database 1.1.7 and 1.1.8,
+  // PersistentConnection.establishConnection_). Without a uid a device can read and write nothing here anyway.
+  goOffline(db);
+  let started = false;
+  const goLive = () => {
+    if (started) return;
+    started = true;
+    goOnline(db);
+  };
+  auth.authStateReady().then(() => auth.currentUser && goLive(), () => {});
 
   // ---- connection and status ---------------------------------------------------------------------------------------
   let connected = false;
@@ -185,9 +198,12 @@ export function createLive({ config = firebaseConfig, emulator = null, local = a
   let authing = null;
   async function uid() {
     await auth.authStateReady();
-    if (auth.currentUser) return auth.currentUser.uid;
-    authing ||= signInAnonymously(auth).finally(() => (authing = null));
-    return (await authing).user.uid;
+    if (!auth.currentUser) {
+      authing ||= signInAnonymously(auth).finally(() => (authing = null));
+      await authing;
+    }
+    goLive(); // after the sign-in, so the connection's token fetch finds her (see goLive)
+    return auth.currentUser.uid;
   }
 
   const fam = (path = '') => {
@@ -300,6 +316,21 @@ export function createLive({ config = firebaseConfig, emulator = null, local = a
   }
 
   const listen = (r, cb, map = (v) => v) => onValue(r, (snap) => cb(map(snap.val())), (err) => cb(null, err));
+  /**
+   * Removes nodes and cancels this device's onDisconnect removes on them, all in one go: a tablet put away now may be
+   * frozen before a second round trip. The removes go first. A line that drops in the middle leaves the server with only
+   * the start of the batch (the emulator drops what is queued behind a cancel when the socket closes), and with this order
+   * every start ends with the nodes gone: removed by the write, or by a handler not cancelled yet. Cancels first could
+   * leave a node behind (a knock with its pass, a match, her presence) with nothing left to remove it.
+   * Only the removes are awaited (a remove cut off by a drop is sent again on reconnect and answered then). A cancel cut
+   * off is never answered, because the SDK forgets the requests in flight when the line drops, and that drop has run
+   * the handler anyway.
+   */
+  const removeThenDisarm = (removes, disarms) => {
+    const removed = Promise.all(removes.map((r) => remove(r).catch(() => {})));
+    for (const r of disarms) onDisconnect(r).cancel().catch(() => {});
+    return removed;
+  };
   const kids = {
     subscribe: (cb) => listen(fam('kids'), cb, (v) => Object.fromEntries(Object.entries(v || {}).map(([k, x]) => [k, { nick: x.nick, recipe: normalizeRecipeV2(x.recipe), owned: Object.keys(x.owned || {}) }]))),
   };
@@ -361,8 +392,7 @@ export function createLive({ config = firebaseConfig, emulator = null, local = a
         cur = null;
         clearInterval(c.beat);
         clearTimeout(c.timer);
-        // both go out at once: a tablet put away may be frozen before a second round trip (T5.2, "is she home")
-        await Promise.all([onDisconnect(c.r).cancel().catch(() => {}), remove(c.r).catch(() => {})]);
+        await removeThenDisarm([c.r], [c.r]); // T5.2, "is she home"
       },
       subscribe(roomKidId, cb) {
         let last = {};
@@ -403,11 +433,10 @@ export function createLive({ config = firebaseConfig, emulator = null, local = a
     async end(hostKid, guestKid) {
       const k = fam(`knocks/${hostKid}/${guestKid}`);
       const p = fam(`presence/${hostKid}/${guestKid}`);
-      await Promise.all([onDisconnect(k).cancel().catch(() => {}), onDisconnect(p).cancel().catch(() => {})]);
-      await remove(k).catch(() => {});
-      // the host sees her guest out (the guest's own leave() removes it too; whichever comes first)
       const s = local.state();
-      if (s && Object.values(s.kids).includes(hostKid)) await remove(p).catch(() => {});
+      // the host sees her guest out (the guest's own leave() removes it too; whichever comes first)
+      const host = !!s && Object.values(s.kids).includes(hostKid);
+      await removeThenDisarm(host ? [k, p] : [k], [k, p]); // a knock left behind would keep her pass
     },
   };
 
@@ -431,8 +460,7 @@ export function createLive({ config = firebaseConfig, emulator = null, local = a
     send: (hostKid, guestKid, move) => set(fam(`matches/${hostKid}/${guestKid}/moves/${move.n}`), move),
     async end(hostKid, guestKid) {
       const r = fam(`matches/${hostKid}/${guestKid}`);
-      // both at once, as in presence.leave(): a page that closes has no time for a second round trip
-      await Promise.all([onDisconnect(r).cancel().catch(() => {}), remove(r).catch(() => {})]);
+      await removeThenDisarm([r], [r]);
     },
   };
 

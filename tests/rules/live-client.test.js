@@ -82,6 +82,13 @@ describe('lib/live.js on the emulator', () => {
     expect(await P2.joinFamily(codes.familyCode, { parentCode: codes.parentCode })).toEqual({ ok: true, role: 'parent' });
   });
 
+  it('new devices signing in and joining back to back: a right code is never refused', async () => {
+    // Before live.js held the connection back until the sign-in, about one in three of these was refused as 'wrong-code'.
+    const refused = [];
+    for (let i = 0; i < 40; i++) if (!(await device().joinFamily(codes.familyCode)).ok) refused.push(i);
+    expect(refused).toEqual([]);
+  });
+
   it('publishes each girl; everyone sees nicknames and looks', async () => {
     KA = await A.publishKid({ profileId: 'pA', nick: 'Star!!', recipe });
     KB = await B.publishKid({ profileId: 'pB', nick: 'Moon', recipe: { ...recipe, outfit: 'witch', pet: 'dragon' } });
@@ -159,6 +166,50 @@ describe('lib/live.js on the emulator', () => {
     expect(await first((cb) => B.knocks.watch(KA, KB, cb), (v) => v === null)).toBe(null);
     await B.presence.leave();
     offDoor();
+  });
+
+  it('the line goes the moment she leaves a room, ends a visit or ends a game: nothing is left behind', async () => {
+    // Each call is not awaited and the line goes at once, as when a tablet is put away. Removes go before the onDisconnect
+    // cancels: in the other order the emulator lost the remove in 8 of 12 tries (a knock left behind keeps her pass).
+    const cut = (c, call) => {
+      const pending = call();
+      c.goOffline();
+      return pending;
+    };
+    const back = async (c, pending) => {
+      c.goOnline();
+      await until(() => c.status().connected);
+      await pending; // a write the server had not answered before the line went is sent again, and answered now
+    };
+    const atDoor = [];
+    const room = [];
+    const game = [];
+    const offs = [A.knocks.subscribe(KA, (k) => atDoor.push(k)), A.presence.subscribe(KA, (p) => room.push(p)), B.matches.watch(KA, KB, (m) => game.push(m))];
+    try {
+      for (let round = 0; round < 3; round++) {
+        await B.knocks.knock(KA, KB);
+        await A.knocks.answer(KA, KB, 'in');
+        await until(() => atDoor.at(-1)?.[KB]?.ans === 'in');
+        await B.presence.enter(KA, { kidId: KB, x: 700, y: 560, expr: 'happy', recipe });
+        await until(() => room.at(-1)?.[KB]);
+        let pending = cut(B, () => B.presence.leave());
+        await until(() => !room.at(-1)[KB], 3000);
+        await back(B, pending);
+        pending = cut(B, () => B.knocks.end(KA, KB));
+        await until(() => !atDoor.at(-1)[KB], 3000);
+        await back(B, pending);
+        await A.matches.ask(KA, KB, 'rhyme');
+        await B.matches.answer(KA, KB, 'in');
+        await until(() => game.at(-1)?.ans === 'in');
+        pending = cut(A, () => A.matches.end(KA, KB));
+        await until(() => game.at(-1) === null, 3000);
+        await back(A, pending);
+      }
+    } finally {
+      A.goOnline();
+      B.goOnline();
+      offs.forEach((off) => off());
+    }
   });
 
   it('owned pieces: published with the girl and on their own, read by the sister', async () => {
