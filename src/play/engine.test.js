@@ -287,7 +287,9 @@ describe('speed with thousands of words', () => {
       }
     }
     if (process.env.PLAY_REPORT) console.log(`board speed, ${kind}, ${Object.keys(list.words).length} words: dictionary ${build.toFixed(0)} ms, worst bot ${worst.bot.toFixed(1)} ms, hint ${worst.hint.toFixed(1)} ms, ready ${worst.ready.toFixed(1)} ms`);
-    expect(Math.max(worst.bot, worst.hint, worst.ready)).toBeLessThan(150);
+    // shared CI machines run this 3-4x slower and noisier than a dev Mac (169 ms there vs about 50 ms here on 2026-12-17);
+    // 400 still catches any real slowdown there, 150 holds here
+    expect(Math.max(worst.bot, worst.hint, worst.ready)).toBeLessThan(process.env.CI ? 400 : 150);
   });
 });
 
