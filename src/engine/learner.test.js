@@ -504,8 +504,8 @@ describe('hint ladder (BP-D)', () => {
   it('after hint 3 the item comes back later this session and is due next day', () => {
     const c = clock();
     const L2 = createLearner({ storage: memStorage(), stages, now: c.now });
-    const pool = ['ship', 'a', 'b', 'c'].map((id) => ({ id, kind: 'real' }));
-    L2.record('ship', { correct: true, firstTry: false, hintsUsed: 3, kind: 'real' });
+    const pool = [{ id: 'ship', kind: 'real', game: 'hear-pick', answer: 'ship' }, ...['a', 'b', 'c'].map((id) => ({ id, kind: 'real' }))];
+    L2.record('ship', { correct: true, firstTry: false, hintsUsed: 3, kind: 'real', typed: true });
     expect(L2.nextItem(pool).item.id).not.toBe('ship'); // not straight away
     L2.record('a', ok);
     L2.record('b', ok);
@@ -515,8 +515,9 @@ describe('hint ladder (BP-D)', () => {
 });
 
 describe('a miss that comes back', () => {
-  const hard = { correct: false, firstTry: false, hintsUsed: 3, kind: 'real' };
-  const pool = ['ship', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o'].map((id) => ({ id, kind: 'real', stage: 0, game: 'joke' }));
+  const hard = { correct: false, firstTry: false, hintsUsed: 3, kind: 'real', typed: true };
+  const ship = { id: 'ship', kind: 'real', stage: 0, game: 'hear-pick', answer: 'ship' };
+  const pool = [ship, ...[ 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o'].map((id) => ({ id, kind: 'real', stage: 0, game: 'joke' }))];
   /** How many other items came before each return, and how often she missed ship. */
   const gaps = (L, n, missed) => {
     const out = [];
@@ -543,7 +544,27 @@ describe('a miss that comes back', () => {
   it('a right answer ends it', () => {
     const L = createLearner({ storage: memStorage(), stages, now: () => NOON, rng: () => 0.3 });
     L.record('ship', hard);
-    expect(gaps(L, 14, ok)).toEqual([2]);
+    expect(gaps(L, 10, { ...ok, typed: true })).toEqual([2]);
+  });
+  it('after 3 when it would be the second of its kind in a row', () => {
+    const typed = ['frog', 'moon', 'duck'].map((w) => ({ id: w, kind: 'real', stage: 0, game: 'scramble', answer: w }));
+    const after = (missed, others) => {
+      const L = createLearner({ storage: memStorage(), stages, now: () => NOON, rng: () => 0.3 });
+      const play = (x, r) => L.record(x.id, { ...r, pattern: null, typed: x === ship || typed.includes(x) });
+      play(missed, hard);
+      for (const [n, x] of others.entries()) {
+        play(x, ok);
+        if (L.nextItem([...pool, ...typed]).item.id === missed.id) return n + 1;
+      }
+      return null;
+    };
+    const [joke, a, b, c] = pool.slice(1);
+    const [frog, moon, duck] = typed;
+    expect(after(ship, [a, b, c])).toBe(2);
+    expect(after(ship, [a, frog, b])).toBe(3);
+    expect(after(ship, [a, frog, moon])).toBe(3); // one more item, never two
+    expect(after(joke, [frog, moon, duck])).toBe(2);
+    expect(after(joke, [frog, a, moon])).toBe(3);
   });
   it('the count lives through a reload', () => {
     const storage = memStorage();

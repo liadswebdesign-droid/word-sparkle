@@ -18,7 +18,7 @@ export const TAP_DOWN_RATIO = 1 / 3; // more than a third of a passage tapped ->
 export const PASSAGE_MIN_WORDS = 3;
 export const REST_ITEMS = 8; // a word rests this many items before it comes back, in any game
 export const READING_RUN = 3; // at most this many reading items in a row while a typed one fits
-const REQUEUE_GAP = 2; // a re-queued item comes back after at least this many other items
+const REQUEUE_GAP = 2; // a re-queued item comes back after this many other items, or one more (see nextItem)
 const REQUEUES_A_DAY = 2; // and at most this often in a day: after that it waits for its review
 const KEY = 'learner';
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -227,8 +227,13 @@ export function createLearner({ storage, stages, now = Date.now, rng = Math.rand
     const lately = state.served.slice(-READING_RUN);
     const typingNow = lately.length === READING_RUN && !lately.some((v) => v.typed) && fits.some(isTyped);
 
-    const queued = state.requeue.filter((q) => q.date === date && q.after <= state.count).map((q) => q.id);
-    const fromQueue = notLast.filter((x) => queued.includes(x.id) && (!typingNow || isTyped(x)));
+    // a miss waits for one more item when it would make two of a kind in a row: a missed word next to another typed one
+    // took the place of a reading item, and only those move her level
+    const typedLast = !!state.served.at(-1)?.typed;
+    const backNow = (q, x) => (q.after < state.count || isTyped(x) !== typedLast) && (!typingNow || isTyped(x));
+    const queue = state.requeue.filter((q) => q.date === date && q.after <= state.count);
+    const queued = queue.map((q) => q.id);
+    const fromQueue = notLast.filter((x) => queue.some((q) => q.id === x.id && backNow(q, x)));
     fromQueue.sort((a, b) => queued.indexOf(a.id) - queued.indexOf(b.id));
     const requeued = pick(fromQueue, 'requeue');
     if (requeued) return requeued;

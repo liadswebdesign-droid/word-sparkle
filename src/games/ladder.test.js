@@ -34,10 +34,9 @@ describe('GameFrame hint ladder (BP-D)', () => {
     const r = ladderResult(s, { tappedWords: 0, totalWords: 1 });
     expect(r).toEqual({ correct: false, firstTry: false, hintsUsed: 3, tappedWords: 0, totalWords: 1 });
     const L = createLearner({ storage: mem(), stages: stagesJson.stages, now: () => Date.UTC(2026, 11, 13, 10) });
-    const pool = ['a', 'b', 'c', 'd'].map((id) => ({ id, kind: 'real', stage: 1 }));
+    const pool = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, kind: 'real', stage: 1 }));
     L.record('a', { ...r, kind: 'real' });
-    L.record('b', { correct: true, firstTry: true, hintsUsed: 0, kind: 'real' });
-    L.record('c', { correct: true, firstTry: true, hintsUsed: 0, kind: 'real' });
+    for (const id of ['b', 'c', 'd']) L.record(id, { correct: true, firstTry: true, hintsUsed: 0, kind: 'real' });
     expect(L.nextItem(pool)).toMatchObject({ item: { id: 'a' }, reason: 'requeue' });
   });
 
