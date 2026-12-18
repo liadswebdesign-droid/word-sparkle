@@ -180,6 +180,51 @@ describe('a spot', () => {
   });
 });
 
+describe('a boat and a lift', () => {
+  const river = flat({ ground: [[0, 1000, 600], [1640, 4000, 600]], jobs: { r: { x0: 1000, x1: 1640, y: 600 } } });
+  const sail = (word, play) => {
+    const w = createWorld(river, { spots: [{ id: 'r', x: 900 }], done: ['r'], made: { r: { w: word, needs: 'cross' } }, at: 900 });
+    return { w, seen: run(w, pad(), 7000, play) };
+  };
+  it('a girl who only holds on to "right" gets over the river: she stands at the bow until it lands', () => {
+    const w = createWorld(river, { spots: [{ id: 'r', x: 900 }], done: ['r'], made: { r: { w: 'boat', needs: 'cross' } }, at: 900 });
+    const seen = run(w, { ...pad(), right: true }, 5000);
+    expect(seen.filter((e) => e.type === 'fall')).toEqual([]);
+    expect(w.me.x).toBeGreaterThan(1700);
+  });
+  it('she rides, then walks off onto the bank without a jump', () => {
+    const { w, seen } = sail('raft', null);
+    expect(seen.length).toBe(0);
+    const i = { ...pad(), right: true };
+    const at = run(w, i, 5000, () => { i.right = w.me.x < 1050 || w.things.r.parts[0].x > 1500; });
+    expect(at.filter((e) => e.type === 'fall')).toEqual([]);
+    expect(w.me.on).toBe('g');
+    expect(w.me.x).toBeGreaterThan(1650);
+  });
+  it('she can still jump into the water', () => {
+    const w = createWorld(river, { spots: [{ id: 'r', x: 900 }], done: ['r'], made: { r: { w: 'boat', needs: 'cross' } }, at: 900 });
+    const i = { ...pad(), right: true };
+    const seen = run(w, i, 2500, () => { if (w.me.on?.kind === 'ferry' && !i.jump) press(i); });
+    expect(seen.some((e) => e.type === 'fall')).toBe(true);
+  });
+  it('she walks up the steps she made, hop by hop, without the jump button', () => {
+    const wall = flat({ ground: [[0, 1000, 620], [1000, 4000, 190]], jobs: { c: { x: 1000, y: 620, top: 190 } } });
+    for (const word of ['stairs', 'box', 'hill']) {
+      const w = createWorld(wall, { spots: [{ id: 'c', x: 530 }], done: ['c'], made: { c: { w: word, needs: 'climb' } }, at: 530 });
+      run(w, { ...pad(), right: true }, 6000);
+      expect(w.me.x, word).toBeGreaterThan(1100);
+      expect(w.me.y).toBe(190);
+    }
+  });
+  it('a lift goes up with her, also when she hops on it all the time', () => {
+    const wall = flat({ ground: [[0, 1000, 620], [1000, 4000, 190]], jobs: { c: { x: 1000, y: 620, top: 190 } } });
+    const w = createWorld(wall, { spots: [{ id: 'c', x: 700 }], done: ['c'], made: { c: { w: 'balloon', needs: 'climb' } }, at: 700 });
+    const i = { ...pad(), right: true };
+    run(w, i, 12000, () => { i.jump = false; if (w.me.ground) press(i); });
+    expect(w.me.x).toBeGreaterThan(1100);
+  });
+});
+
 describe('flying', () => {
   const sky = () => flat({ clouds: [[1500, 420, 60, 'storm']] });
   it('rises while she holds, sinks when she lets go, always forward, never off the screen', () => {

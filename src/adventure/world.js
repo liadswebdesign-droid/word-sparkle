@@ -101,7 +101,7 @@ export function createWorld(level, { spots = [], done = [], made = {}, at, flyin
     mode: flying ? 'fly' : 'run',
     me: {
       x, y: 0, vx: 0, vy: 0, face: 1, ground: false, on: null, // on: what carries her ('g' | platform index | thing part)
-      coyote: 0, buffer: 0, rising: false, boing: false, pressed: presses, climbing: false, bumped: 0, met: -1,
+      coyote: 0, buffer: 0, rising: false, boing: false, pressed: presses, climbing: false, hop: null, bumped: 0, met: -1,
       safe: { x, y: 0 }, carry: null,
     },
     seen: { x, y: 0 },
@@ -214,10 +214,12 @@ function run(w, input) {
   if (stop && me.vx > 0 && me.x < stop.x + 1) me.vx = Math.min(me.vx, Math.max(0, (stop.x - me.x) * 9 + 14));
 
   me.x += me.vx * dt;
+  if (me.ground && me.on?.kind === 'ferry') atTheBow(w);
   if (stop && me.x > stop.x) {
     me.x = stop.x;
     if (me.vx > 0) me.vx = 0;
   }
+  if (me.hop) me.x = Math.min(me.x, me.hop.x); // up to the middle of the step, not past it
   walls(w);
 
   // a ladder or a rope she made: hold jump or walk at the wall to go up
@@ -234,6 +236,17 @@ function run(w, input) {
       me.climbing = true;
       me.vy = 70; // she slides down gently when she lets go
     }
+  }
+
+  // steps she made: she walks up them, hop by hop
+  const stair = me.ground && dir > 0 ? stepAhead(w) : null;
+  if (stair) {
+    me.vy = -Math.sqrt(2 * tune.gravity * (me.y - stair.y + 26));
+    me.hop = stair;
+    me.ground = false;
+    me.on = null;
+    me.boing = true;
+    say(w, 'jump');
   }
 
   // jumping
@@ -291,6 +304,16 @@ function run(w, input) {
   }
 }
 
+/** On a boat she runs no further than its end while there is only water ahead; a jump still takes her off it. */
+function atTheBow(w) {
+  const { me } = w;
+  const { x, w: wide } = me.on;
+  const end = clamp(me.x, x - wide / 2, x + wide / 2);
+  if (end === me.x || groundNear(w, me.x, me.y) !== null) return;
+  me.x = end;
+  me.vx = 0;
+}
+
 /** The sides of higher ground. */
 function walls(w) {
   const { me } = w;
@@ -320,6 +343,13 @@ function land(w, from, held) {
       }
     } else if (s && me.x >= s.x0 - FOOT && me.x <= s.x1 + FOOT) {
       return;
+    } else {
+      const y = groundNear(w, me.x, me.y); // off a boat onto the bank, a few px up
+      if (y !== null) {
+        me.y = y;
+        me.on = 'g';
+        return;
+      }
     }
     me.ground = false; // over the edge
     me.on = null;
@@ -353,6 +383,7 @@ function land(w, from, held) {
   me.vy = 0;
   me.ground = true;
   me.boing = false;
+  me.hop = null;
   me.rising = false;
   me.on = best.on;
   say(w, 'land', { fast, i: typeof best.on === 'number' ? best.on : undefined });
@@ -365,6 +396,7 @@ function boing(w, power, held, i) {
   me.ground = false;
   me.on = null;
   me.boing = true;
+  me.hop = null;
   me.coyote = 0;
   say(w, 'bounce', { i });
 }
@@ -430,10 +462,25 @@ function ferry(w, p) {
 /** A thing that lifts her: up with her on it, back down when she stands below. */
 function lift(w, p) {
   const { me } = w;
-  const riding = me.ground && me.on === p;
+  const riding = (me.ground && me.on === p) || (!me.ground && !me.carry && me.y < p.y && Math.abs(me.x - p.x) < p.w / 2 + FOOT); // a hop on it is no way off it
   const goal = riding ? p.top : me.y <= p.top + 30 ? p.top : p.base;
   p.v = toward(p.v ?? 0, Math.min(p.speed, Math.abs(goal - p.y) * 5 + 8), 700 * TICK);
   p.y = toward(p.y, goal, p.v * TICK);
+}
+
+/** The next step of the stairs she made, right in front of her; from the last one, the top of the wall. */
+function stepAhead(w) {
+  const { me } = w;
+  if (me.on?.kind === 'step') {
+    const g = w.ground.find(([a, , y]) => a - me.x > 0 && a - me.x <= HALF + 2 && me.y - y > 8 && me.y - y < 110);
+    if (g) return { x: g[0] + 30, y: g[2] };
+  }
+  for (const id in w.things) {
+    for (const p of w.things[id].parts) {
+      if (p.kind === 'step' && p !== me.on && me.x > p.x - p.w / 2 - 14 && me.x < p.x && me.y - p.y > 8 && me.y - p.y < 110) return p;
+    }
+  }
+  return null;
 }
 
 function ropeHere(w) {
@@ -463,6 +510,8 @@ function carryOn(w) {
   me.ground = true;
   me.on = 'g';
   me.buffer = 0;
+  me.boing = false; // a mushroom threw her before she fell
+  me.hop = null;
   say(w, 'back-on-ground');
 }
 
