@@ -1,0 +1,803 @@
+{
+  "id": "adv-1",
+  "title": "The Castle in the Clouds",
+  "scenes": [
+    {
+      "id": "woods",
+      "mode": "run",
+      "spots": [
+        {
+          "id": "w-start",
+          "type": "talk",
+          "lines": [
+            { "who": "plane", "say": "Help! It's me, the Muddler! The big wind picked me up, and now I'm stuck in a castle in the clouds!" },
+            { "who": "plane", "say": "P.S. Please hurry. P.P.S. Bring snacks." },
+            { "who": "unicorn", "say": "We have to get him down! The castle is past the woods, through the cave, and then straight up." },
+            { "who": "unicorn", "say": "Here's my trick. When something is in your way, type the name of a thing, and my magic makes it real!" }
+          ]
+        },
+        {
+          "id": "w-river",
+          "type": "spell",
+          "needs": "cross",
+          "say": "Whoa, a river, and it's way too wide to jump! Read the sign, then type a thing that can get you to the other side.",
+          "clue": {
+            "2": "Stop! Do not swim. The crabs in here nip!",
+            "5": "Do not swim! The crabs in here pinch. And don't jump. It is as wide as six buses.",
+            "8": "This river is deep, wide, and packed with grumpy crabs. If you swim, they will pinch your toes. If you jump, you will land right on top of them."
+          },
+          "ideas": { "2": [ "log", "tub", "raft" ], "5": [ "ship", "plank", "whale" ], "8": [ "bridge", "turtle", "sailboat" ] },
+          "not": "you're still on this side of the river.",
+          "done": "You made it across! The crabs are waving at you with their claws."
+        },
+        {
+          "id": "w-bear",
+          "type": "spell",
+          "needs": "eat",
+          "say": "Shhh! There's a great big bear lying on the path, and his tummy is louder than his snoring.",
+          "clue": {
+            "2": "He is as big as a bus. You can not lift him. And no one has fed him!",
+            "5": "He is as big as a truck, so you can't lift him. No one has fed him, and he is licking his lips at your hat.",
+            "8": "He is as big as a truck, so you can't roll him off the path. He slept all winter and did not get one bite. Look, he is licking his lips at your left leg!"
+          },
+          "ideas": { "2": [ "ham", "plum", "milk" ], "5": [ "cupcake", "sandwich", "pancake" ], "8": [ "popcorn", "strawberry", "cheese" ] },
+          "not": "the bear is still hungry.",
+          "done": "Crunch, munch, burp! The bear rolls over to make room and gives you a sleepy high five."
+        },
+        {
+          "id": "w-trees",
+          "type": "puzzle",
+          "kind": "clues",
+          "say": "So many hollow trees, and only one of them has a secret tunnel inside! Read the clues to find it.",
+          "bands": {
+            "2": {
+              "variants": [
+                {
+                  "trees": [
+                    { "color": "yellow", "on": [ "flag", "nest" ], "n": { "bug": 1 } },
+                    { "color": "red", "tall": true, "on": [ "lamp" ], "n": { "bug": 2 } },
+                    { "color": "pink", "on": [ "lamp", "drum" ], "n": { "bug": 1 } },
+                    { "color": "white", "tall": true, "on": [ "flag" ], "n": { "bug": 1 } }
+                  ],
+                  "clues": [
+                    { "text": "It has a lamp.", "rule": { "on": "lamp" } },
+                    { "text": "It is not next to the nest.", "rule": { "not": { "next": { "on": "nest" } } } }
+                  ]
+                },
+                {
+                  "trees": [
+                    { "color": "white", "on": [ "drum" ], "n": {} },
+                    { "color": "yellow", "tall": true, "on": [ "web" ], "n": { "bug": 2 } },
+                    { "color": "pink", "tall": true, "on": [ "web", "nest" ], "n": {} },
+                    { "color": "red", "on": [ "nest", "drum" ], "n": { "bug": 2 } }
+                  ],
+                  "clues": [
+                    { "text": "It has two bugs.", "rule": { "count": [ "bug", 2 ] } },
+                    { "text": "It has no web.", "rule": { "not": { "on": "web" } } }
+                  ]
+                },
+                {
+                  "trees": [
+                    { "color": "pink", "on": [ "lamp" ], "n": { "bug": 1 } },
+                    { "color": "yellow", "tall": true, "on": [ "web" ], "n": {} },
+                    { "color": "white", "tall": true, "on": [ "drum", "web" ], "n": { "bug": 1 } },
+                    { "color": "red", "on": [ "flag", "nest" ], "n": { "bug": 2 } }
+                  ],
+                  "clues": [
+                    { "text": "It is next to the drum.", "rule": { "next": { "on": "drum" } } },
+                    { "text": "It is not red.", "rule": { "not": { "color": "red" } } }
+                  ]
+                },
+                {
+                  "trees": [
+                    { "color": "yellow", "on": [ "lamp" ], "n": { "bug": 2 } },
+                    { "color": "pink", "tall": true, "on": [ "nest" ], "n": {} },
+                    { "color": "white", "on": [ "lamp", "flag" ], "n": { "bug": 3 } },
+                    { "color": "red", "tall": true, "on": [ "web" ], "n": { "bug": 3 } }
+                  ],
+                  "clues": [
+                    { "text": "It is at the end.", "rule": { "end": true } },
+                    { "text": "It is not next to the flag.", "rule": { "not": { "next": { "on": "flag" } } } }
+                  ]
+                }
+              ]
+            },
+            "5": {
+              "variants": [
+                {
+                  "trees": [
+                    { "color": "pink", "on": [ "flag" ], "n": { "bug": 3 } },
+                    { "color": "red", "on": [ "bell", "swing" ], "n": { "bug": 4 } },
+                    { "color": "green", "on": [ "kite" ], "n": { "bug": 2 } },
+                    { "color": "black", "tall": true, "on": [ "bell", "kite" ], "n": { "bug": 2 } },
+                    { "color": "yellow", "tall": true, "on": [ "swing" ], "n": { "bug": 4 } },
+                    { "color": "white", "tall": true, "on": [ "sock" ], "n": { "bug": 2 } }
+                  ],
+                  "clues": [
+                    { "text": "It is next to a swing.", "rule": { "next": { "on": "swing" } } },
+                    { "text": "It has no bell.", "rule": { "not": { "on": "bell" } } },
+                    { "text": "It is not at the end.", "rule": { "not": { "end": true } } }
+                  ]
+                },
+                {
+                  "trees": [
+                    { "color": "yellow", "on": [ "kite", "swing" ], "n": { "bug": 2 } },
+                    { "color": "green", "tall": true, "on": [ "kite" ], "n": { "bug": 1 } },
+                    { "color": "black", "on": [ "kite", "lamp" ], "n": { "bug": 2 } },
+                    { "color": "red", "tall": true, "on": [ "bell" ], "n": { "bug": 3 } },
+                    { "color": "white", "on": [ "kite" ], "n": {} },
+                    { "color": "pink", "on": [ "bell" ], "n": { "bug": 2 } }
+                  ],
+                  "clues": [
+                    { "text": "The one on its left has a kite.", "rule": { "left": { "on": "kite" } } },
+                    { "text": "It has two bugs.", "rule": { "count": [ "bug", 2 ] } },
+                    { "text": "It is not black.", "rule": { "not": { "color": "black" } } }
+                  ]
+                },
+                {
+                  "trees": [
+                    { "color": "green", "on": [ "bell", "flag" ], "n": { "bug": 2 } },
+                    { "color": "red", "tall": true, "on": [ "sock", "lamp" ], "n": { "bug": 2 } },
+                    { "color": "pink", "tall": true, "on": [ "kite", "bell" ], "n": { "bug": 1 } },
+                    { "color": "black", "on": [ "swing" ], "n": { "bug": 1 } },
+                    { "color": "white", "on": [ "kite", "flag" ], "n": { "bug": 2 } },
+                    { "color": "yellow", "on": [ "kite" ], "n": { "bug": 4 } }
+                  ],
+                  "clues": [
+                    { "text": "Take one bug off it, and it has the same as the pink one.", "rule": { "plus": [ "bug", 1, { "color": "pink" } ] } },
+                    { "text": "It is not next to the lamp.", "rule": { "not": { "next": { "on": "lamp" } } } },
+                    { "text": "It is as tall as the one with the swing.", "rule": { "sameSize": { "on": "swing" } } }
+                  ]
+                },
+                {
+                  "trees": [
+                    { "color": "white", "on": [ "flag", "sock" ], "n": { "bug": 4 } },
+                    { "color": "yellow", "tall": true, "on": [ "lamp", "kite" ], "n": { "bug": 1 } },
+                    { "color": "red", "on": [ "sock" ], "n": { "bug": 1 } },
+                    { "color": "black", "on": [ "sock" ], "n": { "bug": 1 } },
+                    { "color": "pink", "tall": true, "on": [ "flag" ], "n": { "bug": 1 } },
+                    { "color": "green", "on": [ "sock" ], "n": { "bug": 2 } }
+                  ],
+                  "clues": [
+                    {
+                      "text": "There is a kite to the left of it, but the kite is not next to it.",
+                      "rule": [ { "after": { "on": "kite" } }, { "not": { "left": { "on": "kite" } } } ]
+                    },
+                    { "text": "It has no flag.", "rule": { "not": { "on": "flag" } } },
+                    { "text": "It has just one bug.", "rule": { "count": [ "bug", 1 ] } }
+                  ]
+                }
+              ]
+            },
+            "8": {
+              "variants": [
+                {
+                  "trees": [
+                    { "color": "white", "tall": true, "on": [ "lamp" ], "n": { "acorn": 1 } },
+                    { "color": "pink", "on": [ "swing" ], "n": { "acorn": 4 } },
+                    { "color": "pink", "tall": true, "on": [ "swing", "bell" ], "n": { "acorn": 5 } },
+                    { "color": "red", "on": [ "bird", "swing" ], "n": { "acorn": 3 } },
+                    { "color": "green", "tall": true, "on": [ "swing", "kite" ], "n": { "acorn": 3 } },
+                    { "color": "yellow", "on": [ "lamp" ], "n": { "acorn": 2 } },
+                    { "color": "white", "tall": true, "on": [ "swing" ], "n": { "acorn": 4 } },
+                    { "color": "green", "on": [ "nest", "bell" ], "n": { "acorn": 5 } }
+                  ],
+                  "clues": [
+                    { "text": "It has more acorns than the yellow tree.", "rule": { "more": [ "acorn", { "color": "yellow" } ] } },
+                    { "text": "There is no bird in it.", "rule": { "not": { "on": "bird" } } },
+                    { "text": "The tree on its right has a swing.", "rule": { "right": { "on": "swing" } } },
+                    { "text": "It is not as tall as the tree on its left.", "rule": [ { "tall": false }, { "left": { "tall": true } } ] }
+                  ]
+                },
+                {
+                  "trees": [
+                    { "color": "white", "tall": true, "on": [ "bell" ], "n": { "snail": 1 } },
+                    { "color": "yellow", "on": [ "nest", "bell" ], "n": { "snail": 2 } },
+                    { "color": "green", "tall": true, "on": [ "nest", "lamp" ], "n": { "snail": 1 } },
+                    { "color": "pink", "on": [ "bird", "flag" ], "n": { "snail": 2 } },
+                    { "color": "red", "tall": true, "on": [ "bell" ], "n": { "snail": 3 } },
+                    { "color": "red", "tall": true, "on": [ "kite", "lamp" ], "n": { "snail": 3 } },
+                    { "color": "white", "tall": true, "on": [ "swing", "bell" ], "n": { "snail": 4 } },
+                    { "color": "pink", "on": [ "swing" ], "n": { "snail": 1 } }
+                  ],
+                  "clues": [
+                    { "text": "It has one more snail than the tree on its left.", "rule": { "oneMore": [ "snail", "left" ] } },
+                    { "text": "It has a bell or a lamp, but not both.", "rule": { "one": [ { "on": "bell" }, { "on": "lamp" } ] } },
+                    { "text": "It is somewhere to the right of the green tree.", "rule": { "after": { "color": "green" } } },
+                    { "text": "It is not next to a bird.", "rule": { "not": { "next": { "on": "bird" } } } }
+                  ]
+                },
+                {
+                  "trees": [
+                    { "color": "red", "on": [ "flag", "bird" ], "n": { "acorn": 1 } },
+                    { "color": "red", "tall": true, "on": [ "bell", "bird" ], "n": { "acorn": 1 } },
+                    { "color": "white", "on": [ "bird", "kite" ], "n": { "acorn": 1 } },
+                    { "color": "pink", "tall": true, "on": [ "flag", "bird" ], "n": { "acorn": 1 } },
+                    { "color": "green", "tall": true, "on": [ "kite", "bird" ], "n": { "acorn": 1 } },
+                    { "color": "white", "tall": true, "on": [ "bird" ], "n": { "acorn": 4 } },
+                    { "color": "yellow", "tall": true, "on": [ "bird", "swing" ], "n": { "acorn": 4 } },
+                    { "color": "yellow", "tall": true, "on": [ "swing" ], "n": { "acorn": 4 } }
+                  ],
+                  "clues": [
+                    { "text": "The trees on both sides of it have birds.", "rule": [ { "left": { "on": "bird" } }, { "right": { "on": "bird" } } ] },
+                    { "text": "It has the same number of acorns as the pink tree.", "rule": { "same": [ "acorn", { "color": "pink" } ] } },
+                    {
+                      "text": "It is not white, and it is not yellow.",
+                      "rule": [ { "not": { "color": "white" } }, { "not": { "color": "yellow" } } ]
+                    },
+                    { "text": "It has a kite or a flag in it.", "rule": { "any": [ { "on": "kite" }, { "on": "flag" } ] } }
+                  ]
+                },
+                {
+                  "trees": [
+                    { "color": "pink", "on": [ "flag" ], "n": { "snail": 1 } },
+                    { "color": "pink", "tall": true, "on": [ "kite", "lamp" ], "n": { "snail": 3 } },
+                    { "color": "red", "on": [ "nest", "swing" ], "n": { "snail": 1 } },
+                    { "color": "red", "tall": true, "on": [ "bird", "flag" ], "n": { "snail": 5 } },
+                    { "color": "white", "tall": true, "on": [ "kite", "swing" ], "n": { "snail": 1 } },
+                    { "color": "white", "on": [ "swing" ], "n": { "snail": 1 } },
+                    { "color": "yellow", "tall": true, "on": [ "nest" ], "n": { "snail": 4 } },
+                    { "color": "yellow", "on": [ "bell", "kite" ], "n": { "snail": 3 } }
+                  ],
+                  "clues": [
+                    { "text": "The tree with the bell has two more snails than this one.", "rule": { "plus": [ "snail", -2, { "on": "bell" } ] } },
+                    { "text": "It is not at the end of the row.", "rule": { "not": { "end": true } } },
+                    { "text": "The tree on its right has the same color.", "rule": { "sameColor": "right" } },
+                    {
+                      "text": "It has no kite, but a tree next to it has one.",
+                      "rule": [ { "not": { "on": "kite" } }, { "next": { "on": "kite" } } ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "done": "You found the secret tunnel! Down you go. Wheee!",
+          "silly": [
+            { "pic": "🐐", "say": "A goat in pajamas opens the door. \"Do you mind? I am sleeping!\"" },
+            { "pic": "🧦", "say": "Forty-one socks fall out, and not one of them matches!" },
+            { "pic": "🐧", "say": "A penguin is taking a bath in there. \"Close the door, please! It is drafty!\"" },
+            { "pic": "🥁", "say": "Boom, boom, crash! It is band practice for mice." },
+            { "pic": "🍝", "say": "It is full of spaghetti, all the way up to the top!" },
+            { "pic": "🐌", "say": "A snail says, \"I will be right there!\" He will not be right there." },
+            { "pic": "🤡", "say": "Honk! Somebody left a red rubber nose in here." },
+            { "pic": "🦉", "say": "An owl is reading a book. \"Shhh! I am at the good part!\"" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cave",
+      "mode": "run",
+      "dark": true,
+      "spots": [
+        {
+          "id": "c-dark",
+          "type": "spell",
+          "needs": "light",
+          "say": "It's darker than the inside of a sock in here! You can't even see your own nose.",
+          "clue": {
+            "2": "Stop! There is a big drop in here, and you can not see it.",
+            "5": "Don't run! There are big holes in here, and you can't see them. The bats can, but they will not tell you.",
+            "8": "Stay right where you are! There are deep holes in this cave, and you can't see a single one. The bats can, but they just giggle."
+          },
+          "ideas": { "2": [ "lamp", "sun", "bulb" ], "5": [ "phone", "flame", "dragon" ], "8": [ "flashlight", "candle", "firefly" ] },
+          "not": "it's still too dark to see.",
+          "done": "Ooh, look! The whole cave sparkles, and a hundred bats say, \"Hey, who turned that on?\""
+        },
+        {
+          "id": "c-code",
+          "type": "puzzle",
+          "kind": "code",
+          "say": "A door made of crystal, and the crystals are secret letters! Work out the word and type it.",
+          "bands": {
+            "2": {
+              "variants": [
+                {
+                  "text": "It can hop, and it gets wet.",
+                  "key": [ [ "bolt", "r" ], [ "sun", "a" ], [ "crown", "f" ], [ "moon", "m" ], [ "star", "t" ], [ "fish", "o" ], [ "triangle", "g" ] ],
+                  "door": [ "crown", "bolt", "fish", "triangle" ],
+                  "answer": "frog",
+                  "pic": "🐸"
+                },
+                {
+                  "text": "Hit it, and it says bam, bam, bam!",
+                  "key": [ [ "leaf", "o" ], [ "crown", "d" ], [ "star", "s" ], [ "sun", "m" ], [ "bolt", "t" ], [ "triangle", "u" ], [ "eye", "r" ] ],
+                  "door": [ "crown", "eye", "triangle", "sun" ],
+                  "answer": "drum",
+                  "pic": "🥁"
+                },
+                {
+                  "text": "It can run, and it can nip.",
+                  "key": [ [ "leaf", "u" ], [ "flower", "c" ], [ "plus", "b" ], [ "ring", "a" ], [ "heart", "r" ], [ "wave", "l" ], [ "eye", "p" ] ],
+                  "door": [ "flower", "heart", "ring", "plus" ],
+                  "answer": "crab",
+                  "pic": "🦀"
+                },
+                {
+                  "text": "A cat wants a sip of it.",
+                  "key": [ [ "eye", "i" ], [ "crown", "l" ], [ "heart", "k" ], [ "star", "b" ], [ "leaf", "n" ], [ "wave", "m" ], [ "bolt", "a" ] ],
+                  "door": [ "wave", "eye", "crown", "heart" ],
+                  "answer": "milk",
+                  "pic": "🥛"
+                }
+              ]
+            },
+            "5": {
+              "variants": [
+                {
+                  "text": "This list has gaps, but this one is done. Use it!",
+                  "key": [ [ "triangle", "a" ], [ "flower", "t" ], [ "leaf", "e" ], [ "eye", "d" ], [ "sun", "n" ], [ "crown", "s" ] ],
+                  "solved": [ { "word": "frog", "signs": [ "fish", "plus", "wave", "ring" ] } ],
+                  "door": [ "eye", "plus", "triangle", "ring", "wave", "sun" ],
+                  "answer": "dragon",
+                  "pic": "🐉"
+                },
+                {
+                  "text": "This list has gaps, but these two are done. Use them!",
+                  "key": [ [ "heart", "a" ], [ "square", "s" ], [ "drop", "o" ], [ "bolt", "h" ], [ "ring", "l" ] ],
+                  "solved": [ { "word": "fin", "signs": [ "sun", "fish", "leaf" ] }, { "word": "mud", "signs": [ "star", "triangle", "eye" ] } ],
+                  "door": [ "star", "triangle", "sun", "sun", "fish", "leaf" ],
+                  "answer": "muffin",
+                  "pic": "🧁"
+                },
+                {
+                  "text": "This list has gaps, but these two are done. Use them!",
+                  "key": [ [ "drop", "r" ], [ "heart", "i" ], [ "sun", "m" ], [ "fish", "e" ] ],
+                  "solved": [ { "word": "sock", "signs": [ "leaf", "plus", "flower", "star" ] }, { "word": "bat", "signs": [ "crown", "wave", "bolt" ] } ],
+                  "door": [ "crown", "wave", "leaf", "star", "fish", "bolt" ],
+                  "answer": "basket",
+                  "pic": "🧺"
+                },
+                {
+                  "text": "This list has gaps, but this one is done. Use it!",
+                  "key": [ [ "ring", "d" ], [ "bolt", "o" ], [ "eye", "s" ], [ "fish", "n" ], [ "square", "u" ], [ "plus", "p" ] ],
+                  "solved": [ { "word": "milk", "signs": [ "crown", "sun", "moon", "drop" ] } ],
+                  "door": [ "plus", "square", "crown", "plus", "drop", "sun", "fish" ],
+                  "answer": "pumpkin",
+                  "pic": "🎃"
+                }
+              ]
+            },
+            "8": {
+              "variants": [
+                {
+                  "text": "This list plays tricks! Do not use the letter under a stone. Use the next letter on its left.",
+                  "key": [
+                    [ "ring", "e" ],
+                    [ "drop", "y" ],
+                    [ "moon", "m" ],
+                    [ "bolt", "a" ],
+                    [ "star", "n" ],
+                    [ "flower", "s" ],
+                    [ "crown", "o" ],
+                    [ "wave", "k" ],
+                    [ "triangle", "t" ]
+                  ],
+                  "rule": { "shift": -1 },
+                  "door": [ "bolt", "wave", "flower", "triangle", "drop", "moon" ],
+                  "answer": "monkey",
+                  "pic": "🐵"
+                },
+                {
+                  "text": "These stones play tricks! You must read them from right to left.",
+                  "key": [
+                    [ "sun", "t" ],
+                    [ "drop", "c" ],
+                    [ "crown", "n" ],
+                    [ "triangle", "s" ],
+                    [ "bolt", "i" ],
+                    [ "leaf", "o" ],
+                    [ "moon", "p" ],
+                    [ "wave", "r" ]
+                  ],
+                  "rule": { "back": true },
+                  "door": [ "crown", "wave", "leaf", "drop", "moon", "leaf", "moon" ],
+                  "answer": "popcorn",
+                  "pic": "🍿"
+                },
+                {
+                  "text": "This list plays tricks! Start at the stone, go two steps to the right, and use that letter.",
+                  "key": [
+                    [ "flower", "e" ],
+                    [ "fish", "s" ],
+                    [ "square", "i" ],
+                    [ "moon", "y" ],
+                    [ "eye", "b" ],
+                    [ "wave", "o" ],
+                    [ "triangle", "t" ],
+                    [ "crown", "n" ],
+                    [ "drop", "r" ],
+                    [ "ring", "a" ],
+                    [ "bolt", "w" ]
+                  ],
+                  "rule": { "shift": 2 },
+                  "door": [ "triangle", "crown", "flower", "wave", "square", "moon", "drop" ],
+                  "answer": "rainbow",
+                  "pic": "🌈"
+                },
+                {
+                  "text": "Two tricks! Read the stones from right to left. And do not use the letter under a stone. Use the next letter on its left.",
+                  "key": [
+                    [ "moon", "m" ],
+                    [ "triangle", "t" ],
+                    [ "square", "o" ],
+                    [ "star", "s" ],
+                    [ "heart", "n" ],
+                    [ "crown", "w" ],
+                    [ "ring", "e" ],
+                    [ "wave", "i" ],
+                    [ "flower", "a" ],
+                    [ "leaf", "b" ]
+                  ],
+                  "rule": { "shift": -1, "back": true },
+                  "door": [ "crown", "leaf", "triangle", "ring", "star", "crown", "heart" ],
+                  "answer": "snowman",
+                  "pic": "⛄"
+                }
+              ]
+            }
+          },
+          "done": "Click, clack, whoosh! The crystal door slides open."
+        },
+        {
+          "id": "c-wall",
+          "type": "spell",
+          "needs": "climb",
+          "say": "A wall! It goes up, and up, and then it goes up some more.",
+          "clue": {
+            "2": "It is flat and wet. You can not dig in it. You must get to the top!",
+            "5": "It is slick and wet, and you can't dig a hole in it. The exit is at the top.",
+            "8": "It is as hard as steel, so you can't dig a hole in it. It is as slick as soap, so your feet slip right off. And the only way to go is up."
+          },
+          "ideas": { "2": [ "box", "net", "frog" ], "5": [ "rope", "vine", "crane" ], "8": [ "ladder", "beanstalk", "monkey" ] },
+          "not": "you're still at the bottom of the wall.",
+          "done": "You did it! You're on top of the wall, and look, there's the sky!"
+        }
+      ]
+    },
+    {
+      "id": "sky",
+      "mode": "fly",
+      "spots": [
+        {
+          "id": "s-fly",
+          "type": "spell",
+          "needs": "fly",
+          "say": "There's the castle! It's way up in the sky, sitting on something white and fluffy.",
+          "clue": {
+            "2": "It is up, up, up! No steps go there, and you can not jump to it.",
+            "5": "It is up past the hills! No steps go there, and no rope is that long. You must get up off the land.",
+            "8": "No ladder can reach that high, and no one can jump that far. To get there, both your feet must leave the grass, and they must stay off it!"
+          },
+          "ideas": { "2": [ "jet", "rug", "bat" ], "5": [ "kite", "dragon", "rocket" ], "8": [ "helicopter", "unicorn", "butterfly" ] },
+          "not": "you're still down here on the ground.",
+          "done": "Up, up, and away! Hold on tight!"
+        },
+        {
+          "id": "s-route",
+          "type": "puzzle",
+          "kind": "route",
+          "say": "Storm clouds! Read the rules, plan your way to the castle with the arrows, and then press go.",
+          "bands": {
+            "2": {
+              "variants": [
+                {
+                  "map": {
+                    "cols": 5,
+                    "rows": 4,
+                    "start": [ 0, 3 ],
+                    "goal": [ 3, 0 ],
+                    "clouds": [ [ 1, 2 ], [ 3, 2 ], [ 3, 3 ], [ 0, 0 ] ],
+                    "things": [ { "id": "hat", "at": [ 1, 0 ] }, { "id": "bat", "at": [ 4, 3 ] }, { "id": "bat2", "at": [ 1, 1 ] } ],
+                    "cards": 10
+                  },
+                  "rules": [ { "text": "Get the hat.", "rule": { "get": [ "hat" ] } }, { "text": "Do not bump a bat.", "rule": { "avoid": "bat" } } ]
+                },
+                {
+                  "map": {
+                    "cols": 5,
+                    "rows": 4,
+                    "start": [ 0, 3 ],
+                    "goal": [ 4, 1 ],
+                    "clouds": [ [ 2, 2 ], [ 2, 1 ], [ 2, 0 ], [ 4, 3 ] ],
+                    "things": [ { "id": "map", "at": [ 1, 2 ] }, { "id": "bag", "at": [ 3, 2 ] }, { "id": "jet", "at": [ 3, 1 ] } ],
+                    "cards": 10
+                  },
+                  "rules": [
+                    { "text": "Get the map and the bag.", "rule": { "get": [ "map", "bag" ] } },
+                    { "text": "Do not bump the jet.", "rule": { "avoid": "jet" } }
+                  ]
+                },
+                {
+                  "map": {
+                    "cols": 5,
+                    "rows": 4,
+                    "start": [ 0, 2 ],
+                    "goal": [ 3, 1 ],
+                    "clouds": [ [ 4, 3 ], [ 3, 0 ], [ 4, 1 ], [ 0, 1 ], [ 4, 2 ], [ 1, 1 ] ],
+                    "things": [
+                      { "id": "hat", "at": [ 0, 3 ] },
+                      { "id": "cup", "at": [ 1, 2 ] },
+                      { "id": "bat", "at": [ 1, 0 ] },
+                      { "id": "bat2", "at": [ 2, 2 ] }
+                    ],
+                    "cards": 10
+                  },
+                  "rules": [
+                    { "text": "Get the hat.", "rule": { "get": [ "hat" ] } },
+                    { "text": "Get the cup last.", "rule": { "last": "cup" } },
+                    { "text": "Do not bump a bat.", "rule": { "avoid": "bat" } }
+                  ]
+                },
+                {
+                  "map": {
+                    "cols": 5,
+                    "rows": 4,
+                    "start": [ 0, 3 ],
+                    "goal": [ 3, 0 ],
+                    "clouds": [ [ 3, 3 ], [ 2, 0 ], [ 1, 3 ], [ 4, 0 ], [ 2, 1 ], [ 2, 3 ] ],
+                    "things": [ { "id": "bag", "at": [ 1, 2 ] }, { "id": "drum", "at": [ 0, 2 ] }, { "id": "map", "at": [ 1, 1 ] } ],
+                    "cards": 10
+                  },
+                  "rules": [
+                    { "text": "Get the bag and the drum.", "rule": { "get": [ "bag", "drum" ] } },
+                    { "text": "Get the map last.", "rule": { "last": "map" } }
+                  ]
+                }
+              ]
+            },
+            "5": {
+              "variants": [
+                {
+                  "map": {
+                    "cols": 6,
+                    "rows": 5,
+                    "start": [ 0, 4 ],
+                    "goal": [ 4, 1 ],
+                    "clouds": [ [ 1, 4 ], [ 2, 0 ], [ 1, 0 ], [ 3, 0 ], [ 0, 1 ], [ 4, 0 ], [ 4, 4 ] ],
+                    "things": [
+                      { "id": "kite", "at": [ 3, 3 ] },
+                      { "id": "robot", "at": [ 5, 2 ] },
+                      { "id": "rocket", "at": [ 2, 3 ] },
+                      { "id": "rocket2", "at": [ 1, 3 ] }
+                    ],
+                    "cards": 13
+                  },
+                  "rules": [
+                    { "text": "Get the kite, and then get the robot.", "rule": { "order": [ "kite", "robot" ] } },
+                    { "text": "Don't bump a rocket.", "rule": { "avoid": "rocket" } },
+                    { "text": "Don't go on the same spot two times.", "rule": { "once": true } }
+                  ]
+                },
+                {
+                  "map": {
+                    "cols": 6,
+                    "rows": 5,
+                    "start": [ 0, 4 ],
+                    "goal": [ 5, 0 ],
+                    "clouds": [ [ 3, 4 ], [ 3, 2 ], [ 2, 0 ], [ 2, 4 ], [ 2, 2 ], [ 3, 0 ] ],
+                    "things": [
+                      { "id": "sock", "at": [ 3, 1 ] },
+                      { "id": "lamp", "at": [ 0, 3 ] },
+                      { "id": "sandwich", "at": [ 5, 1 ] },
+                      { "id": "bat", "at": [ 5, 4 ] },
+                      { "id": "bat2", "at": [ 1, 1 ] }
+                    ],
+                    "cards": 13
+                  },
+                  "rules": [
+                    { "text": "Get the sock and the lamp.", "rule": { "get": [ "sock", "lamp" ] } },
+                    { "text": "Get the sandwich last.", "rule": { "last": "sandwich" } },
+                    { "text": "Don't bump a bat.", "rule": { "avoid": "bat" } }
+                  ]
+                },
+                {
+                  "map": {
+                    "cols": 6,
+                    "rows": 5,
+                    "start": [ 0, 3 ],
+                    "goal": [ 4, 0 ],
+                    "clouds": [ [ 1, 1 ], [ 0, 1 ], [ 3, 2 ], [ 5, 0 ], [ 4, 2 ], [ 4, 3 ] ],
+                    "things": [ { "id": "bell", "at": [ 3, 3 ] } ],
+                    "cards": 13
+                  },
+                  "rules": [
+                    { "text": "Get the bell.", "rule": { "get": [ "bell" ] } },
+                    { "text": "Don't go up until you have the bell.", "rule": { "until": [ "up", "bell" ] } },
+                    { "text": "Don't go on the same spot two times.", "rule": { "once": true } }
+                  ]
+                },
+                {
+                  "map": {
+                    "cols": 6,
+                    "rows": 5,
+                    "start": [ 0, 4 ],
+                    "goal": [ 5, 1 ],
+                    "clouds": [ [ 4, 4 ], [ 0, 2 ], [ 4, 3 ], [ 2, 3 ], [ 2, 1 ], [ 3, 1 ], [ 2, 2 ] ],
+                    "things": [ { "id": "sock", "at": [ 1, 3 ] }, { "id": "sock2", "at": [ 1, 4 ] }, { "id": "bat", "at": [ 4, 0 ] } ],
+                    "cards": 12
+                  },
+                  "rules": [
+                    { "text": "Get the two socks.", "rule": { "get": [ "sock" ] } },
+                    { "text": "The bat bites, so don't go next to it.", "rule": { "away": "bat" } },
+                    { "text": "Don't go up until you have a sock.", "rule": { "until": [ "up", "sock" ] } }
+                  ]
+                }
+              ]
+            },
+            "8": {
+              "variants": [
+                {
+                  "map": {
+                    "cols": 7,
+                    "rows": 5,
+                    "start": [ 2, 3 ],
+                    "goal": [ 3, 0 ],
+                    "clouds": [ [ 0, 2 ], [ 6, 3 ], [ 6, 2 ], [ 5, 1 ], [ 6, 0 ], [ 1, 1 ], [ 4, 2 ], [ 5, 2 ], [ 0, 3 ], [ 5, 4 ], [ 1, 2 ] ],
+                    "things": [
+                      { "id": "star", "at": [ 2, 4 ] },
+                      { "id": "star2", "at": [ 2, 1 ] },
+                      { "id": "key", "at": [ 2, 0 ] },
+                      { "id": "bird", "at": [ 1, 3 ] }
+                    ],
+                    "cards": 14
+                  },
+                  "rules": [
+                    { "text": "Catch both stars.", "rule": { "get": [ "star" ] } },
+                    { "text": "Get the key last.", "rule": { "last": "key" } },
+                    { "text": "The bird is sleeping, so do not fly next to it.", "rule": { "away": "bird" } },
+                    { "text": "Never use the same arrow two times in a row.", "rule": { "noTwice": true } }
+                  ]
+                },
+                {
+                  "map": {
+                    "cols": 7,
+                    "rows": 5,
+                    "start": [ 0, 3 ],
+                    "goal": [ 5, 0 ],
+                    "clouds": [ [ 6, 1 ], [ 6, 2 ], [ 5, 4 ], [ 2, 4 ], [ 4, 4 ], [ 1, 2 ], [ 4, 3 ] ],
+                    "things": [
+                      { "id": "star", "at": [ 1, 1 ] },
+                      { "id": "star2", "at": [ 2, 0 ] },
+                      { "id": "star3", "at": [ 2, 2 ] },
+                      { "id": "key", "at": [ 6, 0 ] }
+                    ],
+                    "cards": 14
+                  },
+                  "rules": [
+                    { "text": "Catch all three stars.", "rule": { "get": [ "star" ] } },
+                    { "text": "Do not go left until you have the key.", "rule": { "until": [ "left", "key" ] } },
+                    { "text": "Never go on the same spot two times.", "rule": { "once": true } }
+                  ]
+                },
+                {
+                  "map": {
+                    "cols": 7,
+                    "rows": 5,
+                    "start": [ 4, 1 ],
+                    "goal": [ 5, 0 ],
+                    "clouds": [ [ 0, 2 ], [ 1, 3 ], [ 1, 4 ], [ 6, 2 ], [ 6, 0 ], [ 0, 0 ], [ 1, 1 ], [ 0, 3 ], [ 0, 1 ], [ 6, 1 ] ],
+                    "things": [
+                      { "id": "key", "at": [ 4, 2 ] },
+                      { "id": "kite", "at": [ 2, 3 ] },
+                      { "id": "sun", "at": [ 2, 0 ] },
+                      { "id": "sun2", "at": [ 3, 3 ] }
+                    ],
+                    "cards": 14
+                  },
+                  "rules": [
+                    { "text": "Get the key before you get the kite.", "rule": { "order": [ "key", "kite" ] } },
+                    { "text": "Do not fly into the sun. It is hot!", "rule": { "avoid": "sun" } },
+                    { "text": "Do not go up until you have the kite.", "rule": { "until": [ "up", "kite" ] } },
+                    { "text": "Never go on the same spot two times.", "rule": { "once": true } }
+                  ]
+                },
+                {
+                  "map": {
+                    "cols": 7,
+                    "rows": 5,
+                    "start": [ 3, 1 ],
+                    "goal": [ 6, 1 ],
+                    "clouds": [ [ 2, 0 ], [ 2, 4 ], [ 0, 4 ], [ 6, 3 ], [ 3, 0 ], [ 5, 1 ], [ 1, 4 ] ],
+                    "things": [
+                      { "id": "star", "at": [ 4, 0 ] },
+                      { "id": "fish", "at": [ 4, 2 ] },
+                      { "id": "bell", "at": [ 5, 2 ] },
+                      { "id": "bird", "at": [ 3, 3 ] }
+                    ],
+                    "cards": 13
+                  },
+                  "rules": [
+                    { "text": "First the star, then the fish, then the bell.", "rule": { "order": [ "star", "fish", "bell" ] } },
+                    { "text": "The bird is sleeping, so do not fly next to it.", "rule": { "away": "bird" } },
+                    { "text": "Never use the same arrow two times in a row.", "rule": { "noTwice": true } }
+                  ]
+                }
+              ]
+            }
+          },
+          "done": "You made it past the storm! Now there's nothing but blue sky, so go catch some stars."
+        }
+      ]
+    },
+    {
+      "id": "castle",
+      "mode": "run",
+      "spots": [
+        {
+          "id": "k-gate",
+          "type": "spell",
+          "needs": "open",
+          "say": "The castle gate! It's as tall as ten giraffes, and nobody is coming to let you in.",
+          "clue": {
+            "2": "You tug and you tug, but you can not get in. The Muddler is in there, but he can not see you.",
+            "5": "It is locked, and it is as thick as a bus. The Muddler is inside, but he can't tell that you are here.",
+            "8": "It is locked, and the wind will blow you away if you try to go over the top. The Muddler is right inside, but he is singing a silly song and has no idea you are here."
+          },
+          "ideas": { "2": [ "ax", "ram", "drum" ], "5": [ "bell", "drill", "elephant" ], "8": [ "key", "hammer", "screwdriver" ] },
+          "not": "the gate is still shut.",
+          "done": "Creeeak! The gate swings wide open. And guess who's behind it?"
+        },
+        {
+          "id": "k-cold",
+          "type": "spell",
+          "needs": "warm",
+          "say": "So that's who has been puffing! The Wind is just a baby cloud, as big as a house, and it won't stop shivering.",
+          "clue": {
+            "2": "It is wet, and it has frost on top. Do not be mad at it. It is just a kid!",
+            "5": "It has ice on its nose and frost on its chin. It shakes, and the gate shakes with it. Don't be mad. It is just a kid!",
+            "8": "It has ice on its nose and frost on its cheeks. When its teeth click, the king's plates fall off the shelf. It is not mean. It just needs some help."
+          },
+          "ideas": { "2": [ "hat", "quilt", "hug" ], "5": [ "blanket", "jacket", "mitten" ], "8": [ "scarf", "cocoa", "coat" ] },
+          "not": "the baby cloud is still shivering.",
+          "done": "Ahhh! The shivering stops, and the baby cloud turns as pink as a peach."
+        },
+        {
+          "id": "k-bored",
+          "type": "spell",
+          "needs": "play",
+          "say": "Uh-oh, it's puffing again! But this time it isn't cold at all.",
+          "clue": {
+            "2": "\"I sit, and I sit, and I sit. There is no fun in it!\"",
+            "5": "\"I huff, and then I puff. I huff, and then I puff. It is the same thing all the time!\"",
+            "8": "\"First I blow on the flags. Then I blow on the flags some more. It is the only thing to do up here, and it is not one bit of fun!\""
+          },
+          "ideas": { "2": [ "top", "pup", "drum" ], "5": [ "ball", "swing", "robot" ], "8": [ "puzzle", "train", "puppy" ] },
+          "not": "the baby cloud is still bored.",
+          "done": "Hee hee hee! The baby cloud giggles so hard that it rains a little."
+        },
+        {
+          "id": "k-tired",
+          "type": "spell",
+          "needs": "sleep",
+          "say": "Oh dear, that was a whole lot of fun! Look at that baby cloud now.",
+          "clue": {
+            "2": "It nods, and it nods, and it nods. It can not sit up!",
+            "5": "Its lids drop. Its chin drops. It makes one last puff, and then it flops on its back.",
+            "8": "It leans to the left. It leans to the right. It starts to tell you a joke, but its chin drops before the funny part."
+          },
+          "ideas": { "2": [ "bed", "crib", "nest" ], "5": [ "sofa", "mattress", "song" ], "8": [ "pillow", "lullaby", "story" ] },
+          "not": "the baby cloud still can't fall asleep.",
+          "done": "Shhh! The baby cloud is fast asleep. And for the first time all day, the wind stops."
+        },
+        {
+          "id": "k-end",
+          "type": "talk",
+          "lines": [
+            { "who": "muddler", "say": "You came! I was having a lovely time up here, and I only ate one snack." },
+            { "who": "unicorn", "say": "One snack? There are forty-two empty plates on this table!" },
+            { "who": "muddler", "say": "Well, it was a very long snack." },
+            { "who": "wind", "say": "Zzzz... best day ever... zzzz... come back and play... zzzz." },
+            {
+              "who": "unicorn",
+              "say": "The baby cloud is floating down like a great big pillow. Everybody hop on, we're going home to have a party!"
+            },
+            { "who": "muddler", "say": "Wait, something just fell out of the sky and landed on my head! It looks like a piece of a very old map." },
+            { "who": "unicorn", "say": "Only one piece? Then where in the world is the rest of it?" }
+          ]
+        }
+      ]
+    }
+  ]
+}

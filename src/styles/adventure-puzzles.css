@@ -1,0 +1,188 @@
+/* The three logic puzzles of the adventure (src/adventure/puzzles/). Every class and keyframe starts with advp-. The frame
+   fills the box it is given and measures everything in shares of that box (cqw, cqh). Colours as in games.css: gold = a
+   hint shines here, leaf = right and staying, wand = her next move. No red, no cross. */
+.advp {
+  container-type: size; position: relative; width: 100%; height: 100%; min-height: 0; overflow: hidden; box-sizing: border-box;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; padding: 8px 20px 14px;
+  color: var(--c-ink); background: linear-gradient(180deg, #CFE6FF, #EEE3FB 55%, var(--c-petal-100)); user-select: none; -webkit-user-select: none;
+}
+.advp-clues { background: linear-gradient(180deg, #CDEBFF, #E4F5E4 60%, #BFE5B4 60.2%, #A9D99D); }
+.advp-code { background: linear-gradient(180deg, #8E7CC4, #B7A3E0 55%, #D9C9F3); }
+.advp *, .advp *::before, .advp *::after { box-sizing: border-box; }
+.advp button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+/* ---- the companion's row (the first 96 px belong to the Back button) ---------------------------------------------- */
+.advp-top { display: flex; align-items: center; gap: 12px; min-height: 84px; padding-left: 92px; }
+.advp-unicorn { flex: none; height: 84px; width: auto; }
+.advp-bubble {
+  flex: 1; min-width: 0; margin: 0; padding: 10px 20px; background: var(--c-cloud); border-radius: var(--r-md); box-shadow: var(--sh-soft);
+  font-family: var(--font-ui); font-weight: 600; font-size: 24px; line-height: 1.25; color: var(--c-ink); text-wrap: pretty;
+}
+.advp-round {
+  flex: none; width: 64px; height: 64px; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--c-cloud); color: var(--c-wand-deep); box-shadow: var(--sh-lip-lilac); transition: transform var(--dur-press) var(--ease-out);
+}
+.advp-round:active { transform: translateY(3px); }
+.advp-help { background: var(--c-lemon-100); }
+
+/* ---- things to read ------------------------------------------------------------------------------------------------ */
+.advp-note { min-width: 0; background: var(--c-cream); border-radius: var(--r-md); box-shadow: var(--sh-soft); padding: 6px 10px; }
+.advp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.advp-row { display: flex; align-items: flex-start; gap: 10px; padding: 2px 10px; border-radius: 14px; transition: background-color var(--dur-ui) var(--ease-out); }
+.advp-row .reading-text { --lh-read: 1.4; margin: 0; max-width: none; text-align: left; line-height: 1.4; }
+.advp-dot { flex: none; width: 12px; height: 12px; margin-top: 14px; border-radius: 50%; background: var(--c-lilac-300); }
+.advp-row.is-glow { background: var(--c-gold-glow); box-shadow: 0 0 0 3px var(--c-gold); animation: advp-glow 1400ms var(--ease-in-out) 3; }
+.advp-row.is-glow .advp-dot { background: var(--c-gold-deep); }
+
+/* ---- pictures ------------------------------------------------------------------------------------------------------- */
+.advp-thing { display: block; width: 100%; height: 100%; object-fit: contain; }
+.advp-emoji { display: grid; place-items: center; line-height: 1; font-size: var(--pic, 34px); }
+.advp-crystal { display: block; width: 100%; height: auto; }
+
+/* ---- clues: the row of trees --------------------------------------------------------------------------------------- */
+.advp-clues { grid-template-rows: auto auto minmax(0, 1fr); }
+.advp-clues .advp-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 44cqw), 1fr)); gap: 5px 12px; }
+.advp-trees { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 6px; min-height: 0; justify-items: center; }
+.advp-tree { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 0; width: 100%; max-width: 230px; }
+.advp-tree-btn { flex: 1; min-height: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: end center; container-type: size; }
+.advp-tree-box { position: relative; display: block; width: min(96cqw, calc(94cqh * 120 / 326)); aspect-ratio: 120 / 326; transition: transform var(--dur-ui) var(--ease-squish); transform-origin: 50% 92%; }
+.advp-tree.is-sel .advp-tree-box { transform: scale(1.05); }
+.advp-tree-svg { position: absolute; left: 0; top: 0; width: 100%; height: auto; }
+/* things hang in the crown; the box is 120 x 326 units, a small tree starts 88 units lower */
+.advp-tree-box { --drop: 27%; --pic: 34px; }
+.advp-tree-box.is-tall { --drop: 0%; }
+.advp-on { position: absolute; width: 35%; aspect-ratio: 1; display: block; container-type: inline-size; filter: drop-shadow(0 1px 0 #fff) drop-shadow(0 0 2px #fff); }
+.advp-on .advp-emoji { font-size: 92cqw; }
+.advp-on-1-0 { left: 32%; top: calc(11% + var(--drop)); width: 40%; }
+.advp-on-2-0 { left: 12%; top: calc(15% + var(--drop)); }
+.advp-on-2-1 { left: 52%; top: calc(15% + var(--drop)); }
+.advp-on-swing { left: 62%; top: calc(29% + var(--drop)); width: 38%; filter: none; }
+.advp-count { position: absolute; left: -2%; right: -2%; bottom: 0; height: 8%; display: flex; justify-content: center; gap: 1%; container-type: size; }
+.advp-count .advp-thing { width: auto; height: 100cqh; font-size: 84cqh; }
+/* the leaf covers the door, never the crown: what is in a tree she has ruled out still counts for the trees beside it */
+.advp-bigleaf { position: absolute; left: 24%; bottom: 8%; width: 52%; animation: advp-fall 420ms var(--ease-out) both; }
+.advp-tree.is-out .advp-tree-svg { opacity: 0.6; }
+.advp-tree.is-out .advp-on, .advp-tree.is-out .advp-count { opacity: 0.8; }
+.advp-peek { position: absolute; left: 50%; bottom: 8%; translate: -50% 0; font-size: 84px; line-height: 1; z-index: 2; animation: advp-pop 420ms var(--ease-squish) both; }
+.advp-knock { position: absolute; left: 50%; bottom: 10%; translate: -50% 0; color: var(--c-wand-deep); background: var(--c-cloud); border-radius: 14px; padding: 4px; box-shadow: 0 0 0 4px var(--c-wand); animation: advp-knock 900ms var(--ease-in-out) infinite; }
+.advp-knock svg { display: block; }
+.advp-tree.is-it .advp-tree-box { animation: advp-hop 700ms var(--ease-squish) 2; }
+.advp-tunnel { animation: advp-shine 900ms var(--ease-in-out) infinite alternate; }
+.advp-tree.is-target .advp-tree-box { animation: advp-hop 1200ms var(--ease-in-out) infinite; }
+.advp-leaf {
+  flex: none; width: min(100%, 76px); height: 60px; display: grid; place-items: center; border: 0; border-radius: var(--r-md); cursor: pointer;
+  background: rgb(255 255 255 / 0.75); box-shadow: 0 4px 0 rgb(74 43 94 / 0.18); transition: transform var(--dur-press) var(--ease-out), opacity var(--dur-ui);
+}
+.advp-leaf svg { width: 40px; height: 40px; opacity: 0.6; filter: grayscale(0.5); }
+.advp-leaf[aria-pressed='true'] { background: var(--c-peach-100); box-shadow: 0 0 0 3px #F0A65A; }
+.advp-leaf[aria-pressed='true'] svg { opacity: 1; filter: none; }
+.advp-leaf:active { transform: translateY(3px); }
+.advp-leaf:disabled { opacity: 0.35; cursor: default; }
+
+/* ---- code: the list on the wall, the door, the keys ---------------------------------------------------------------- */
+.advp-code .advp-wall { min-height: 0; display: grid; align-content: space-evenly; gap: 8px; }
+.advp-key { list-style: none; margin: 0; padding: 8px; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 92px)); justify-content: center; gap: 4px; background: var(--c-cream); border-radius: var(--r-md); box-shadow: var(--sh-soft); }
+.advp-pair { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 4px 4px 0; border-radius: 12px; }
+.advp-pair .advp-crystal { width: min(100%, 52px); }
+.advp-pair b { font-family: var(--font-read); font-weight: 400; font-size: 38px; line-height: 1.15; min-width: 44px; text-align: center; border-radius: 10px; }
+.advp-pair.is-glow { box-shadow: 0 0 0 3px var(--c-gold); background: var(--c-gold-glow); }
+.advp-pair b.is-hit { background: var(--c-gold); }
+.advp-mid { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.advp-sign { flex: 0 1 auto; padding: 6px 20px; background: var(--c-cream); border-radius: var(--r-md); box-shadow: var(--sh-soft); }
+.advp-sign .reading-text { line-height: 1.4; max-width: 62ch; }
+.advp-sign.is-glow { background: var(--c-gold-glow); box-shadow: 0 0 0 4px var(--c-gold); animation: advp-glow 1400ms var(--ease-in-out) 3; }
+.advp-solved { flex: none; list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; }
+.advp-solved li { padding: 8px 12px 2px; background: var(--c-leaf-100); border-radius: var(--r-md); box-shadow: var(--sh-soft); }
+.advp-gems { display: flex; gap: 4px; }
+.advp-gems .advp-crystal { width: 44px; }
+.advp-gems .advp-crystal.is-glow { filter: drop-shadow(0 0 5px var(--c-gold)) drop-shadow(0 0 3px var(--c-gold-deep)); scale: 1.14; }
+.advp-solved b { display: flex; justify-content: space-around; font-family: var(--font-read); font-weight: 400; font-size: 34px; line-height: 1.2; }
+.advp-solved b span { width: 48px; text-align: center; }
+.advp-door {
+  position: relative; justify-self: center; display: flex; justify-content: center; gap: 10px; padding: 12px 24px 10px;
+  background: linear-gradient(180deg, #7A5FC0, #6A4DB0); border: 4px solid var(--c-line); border-radius: 34px 34px 14px 14px; box-shadow: inset 0 0 0 5px rgb(255 255 255 / 0.22), var(--sh-float);
+}
+.advp-code { grid-template-rows: auto minmax(0, 1fr) auto auto; justify-items: stretch; }
+.advp-cell { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px; border-radius: 14px; }
+.advp-cell .advp-crystal { width: 62px; }
+.advp-cell.is-hot { background: var(--c-gold); box-shadow: 0 0 16px var(--c-gold); }
+.advp-slot {
+  position: relative; width: 62px; height: 62px; display: grid; place-items: center; font-family: var(--font-read); font-size: 44px; line-height: 1;
+  background: var(--c-lilac-200); border: 3px solid transparent; border-bottom: 5px solid var(--c-lilac-300); border-radius: 12px;
+}
+.advp-slot b { font-weight: 400; animation: advp-land 140ms var(--ease-out); }
+.advp-slot i { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; animation: advp-lift 420ms var(--ease-out) both; }
+.advp-slot.is-filled { background: var(--c-cloud); }
+.advp-slot.is-next { border-color: var(--c-wand); background: var(--c-cloud); box-shadow: 0 0 0 3px rgb(255 255 255 / 0.7); }
+.advp-slot.is-kept { background: var(--c-leaf-100); border-color: var(--c-leaf); }
+.advp-slot.is-model, .advp-slot.is-gold { background: var(--c-gold-glow); border-color: var(--c-gold-deep); }
+.advp-door.is-nudged { animation: advp-wiggle 420ms var(--ease-in-out); }
+.advp-door.is-open { animation: advp-hop 700ms var(--ease-squish); background: linear-gradient(180deg, #FFE6A3, #FFC531); }
+.advp-prize { align-self: center; font-size: 78px; line-height: 1; margin-left: 10px; animation: advp-pop 520ms var(--ease-squish) both; }
+.advp-keys { --key-h: clamp(54px, 8.6cqh, 72px); --key-gap: 8px; min-height: calc(3 * var(--key-h) + 2 * var(--key-gap)); }
+
+/* ---- route: the sky map, the rules, the row of arrows -------------------------------------------------------------- */
+.advp-sky { min-height: 0; display: flex; gap: 20px; align-items: center; justify-content: center; container-type: size; }
+.advp-map {
+  flex: none; --cell: min(calc((100cqh - 12px) / var(--rows)), calc((62cqw - 12px) / var(--cols)), 112px); position: relative; width: calc(var(--cell) * var(--cols) + 12px); height: calc(var(--cell) * var(--rows) + 12px);
+  background: rgb(255 255 255 / 0.5); border: 6px solid rgb(255 255 255 / 0.85); border-radius: 24px; box-shadow: var(--sh-soft);
+}
+.advp-spot, .advp-on-map { position: absolute; left: calc(var(--x) * var(--cell)); top: calc(var(--y) * var(--cell)); width: var(--cell); height: var(--cell); display: grid; place-items: center; }
+.advp-spot::before { content: ''; width: calc(100% - 6px); height: calc(100% - 6px); border-radius: 16px; background: rgb(255 255 255 / 0.62); }
+.advp-on-map svg { width: 86%; height: 86%; }
+.advp-home::before { content: ''; width: 74%; height: 74%; border-radius: 50%; background: var(--c-mint-100); box-shadow: 0 0 0 4px var(--c-mint-300); }
+.advp-goal::before { content: ''; position: absolute; inset: 3px; border-radius: 16px; background: var(--c-lemon-100); box-shadow: 0 0 0 3px var(--c-gold); }
+.advp-goal svg { position: relative; }
+.advp-item { --pic: calc(var(--cell) * 0.6); transition: opacity var(--dur-ui), transform var(--dur-panel) var(--ease-out); }
+.advp-item .advp-thing { width: 70%; height: 70%; }
+.advp-item.is-got { opacity: 0; transform: translateY(-40%) scale(1.5); }
+.advp-trail::before { content: ''; width: 20%; height: 20%; border-radius: 50%; background: var(--c-wand); opacity: 0.55; }
+.advp-way { z-index: 2; place-items: start end; padding: 5px; }
+.advp-way b { min-width: 30px; padding: 0 7px; border-radius: 15px; background: var(--c-gold); box-shadow: 0 0 0 2px var(--c-gold-deep); font-family: var(--font-ui); font-weight: 600; font-size: 22px; line-height: 30px; text-align: center; }
+.advp-me { z-index: 3; transition: left 240ms var(--ease-in-out), top 240ms var(--ease-in-out); pointer-events: none; }
+.advp-me { align-items: end; }
+.advp-me .avatar-img { width: calc(var(--cell) * 0.74) !important; height: calc(var(--cell) * 1.11) !important; margin-bottom: 4%; }
+.advp-me .avatar-img img { width: 100%; height: 100%; }
+.advp-me.is-bump { animation: advp-bump 620ms var(--ease-out); }
+.advp-route .advp-note { flex: 0 1 560px; padding: 10px 8px; }
+.advp-route .advp-list { gap: 8px; }
+.advp-plan { display: flex; align-items: center; gap: 16px; }
+.advp-arrows { flex: none; display: grid; grid-template-columns: repeat(3, 66px); grid-template-rows: 60px 60px; gap: 5px; }
+.advp-arrow { border: 0; border-radius: 16px; background: var(--c-wand); color: var(--c-on-action); box-shadow: 0 4px 0 var(--c-wand-deep); cursor: pointer; display: grid; place-items: center; }
+.advp-arrow svg { width: 38px; height: 38px; }
+.advp-arrow:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--c-wand-deep); }
+.advp-arrow.is-up { grid-area: 1 / 2; } .advp-arrow.is-left { grid-area: 2 / 1; } .advp-arrow.is-down { grid-area: 2 / 2; } .advp-arrow.is-right { grid-area: 2 / 3; }
+.advp-tray { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 5px 4px; align-content: center; padding: 8px 10px; min-height: 125px; background: rgb(255 255 255 / 0.6); border-radius: var(--r-md); }
+.advp-card { position: relative; width: 58px; height: 58px; display: grid; place-items: center; border: 3px solid var(--c-lilac-200); border-radius: 14px; background: var(--c-cloud); color: var(--c-wand-deep); padding: 0; cursor: pointer; }
+.advp-card svg { width: 34px; height: 34px; }
+.advp-card.is-empty { background: transparent; border-style: dashed; border-color: var(--c-lilac-300); cursor: default; }
+.advp-card.is-empty.is-here { border-style: solid; border-color: var(--c-wand); background: rgb(255 255 255 / 0.7); }
+button.advp-card.is-here::before { content: ''; position: absolute; left: -8px; top: 2px; bottom: 2px; width: 6px; border-radius: 3px; background: var(--c-wand); }
+.advp-card.is-active { background: var(--c-wand-100); border-color: var(--c-wand); transform: translateY(-4px); }
+.advp-card.is-glow { background: var(--c-gold-glow); border-color: var(--c-gold-deep); box-shadow: 0 0 0 4px var(--c-gold); }
+.advp-go { flex: none; width: 112px; height: 112px; border: 0; border-radius: 50%; display: grid; place-items: center; color: var(--c-on-action); background: var(--c-leaf); box-shadow: var(--sh-lip-leaf); cursor: pointer; transition: opacity var(--dur-ui), transform var(--dur-press); }
+.advp-go svg { width: 60px; height: 60px; translate: 4px 0; }
+.advp-go:not([data-ready]) { opacity: 0.5; }
+.advp-route.is-done .advp-plan { opacity: 0.25; }
+.advp-go:active { transform: translateY(4px); }
+
+/* ---- solved ------------------------------------------------------------------------------------------------------------ */
+.advp-next { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 6; display: flex; justify-content: center; pointer-events: none; }
+.advp-next .game-next { pointer-events: auto; }
+.advp-sparkles { position: absolute; inset: 0; z-index: 5; pointer-events: none; color: var(--c-gold); }
+.advp-sparkles span { position: absolute; left: var(--x); top: var(--y); opacity: 0; animation: advp-twinkle 900ms calc(var(--i) * 60ms) var(--ease-out) both; }
+
+@keyframes advp-glow { 50% { box-shadow: 0 0 0 7px var(--c-gold); } }
+@keyframes advp-fall { from { opacity: 0; transform: translateY(-60%) rotate(-50deg); } to { opacity: 1; transform: none; } }
+@keyframes advp-knock { 50% { transform: translateY(-5px); } }
+@keyframes advp-hop { 40% { transform: translateY(-10px); } }
+@keyframes advp-shine { from { opacity: 0.65; } to { opacity: 1; } }
+@keyframes advp-land { from { transform: scale(0.6); } to { transform: none; } }
+@keyframes advp-lift { to { opacity: 0; transform: translateY(-40px); } }
+@keyframes advp-wiggle { 25% { transform: rotate(-1.2deg); } 75% { transform: rotate(1.2deg); } }
+@keyframes advp-pop { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: none; } }
+@keyframes advp-bump { 30% { transform: translate(calc(var(--bx) * 42%), calc(var(--by) * 42%)); } 60% { transform: translate(calc(var(--bx) * -10%), calc(var(--by) * -10%)); } }
+@keyframes advp-twinkle { 30% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(0.2) translateY(-30px); } }
+@media (prefers-reduced-motion: reduce) {
+  .advp *, .advp *::before { animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
+}

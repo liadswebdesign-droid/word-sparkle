@@ -39,3 +39,17 @@ fs.writeFileSync(playOut, JSON.stringify(built.play) + '\n');
 const { words, pictures, rhymes, gardens, parts } = built.play;
 console.log(`play: ${Object.keys(words).length} words, ${pictures.length} pictures, ${rhymes.length} rhymes, ${gardens.length} gardens, ` +
   `${parts.who.length}/${parts.did.length}/${parts.where.length} parts, wrote`, path.relative(APP, playOut));
+
+// ---- the adventure chapter: content/adventure/ -> src/gen/adventure.json ----
+import { buildAdventure } from './adventure-lib.mjs';
+const real = new Set([...Object.keys(built.play.words), ...(built.play.extra ?? [])]);
+const adv = buildAdventure({ contentDir: path.join(APP, 'content'), artDir: path.join(APP, 'public/art'), isWord: (w) => real.has(w) });
+if (adv.errors.length) {
+  console.error(`adventure: ${adv.errors.length} problem(s); nothing written:`);
+  for (const e of adv.errors) console.error('  ' + e);
+  process.exit(1);
+}
+const advOut = path.join(APP, 'src/gen/adventure.json');
+fs.writeFileSync(advOut, JSON.stringify(adv.adventure) + '\n');
+console.log(`adventure: ${Object.keys(adv.adventure.words).length} words in the spell book, ${adv.adventure.chapters.length} chapter(s), wrote`, path.relative(APP, advOut));
+for (const n of adv.notes) console.log('  note: ' + n);

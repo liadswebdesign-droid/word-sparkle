@@ -159,3 +159,43 @@ Each find (`explore`), line (`recipe`) and leg (`go`) is its own reading decisio
 `step`; the world (`{ bag, found, placed, opened, used, fx, solved, room }`) is rebuilt from the content by
 `worldAt()` in `src/engine/quest.js`, never stored. `room` is the room she is in: a room step's `room`, a lock's
 `behind` room once it opens, or a hunt way's `to`; the quest screen draws it as the background.
+
+## The adventure (`content/adventure/` → `src/gen/adventure.json`)
+
+Not items: this folder has its own build, `scripts/adventure-lib.mjs`, called by `npm run content`. The app gets
+`{ words: { <w>: { a, does, pic, art?, oops?, stage, graphemes? } }, chapters: [chapter] }`. Three files:
+
+- **`words.json`, the spell book.** `{ w, a, does, pic, art?, oops? }`. `w` = what she types, small letters and no space
+  (`teddybear`); `a` = how it is said, with its article (`a teddy bear`, `some milk`); `does` = what it is good for
+  (`cross`, `eat`, `light`, `climb`, `fly`, `open`, `warm`, `play`, `sleep`; `[]` = just a funny thing); `pic` = one
+  emoji of version 13 or older; `art` = a file in `public/art` (left out of the build, and counted, while it is not there);
+  `oops` = what happens when she makes it where it does not help. `oops` is said before "But `<not>`". Be generous in
+  `does`: whatever a seven-year-old can argue for should work. A word the tagger can not read gets stage 11.
+- **`chapter1.json`, the chapter.** `{ id, title, scenes: [{ id, mode: run | fly, dark?, spots }] }`. Spots by `type`:
+  - `talk`: `lines: [{ who: muddler | unicorn | wind | bear | plane, say }]`.
+  - `spell`: `needs`, `say` (*narrated*), `clue` and `ideas` (three words) per band, `not` (goes on after "But ", so it
+    starts small), `done` (*narrated*). The build adds `clueWords` per band (tagged).
+  - `puzzle`: `kind` (`clues`, `code`, `route`), `say`, `done`, `bands: { 2, 5, 8: { variants: [4 or more] } }`, for
+    `clues` also `silly: [{ pic, say }]` (what sits in a wrong tree). The build copies `say` and `silly` into each band.
+- **`levels1.json`, the levels** (engine): `{ id, scenes: { <scene>: { spots: { <spot id>: x }, … } } }`. Merged in as
+  `scene.level` and `spot.x`. While the file is missing the chapter is written without levels and the build says so.
+
+The bands are 2, 5 and 8 (`src/adventure/bands.js`): what she *reads* (`clue`, `ideas`, the texts in a puzzle) exists once
+per band. What she *hears* does not.
+
+Puzzle variants (the rule next to each text is the same thing as data; the kinds of rules stand on top of each file):
+
+| `kind` | Variant | Rules in |
+|---|---|---|
+| `clues` | `trees: [{ color, tall?, on, n }]` (4, 6, 8), `clues: [{ text, rule }]` (2, 3, 4) | `src/adventure/puzzles/clues-logic.js` |
+| `code` | `key: [[sign, letter]]`, `solved?: [{ word, signs }]`, `rule?: { shift, back }`, `door: [sign]`, `answer`, `pic`, `text` | `…/code-logic.js` |
+| `route` | `map: { cols, rows, start, goal, clouds, things: [{ id, at }], cards }`, `rules: [{ text, rule }]` | `…/route-logic.js` |
+
+Things and signs need a picture in `src/adventure/puzzles/names.js`. Look at them with `npm run dev`, then
+`/dev/puzzles.html?kind=route&band=8&v=2`.
+
+The build fails on: a text above its band; an idea above its band, not in the spell book or not doing what the spot needs;
+a need with fewer than 10 words, or fewer than 4 at stage 2; `say`, `not` or a clue that names an accepted answer; more
+than two sentences said at once (a one-word cry does not count); a word twice, or without a picture; three ideas with the
+same picture; a puzzle without exactly one answer, with a clue or rule that changes nothing, or whose words and rule do
+not speak of the same things; fewer than 4 variants; a spot without an `x` once the levels exist.
