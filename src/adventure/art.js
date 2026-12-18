@@ -11,15 +11,15 @@
 //   adv-plane, adv-map-castle           the paper plane, the castle on its cloud
 //   adv-gate, adv-party                 the castle gate, the Muddler on his heap of crumbs
 //   a word's own `art` from the spell book (adv-bridge, ...)
+import { DRAWINGS, LINE, out } from './drawings.js';
+
 export const PAINTED = new Set([]);
 
 const BASE = import.meta.env?.BASE_URL ?? '/';
 export const artUrl = (name) => `${BASE}art/${name}.webp`;
 const painted = (name) => (PAINTED.has(name) ? artUrl(name) : null);
 
-const LINE = '#4A2B5E';
 const svg = (w, h, body) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}`;
-const out = (w = 4) => `stroke="${LINE}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
 const cloud = (x, y, s, fill, line = '') => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-66 26 a30 30 0 0 1 0 -60 a44 44 0 0 1 82 -18 a36 36 0 0 1 56 34 a24 24 0 0 1 -4 46 q-30 12 -60 0 q-38 12 -74 -2z" fill="${fill}" ${line}/></g>`;
 
 // ---- backgrounds ----------------------------------------------------------------------------------------------------------
@@ -155,13 +155,9 @@ export const windUrl = (mood) => painted(`adv-wind-${mood}`) ?? once(`wind:${moo
 });
 
 // ---- the things she types ------------------------------------------------------------------------------------------------------
-// word -> an older picture that fits better than its emoji, or a drawing (a 🌉 is a whole night scene, not a bridge)
-const OLD = {
-  log: 'prop-log', logs: 'prop-log', lantern: 'prop-lantern', cake: 'prop-cake', key: 'prop-key', keys: 'prop-key', bell: 'prop-bell',
-  dragon: 'pet-dragon', duck: 'prop-duck', bun: 'prop-buns', buns: 'prop-buns', jam: 'prop-jam', muffin: 'prop-muffins', muffins: 'prop-muffins',
-  cupcake: 'prop-cupcake', milk: 'prop-milk', grapes: 'prop-grapes', eggs: 'prop-eggs', plum: 'prop-plum', lemon: 'prop-lemon', socks: 'prop-socks', drum: 'prop-drum',
-  frog: 'prop-frog', fan: 'prop-fan', lamp: 'prop-lamp-pink', pillow: null,
-};
+// Which picture a word gets: a painted adv- one, a drawing (here or in drawings.js), an older picture of the game (`art` in
+// words.json: prop-log, pet-dragon ...; the build keeps only names that exist), its emoji. A 🌉 is a whole night scene, no bridge.
+const SIZES = { 'furn-bed': [1024, 806], 'furn-beanbag': [732, 503], 'furn-nightlight': [732, 667], 'furn-pet-bed': [732, 506], 'furn-rug': [871, 444], 'furn-toy-chest': [732, 463], 'char-unicorn': [763, 1024] };
 const DRAWN = {
   bridge: (w) => [w, 190, `<path d="M6 92 H${w - 6} V124 H6z" fill="#F0C79C" ${out(5)}/><path d="M6 92 Q${w / 2} -60 ${w - 6} 92" fill="none" stroke="${LINE}" stroke-width="17"/><path d="M6 92 Q${w / 2} -60 ${w - 6} 92" fill="none" stroke="#F58FB8" stroke-width="9"/>${Array.from({ length: Math.round(w / 70) }, (_, i) => { const x = 40 + i * 70; const k = (x - 6) / (w - 12); const y = 92 - 4 * 76 * k * (1 - k); return x < w - 20 ? `<path d="M${x} ${y + 4} V92" ${out(4)}/><path d="M${x} 94 V122" stroke="#D9A673" stroke-width="4"/>` : ''; }).join('')}<path d="M60 124 q10 34 0 60 h44 q-10 -26 0 -60z M${w - 104} 124 q10 34 0 60 h44 q-10 -26 0 -60z" fill="#D9A673" ${out(4)}/>`, 92],
   boat: () => [280, 230, `<path d="M140 130 V14" ${out(8)}/><path d="M150 20 Q236 60 226 118 H150z" fill="#FCE4F1" ${out(5)}/><path d="M132 40 Q82 74 76 118 H132z" fill="#D8EEFF" ${out(5)}/><path d="M10 136 H270 Q258 210 206 214 H74 Q22 210 10 136z" fill="#F58FB8" ${out(6)}/><path d="M22 166 H258" stroke="#fff" stroke-width="10"/>`, 136],
@@ -177,7 +173,8 @@ DRAWN.vines = DRAWN.beanstalk = DRAWN.plant = DRAWN.vine;
 DRAWN.ropes = DRAWN.string = DRAWN.rope;
 DRAWN.ladders = DRAWN.net = DRAWN.ladder;
 DRAWN.bridges = DRAWN.bridge;
-DRAWN['hot air balloon'] = DRAWN.balloon;
+DRAWN.hotairballoon = DRAWN.balloon;
+for (const [w, picture] of Object.entries(DRAWINGS)) DRAWN[w] ??= () => [...picture, picture[3] ?? 0.14 * picture[1]].slice(0, 4);
 
 /**
  * The picture of a thing: { src, w, h, seat } or { pic } (its emoji). o.w / o.h: the length of a bridge, the height of a
@@ -195,7 +192,10 @@ export function thingArt(word, entry, o = {}) {
       return { src: svg(w, h, body), w, h, seat: seat / h };
     });
   }
-  if (OLD[word]) return { src: artUrl(OLD[word]), w: 320, h: 320 };
+  if (entry?.art && !entry.art.startsWith('adv-')) {
+    const [w, h] = SIZES[entry.art] ?? [320, 320];
+    return { src: artUrl(entry.art), w, h };
+  }
   return { pic: entry?.pic ?? '✨' };
 }
 

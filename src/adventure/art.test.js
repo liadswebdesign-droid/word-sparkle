@@ -1,0 +1,33 @@
+import { existsSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { PAINTED, thingArt } from './art.js';
+import { WORDS } from './data.js';
+import { DRAWINGS } from './drawings.js';
+
+const artOf = (w, o) => thingArt(w, WORDS[w], o);
+
+describe('the pictures of typed words', () => {
+  it('a thing whose emoji shows something else is drawn, and every drawing has a word', () => {
+    for (const w of ['blanket', 'floatie', 'pole', 'spring', 'steps', 'glowstick', 'whistle', 'hammock']) expect(artOf(w).src, w).toMatch(/^data:image\/svg/);
+    for (const w of Object.keys(DRAWINGS)) {
+      expect(WORDS[w], w).toBeTruthy();
+      expect(artOf(w).w).toBe(DRAWINGS[w][0]);
+      expect(artOf(w).seat).toBeLessThan(1);
+    }
+  });
+  it('an older picture of the game goes before the emoji, with its true shape, and its file is there', () => {
+    expect(artOf('puppy').src).toMatch(/art\/pet-puppy\.webp$/);
+    expect(artOf('rug')).toMatchObject({ w: 871, h: 444 });
+    for (const w of Object.keys(WORDS)) {
+      const file = artOf(w).src?.match(/art\/(.*)$/)?.[1];
+      if (file) expect(existsSync(new URL(`../../public/art/${file}`, import.meta.url)), w).toBe(true);
+    }
+  });
+  it('a painted picture goes before all of them', () => {
+    const entry = { ...WORDS.blanket, art: 'adv-blanket' };
+    expect(thingArt('blanket', entry).src).toMatch(/^data:/);
+    PAINTED.add('adv-blanket');
+    expect(thingArt('blanket', entry).src).toMatch(/adv-blanket\.webp$/);
+    PAINTED.delete('adv-blanket');
+  });
+});
