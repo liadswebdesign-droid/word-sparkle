@@ -260,7 +260,7 @@ export default function Adventure({ params }) {
           words={WORDS} recipe={recipe} input={input} api={api} onEvent={onEvent} reduced={reduced} />
       )}
       {scene && <Controls input={input} flying={flying} away={busy || !!panel || !!moment || !!end} />}
-      {home > 0 && <Home recipe={recipe} map={home > 1} />}
+      {home > 0 && <Home recipe={recipe} map={home > 1} over={!!end} />}
       <PlayerContext.Provider value={player}>
         {body && <div class={`adv-panel ${panel.leaving ? 'is-leaving' : ''}`}>{body}</div>}
         {end && <QuestEnd quest={{ payoff: chapter.payoff ?? PAYOFF }} reward={end.reward} onDone={() => { close(); nav.replace('map'); }} />}
