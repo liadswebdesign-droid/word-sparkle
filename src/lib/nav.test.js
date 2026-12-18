@@ -38,4 +38,11 @@ describe('navigation', () => {
     expect(s).toEqual({ stack: [{ id: 'profiles', params: { profileId: null } }], profileId: null });
     expect(navReducer(s, { type: 'back' })).toBe(s); // never below the first screen
   });
+
+  it('replace never puts the same screen twice in a row: one Back on the map is enough after the adventure', () => {
+    const over = { stack: ['profiles', 'hub', 'map', 'adventure'].map((id) => ({ id, params: {} })), profileId: 'a' };
+    const s = navReducer(over, { type: 'replace', id: 'map' });
+    expect(s.stack.map((e) => e.id)).toEqual(['profiles', 'hub', 'map']);
+    expect(navReducer(s, { type: 'back' }).stack.at(-1).id).toBe('hub');
+  });
 });

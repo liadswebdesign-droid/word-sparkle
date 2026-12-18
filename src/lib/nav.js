@@ -16,7 +16,7 @@
 //   navigate(id, params?)  push a screen; params.profileId (if given) also chooses the girl
 //   back()                 pop one screen (never below the first)
 //   reset(id, params?)     replace the whole stack (Rest, start flow)
-//   replace(id, params?)   swap the top screen
+//   replace(id, params?)   swap the top screen (with the one under it, when that is the same screen)
 //   hasScreen(id)          true when a screen with that id exists (Hub uses it for phone/closet)
 //   profileId              the girl playing, or null
 //   params                 the top screen's params
@@ -58,7 +58,11 @@ const withProfile = (state, params) => (params && 'profileId' in params ? params
 export function navReducer(state, action) {
   const { type, id, params } = action;
   if (type === 'navigate') return { stack: [...state.stack, entry(id, params)], profileId: withProfile(state, params) };
-  if (type === 'replace') return { stack: [...state.stack.slice(0, -1), entry(id, params)], profileId: withProfile(state, params) };
+  if (type === 'replace') {
+    const under = state.stack.slice(0, -1);
+    if (under.at(-1)?.id === id) under.pop(); // map, adventure, and the map again: two maps would make her first Back look dead
+    return { stack: [...under, entry(id, params)], profileId: withProfile(state, params) };
+  }
   if (type === 'reset') return { stack: [entry(id, params)], profileId: withProfile(state, params) };
   if (type === 'back') return state.stack.length > 1 ? { ...state, stack: state.stack.slice(0, -1) } : state;
   return state;
