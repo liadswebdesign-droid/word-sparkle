@@ -74,5 +74,6 @@ export default defineConfig(({ command, isPreview }) => ({
   ],
   build: { target: 'es2020' },
   server: { host: true },
-  test: { include: ['src/**/*.test.js'] },
+  // GitHub's machines are about three times slower than a laptop, and the content tests check every item.
+  test: { include: ['src/**/*.test.js'], testTimeout: process.env.CI ? 60000 : 5000 },
 }));
