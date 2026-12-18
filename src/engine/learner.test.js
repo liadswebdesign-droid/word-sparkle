@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createLearner, REVIEW_OFFSETS } from './learner.js';
+import { createLearner, REST_ITEMS, REVIEW_OFFSETS } from './learner.js';
 import stagesJson from '../../content/stages.json';
 
 const stages = stagesJson.stages;
@@ -134,7 +134,7 @@ describe('level signal', () => {
   it('prefers confidence items when the rolling rate drops under 75%', () => {
     const L = createLearner({ storage: memStorage(), stages, now: () => NOON });
     L.record('known', ok);
-    for (let i = 0; i < 5; i++) L.record('hard' + i, { ...miss, correct: true, hintsUsed: 0 });
+    for (let i = 0; i < REST_ITEMS; i++) L.record('hard' + i, { ...miss, correct: true, hintsUsed: 0 });
     const pick = L.nextItem([{ id: 'brandnew', kind: 'real' }, { id: 'known', kind: 'real' }]);
     expect(pick).toMatchObject({ item: { id: 'known' }, reason: 'confidence' });
   });
@@ -254,7 +254,7 @@ describe('advanceIfReady', () => {
   it('never two confidence items in a row, so the window keeps filling at her own stage', () => {
     const L = at(5);
     for (const id of ['e1', 'e2', 'e3']) L.record(id, { ...ok, stage: 1 });
-    run(L, '00000', 5);
+    run(L, '00000000', 5); // the three easy ones have rested
     const pool = [...['e1', 'e2', 'e3'].map((id) => ({ id, kind: 'real', stage: 1 })), ...['n1', 'n2'].map((id) => ({ id, kind: 'real', stage: 5 }))];
     const reasons = [];
     for (let i = 0; i < 4; i++) {
@@ -263,6 +263,86 @@ describe('advanceIfReady', () => {
       L.record(item.id, { ...(item.stage === 1 ? ok : miss), pattern: null, stage: item.stage });
     }
     expect(reasons).toEqual(['confidence', 'new', 'confidence', 'new']);
+  });
+});
+
+describe('a word rests for 8 items', () => {
+  const start = (extra) => createLearner({ storage: memStorage(), stages, now: () => NOON, rng: () => 0.5, ...extra });
+  const item = (id, game, word, more) => ({ id, game, stage: 0, kind: 'real', ...(game === 'read-pick' ? { text: word } : { answer: word }), ...more });
+  const plain = { ...ok, pattern: null };
+
+  it('in every game, while another item fits; then it may come back', () => {
+    const L = start();
+    const pool = [item('a', 'hear-pick', 'frog'), item('b', 'riddle', 'a frog'), item('c', 'chain', null, { words: ['flag', 'frog'] }), item('old', 'read-pick', 'sun')];
+    L.record('old', plain);
+    for (let i = 0; i < 8; i++) L.record('y' + i, { ...plain, words: i === 0 ? ['frog'] : [] });
+    expect(pool.map(L.wasRecent)).toEqual([true, true, true, false]);
+    expect(L.nextItem(pool).item.id).toBe('old'); // she had it before, but its word is another one
+    L.record('y8', plain);
+    expect(pool.map(L.wasRecent)).toEqual([false, false, false, false]);
+    expect(L.nextItem(pool)).toMatchObject({ reason: 'new' });
+  });
+  it('when nothing else fits it comes anyway', () => {
+    const L = start();
+    L.record('x', { ...plain, words: ['frog'] });
+    expect(L.nextItem([item('a', 'hear-pick', 'frog')]).item.id).toBe('a');
+  });
+  it('a missed item still comes back soon: it does not wait for its word to rest', () => {
+    const L = start();
+    L.record('a', { correct: false, firstTry: false, hintsUsed: 3, kind: 'real', words: ['frog'] });
+    for (let i = 0; i < 2; i++) L.record('y' + i, plain);
+    const pool = [item('n1', 'trap', 'on'), item('a', 'hear-pick', 'frog')];
+    expect(L.wasRecent(pool[1])).toBe(true);
+    expect(L.nextItem(pool)).toMatchObject({ item: { id: 'a' }, reason: 'requeue' });
+  });
+  it('only within one day: the words of yesterday are no hurdle for their review', () => {
+    const c = clock();
+    const L = start({ now: c.now });
+    L.record('x', { ...plain, words: ['frog'] });
+    c.day(1);
+    expect(L.wasRecent(item('a', 'hear-pick', 'frog'))).toBe(false);
+  });
+  it('a confidence item too: with the few she knows just played, a new one from the nearest easier stage', () => {
+    const L = start();
+    L.setStage(3);
+    L.record('known', plain);
+    for (let i = 0; i < 5; i++) L.record('h' + i, { ...miss, pattern: null, stage: 3 });
+    const pool = [item('known', 'trap', 'on'), item('far', 'trap', 'it', { stage: 1 }), item('near', 'trap', 'in', { stage: 2 }), item('own', 'trap', 'up', { stage: 3 })];
+    expect(L.nextItem(pool)).toMatchObject({ item: { id: 'near' }, reason: 'confidence' });
+    // at her first stage there is no easier one: the normal order
+    expect(L.nextItem([pool[0], pool[3]])).toMatchObject({ item: { id: 'own' }, reason: 'new' });
+  });
+});
+
+describe('the order of new items', () => {
+  const pool = Array.from({ length: 12 }, (_, i) => ({ id: 'n' + i, kind: 'real', game: 'chain', stage: 0 }));
+  const order = (seed, day = 0, storage = memStorage()) => {
+    const ids = [];
+    for (let i = 0; i < 12; i++) { // a reload before every item
+      const L = createLearner({ storage, stages, now: () => NOON + day * 86400000, rng: () => seed });
+      const { item } = L.nextItem(pool);
+      ids.push(item.id);
+      L.record(item.id, { ...ok, pattern: null });
+    }
+    return ids.join(' ');
+  };
+  it('is her own, another one each day, and the same again for the same seed', () => {
+    expect(order(0.1)).toBe(order(0.1));
+    expect(order(0.1)).not.toBe(order(0.2)); // her sister's
+    expect(order(0.1)).not.toBe(order(0.1, 1));
+    expect(order(0.1)).not.toBe(pool.map((x) => x.id).join(' '));
+  });
+  it('typing and reading take turns', () => {
+    const L = createLearner({ storage: memStorage(), stages, now: () => NOON, rng: () => 0.3 });
+    const typed = ['cat', 'dog', 'sun'].map((w, i) => ({ id: w, kind: 'real', stage: 0, game: ['hear-pick', 'scramble', 'trap'][i], answer: w }));
+    const read = ['chain', 'joke', 'silly'].map((game, i) => ({ id: 'r' + i, kind: 'real', stage: 0, game, words: [] }));
+    const kinds = [];
+    for (let i = 0; i < 6; i++) {
+      const { item } = L.nextItem([...typed, ...read]);
+      kinds.push(typed.includes(item) ? 'T' : 'R');
+      L.record(item.id, { ...ok, pattern: null });
+    }
+    expect(['TRTRTR', 'RTRTRT']).toContain(kinds.join(''));
   });
 });
 
@@ -285,6 +365,7 @@ describe('a save from before the 10-item window', () => {
     expect(L.getStage()).toBe(6);
     expect(L.wordsMastered()).toBe(1);
     expect(L.rollingRate()).toBe(0.8);
+    expect(L.nextItem([{ id: 'n', kind: 'real', game: 'trap', answer: 'on', stage: 6 }]).item.id).toBe('n'); // no word memory yet
   });
   it('the first item never moves her, up or down: only new items do', () => {
     for (const [recent, result, n, to] of [[T(20), ok, 10, 8], [F(20), miss, 5, 5], [T(9), ok, 10, 8]]) {

@@ -1,6 +1,9 @@
 // Learner model (PLAN T3.3, BP-D): first-try tracking, mastery, spaced review, item choice, level signal, hint ladder.
 // Pure: all state goes through the injected storage ({ get(key), set(key, value) }), all time through now().
 import { israelDate, addDays } from './days.js';
+import { itemWords } from '../lib/itemwords.js';
+import { isTyped } from '../lib/typed.js';
+import { createRng } from '../play/rng.js';
 
 export const KINDS = ['real', 'nonsense', 'heart', 'meaning'];
 export const REVIEW_OFFSETS = [1, 3, 7]; // days after the item was learned (BP-D: next day, ~3 days, ~1 week)
@@ -13,17 +16,18 @@ export const WEAK_BELOW = 0.8; // a pattern under 80% first-try is weak (the 80-
 export const TAP_DOWN_RATIO = 1 / 3; // more than a third of a passage tapped -> 'down'
 // shortcut: a "passage" is any record with 3+ words; switch to an explicit kind if content needs 2-word passages.
 export const PASSAGE_MIN_WORDS = 3;
+export const REST_ITEMS = 8; // a word rests this many items before it comes back, in any game
 const REQUEUE_GAP = 2; // a re-queued item comes back after at least this many other items
 const KEY = 'learner';
 const clone = (x) => JSON.parse(JSON.stringify(x));
-const fresh = () => ({ v: 1, stage: 0, count: 0, lastId: null, items: {}, patterns: {}, recent: [], sinceMove: 0, steppedBack: false, lastPassage: null, requeue: [], levelUps: [] });
+const fresh = () => ({ v: 1, stage: 0, count: 0, lastId: null, items: {}, patterns: {}, recent: [], sinceMove: 0, steppedBack: false, served: [], lastPassage: null, requeue: [], levelUps: [] });
 const pushDay = (days, d) => (days.includes(d) ? days : [...days, d].slice(-7));
 
 /**
  * createLearner({ storage, stages, now }) -> learner. One learner per girl (pass that girl's profile storage).
  * stages: the stages array from content/stages.json (used for the stage bounds).
  */
-export function createLearner({ storage, stages, now = Date.now }) {
+export function createLearner({ storage, stages, now = Date.now, rng = Math.random }) {
   if (!storage || typeof storage.get !== 'function' || typeof storage.set !== 'function') {
     throw new TypeError('createLearner: storage must have get(key) and set(key, value)');
   }
@@ -35,6 +39,8 @@ export function createLearner({ storage, stages, now = Date.now }) {
   // only new items move her stage, so the first item after the update never does.
   state.recent = (Array.isArray(state.recent) ? state.recent : []).slice(-ROLLING);
   state.sinceMove ??= 0;
+  state.served ??= []; // [{ id, words, date }] of the last REST_ITEMS items
+  state.seed ??= Math.floor(rng() * 0x7fffffff); // her own order of new items
   let confidenceAt = -2; // state.count when nextItem last gave a confidence item
   const save = () => storage.set(KEY, clone(state));
   const today = () => israelDate(now());
@@ -53,9 +59,10 @@ export function createLearner({ storage, stages, now = Date.now }) {
     Object.values(state.items).filter((it) => it.mastered && (it.kind === 'real' || it.kind === 'heart')).length;
 
   /**
-   * record(itemId, { correct, firstTry, hintsUsed, tappedWords, totalWords, kind, pattern, stage, typed, probe })
+   * record(itemId, { correct, firstTry, hintsUsed, tappedWords, totalWords, kind, pattern, stage, typed, probe, words })
    *   -> event for history.onRecord.
    * A first-try success = correct && firstTry && no hints. Anything else is a miss for mastery and review.
+   * words: what the item is about (lib/itemwords.js), so that the same word rests before it comes back.
    * typed: she typed the answer (lib/typed.js). probe: an item of the typed challenge (engine/challenge.js), which moves
    * her stage by its own rule: it counts for everything except the level window and the last passage.
    */
@@ -129,6 +136,7 @@ export function createLearner({ storage, stages, now = Date.now }) {
     const total = r.totalWords | 0;
     if (!r.probe && total >= PASSAGE_MIN_WORDS) state.lastPassage = { itemId, tapped: Math.max(0, r.tappedWords | 0), total, date };
     state.lastId = itemId;
+    state.served = [...state.served, { id: itemId, words: r.words ?? [], date }].slice(-REST_ITEMS);
     state.count++;
     save();
     return {
@@ -183,9 +191,20 @@ export function createLearner({ storage, stages, now = Date.now }) {
   }
 
   /**
-   * nextItem(pool) -> { item, reason, advance } | null. pool: [{ id, kind, pattern?, stage? }] at her stage.
+   * Was this item, or its word (lib/itemwords.js) in any other game, one of the last REST_ITEMS items today? Yesterday's
+   * are not in the way of their review.
+   */
+  function wasRecent(x) {
+    const words = itemWords(x);
+    const date = today();
+    return state.served.some((v) => v.date === date && (v.id === x.id || v.words.some((w) => words.includes(w))));
+  }
+
+  /**
+   * nextItem(pool) -> { item, reason, advance } | null. pool: [{ id, kind, pattern?, stage?, game?, answer?, text? }].
    * Order: re-queued misses (later this session) -> confidence items when the rolling rate is under 75% ->
-   * due reviews -> weak patterns -> new items -> least recently seen. Never repeats the last item if another exists.
+   * due reviews -> weak patterns -> new items -> least recently seen. Never repeats the last item if another exists, and
+   * a word of the last REST_ITEMS items waits, in every game, while anything else fits (a re-queued miss may come back).
    */
   function nextItem(pool) {
     if (!Array.isArray(pool) || pool.length === 0) return null;
@@ -194,23 +213,46 @@ export function createLearner({ storage, stages, now = Date.now }) {
     const pick = (cands, reason) => (cands.length ? { item: cands[0], reason, advance } : null);
     const notLast = pool.length > 1 ? pool.filter((x) => x.id !== state.lastId) : pool;
     const stat = (x) => state.items[x.id];
-    const byRecency = (a, b) => (stat(a)?.lastAt ?? -1) - (stat(b)?.lastAt ?? -1);
     const rate = rolling();
 
     const queued = state.requeue.filter((q) => q.date === date && q.after <= state.count).map((q) => q.id);
     const fromQueue = notLast.filter((x) => queued.includes(x.id));
     fromQueue.sort((a, b) => queued.indexOf(a.id) - queued.indexOf(b.id));
-    let choice = pick(fromQueue, 'requeue');
+    const requeued = pick(fromQueue, 'requeue');
+    if (requeued) return requeued;
+
+    const rested = notLast.filter((x) => !wasRecent(x));
+    const cands = rested.length ? rested : notLast;
+    // items that are equal by every rule come in her own order, another one each day: not the content files' order, which
+    // has the same words in the same order for every game, and not her sister's
+    const place = new Map(cands.map((x) => [x.id, createRng(`${state.seed}:${date}:${x.id}`)()]));
+    const byOrder = (a, b) => place.get(a.id) - place.get(b.id);
+    const byRecency = (a, b) => (stat(a)?.lastAt ?? -1) - (stat(b)?.lastAt ?? -1) || (b.stage ?? 0) - (a.stage ?? 0) || byOrder(a, b);
+    // Planner 2026-12-13: new items come from the top of the pool (her own stage), not stage 0 first: a girl placed
+    // at stage 3 must not wade through 200 stage-0..2 items. Within a stage, rotate games: the game she has seen
+    // least comes next, never the same game twice in a row when another is available, and typing takes turns with
+    // reading: only what she reads counts in the level window, so a run of typed items would hold her stage still.
+    const lastGame = pool.find((x) => x.id === state.lastId)?.game;
+    const lastTyped = isTyped(pool.find((x) => x.id === state.lastId));
+    const seenOf = {};
+    for (const x of pool) if (stat(x)) seenOf[x.game] = (seenOf[x.game] ?? 0) + 1;
+    const fresh = cands.filter((x) => !stat(x)).sort((a, b) => (b.stage ?? 0) - (a.stage ?? 0)
+      || (a.game === lastGame) - (b.game === lastGame)
+      || (isTyped(a) === lastTyped) - (isTyped(b) === lastTyped)
+      || (seenOf[a.game] ?? 0) - (seenOf[b.game] ?? 0)
+      || byOrder(a, b));
+    let choice = null;
 
     // never two confidence items in a row: the easy ones from lower stages do not count in the level window, so a run of
     // them would freeze the rate and keep her at a stage that is too hard
-    if (!choice && state.recent.length >= 5 && rate < CONFIDENCE_BELOW && confidenceAt !== state.count - 1) {
-      const known = notLast.filter((x) => stat(x)?.ok > 0 || (x.pattern && isMastered(x.pattern)));
-      choice = pick(known.sort(byRecency), 'confidence');
+    if (state.recent.length >= 5 && rate < CONFIDENCE_BELOW && confidenceAt !== state.count - 1) {
+      const known = rested.filter((x) => stat(x)?.ok > 0 || (x.pattern && isMastered(x.pattern)));
+      // all of them just played (she knows only a few so far): a new one from an easier stage
+      choice = pick(known.sort(byRecency), 'confidence') ?? pick(fresh.filter((x) => x.stage < state.stage && !wasRecent(x)), 'confidence');
       if (choice) confidenceAt = state.count;
     }
     if (!choice) {
-      const due = notLast.filter((x) => stat(x)?.due && stat(x).due <= date);
+      const due = cands.filter((x) => stat(x)?.due && stat(x).due <= date);
       due.sort((a, b) => (stat(a).due < stat(b).due ? -1 : stat(a).due > stat(b).due ? 1 : byRecency(a, b)));
       choice = pick(due, 'review');
     }
@@ -219,27 +261,15 @@ export function createLearner({ storage, stages, now = Date.now }) {
       return last.length >= 2 ? last.filter(Boolean).length / last.length : null;
     };
     const weak = () => {
-      const w = notLast.filter((x) => x.pattern && !isMastered(x.pattern) && patRate(x.pattern) !== null && patRate(x.pattern) < WEAK_BELOW);
+      const w = cands.filter((x) => x.pattern && !isMastered(x.pattern) && patRate(x.pattern) !== null && patRate(x.pattern) < WEAK_BELOW);
       return w.sort((a, b) => patRate(a.pattern) - patRate(b.pattern) || byRecency(a, b));
     };
     // in the 75-80% zone, give new items before more weak-pattern work, to climb back into the 80-90% band
     const easing = rate !== null && rate < WEAK_BELOW;
     if (!choice && !easing) choice = pick(weak(), 'weak');
-    if (!choice) {
-      const fresh = notLast.filter((x) => !stat(x));
-      // Planner 2026-12-13: new items come from the top of the pool (her own stage), not stage 0 first: a girl placed
-      // at stage 3 must not wade through 200 stage-0..2 items. Within a stage, rotate games: the game she has seen
-      // least comes next, never the same game twice in a row when another is available.
-      const lastGame = pool.find((x) => x.id === state.lastId)?.game;
-      const seenOf = {};
-      for (const x of pool) if (stat(x)) seenOf[x.game] = (seenOf[x.game] ?? 0) + 1;
-      fresh.sort((a, b) => (b.stage ?? 0) - (a.stage ?? 0)
-        || (a.game === lastGame) - (b.game === lastGame)
-        || (seenOf[a.game] ?? 0) - (seenOf[b.game] ?? 0));
-      choice = pick(fresh, 'new');
-    }
+    if (!choice) choice = pick(fresh, 'new');
     if (!choice && easing) choice = pick(weak(), 'weak');
-    if (!choice) choice = pick([...notLast].sort(byRecency), 'practice');
+    if (!choice) choice = pick([...cands].sort(byRecency), 'practice');
     return choice;
   }
 
@@ -261,6 +291,7 @@ export function createLearner({ storage, stages, now = Date.now }) {
   return {
     record,
     nextItem,
+    wasRecent,
     isMastered,
     levelSignal,
     advanceIfReady,

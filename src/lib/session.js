@@ -10,6 +10,7 @@
 import { createLearner, PASSAGE_MIN_WORDS } from '../engine/learner.js';
 import { createHistory } from '../engine/history.js';
 import { onItemResult } from './rewards.js';
+import { itemWords } from './itemwords.js';
 
 export const NO_BABY_WORDS_FROM = 3; // from this stage up, "read one word, tap its picture" is too easy to be practice
 
@@ -30,8 +31,8 @@ export const isOneWordPick = (it) => it.game === 'read-pick' && wordsOf(it.text)
  * @param {{beginItem(), endItem(), canStartNewItem(): boolean}} o.timer nav.timer
  * @param {string[]} [o.games] the games of the map place she plays in (lib/places.js); default: all of PLAYABLE
  */
-export function createSession({ items, storage, stages, timer, games = null, now = Date.now }) {
-  const learner = createLearner({ storage, stages, now });
+export function createSession({ items, storage, stages, timer, games = null, now = Date.now, rng = Math.random }) {
+  const learner = createLearner({ storage, stages, now, rng });
   const history = createHistory({ storage, now });
   const byId = new Map(items.map((it) => [it.id, it]));
   let drop = 0; // 'down' signals this session: each lowers the stage cap by one (never below 0)
@@ -47,11 +48,11 @@ export function createSession({ items, storage, stages, timer, games = null, now
     const grown = c < NO_BABY_WORDS_FROM ? open : open.filter((it) => !isOneWordPick(it) || learner.isDue(it.id));
     const all = grown.length ? grown : open;
     if (!games) return all;
-    // a place plays its own games while they still hold something new at her stage; after that every game joins in, so
-    // a place never falls back to the easy items of lower stages
+    // a place plays its own games while they still hold something new at her stage whose word has rested
+    // (learner.wasRecent); after that every game joins in, so a place never falls back to the easy items of lower stages
     const seen = storage.get('learner')?.items ?? {};
     const here = all.filter((it) => games.includes(it.game));
-    return here.some((it) => it.stage === c && !seen[it.id]) ? here : all;
+    return here.some((it) => it.stage === c && !seen[it.id] && !learner.wasRecent(it)) ? here : all;
   };
 
   const real = new Set();
@@ -80,7 +81,7 @@ export function createSession({ items, storage, stages, timer, games = null, now
   }
 
   function finish(item, result) {
-    const evt = learner.record(item.id, { ...result, kind: item.kind, pattern: item.pattern, stage: item.stage });
+    const evt = learner.record(item.id, { ...result, kind: item.kind, pattern: item.pattern, stage: item.stage, words: itemWords(item) });
     // sparkles: only a newly mastered item pays (lib/rewards.js); never a tap, a try or the clock
     const { sparkles } = onItemResult(storage, evt);
     // the passage she just read had more than a third of its words tapped: quietly ease the rest of the session

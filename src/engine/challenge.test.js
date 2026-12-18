@@ -69,6 +69,12 @@ describe('the steps', () => {
     expect(pickStep({ items: few, stage: 5, stats })[0].id).toBe(again[0].id); // the one new item first
   });
 
+  it('the two typed items are about two words', () => {
+    const bank = [['a', 'hear-pick', 'frog'], ['b', 'scramble', 'frog'], ['c', 'riddle', 'a map']].map(([id, game, answer]) => ({ id, game, answer, stage: 1, kind: 'real' }));
+    const order = [0.1, 0.2, 0.3];
+    expect(pickStep({ items: bank, stage: 1, rng: () => order.shift() }).map((it) => it.id)).toEqual(['a', 'c']);
+  });
+
   it('a typed item passes by the second try, a reading item on the first only', () => {
     const [typed, reading] = pickStep({ items, stage: 4 });
     expect([right, second, model].map((r) => itemPasses(typed, r(typed)))).toEqual([true, true, false]);

@@ -18,6 +18,7 @@ import { createLearner } from './learner.js';
 import { createHistory } from './history.js';
 import { onItemResult } from '../lib/rewards.js';
 import { isTyped } from '../lib/typed.js';
+import { itemWords } from '../lib/itemwords.js';
 
 export const CHALLENGE_KEY = 'challenge'; // { v: 1, state: 'waiting' | 'done' }; 'waiting' is set by store.js migration 3
 export const TYPED_ITEMS = 2;
@@ -34,7 +35,7 @@ export const challengeWaiting = (storage) =>
 
 /**
  * The 4 items of one step, typed and reading in turn. stats: her learner items ({ id: { lastAt } }). Items she has not
- * seen come first; seen ones only fill a gap. Typed: two different games when there are two. Reading: passages with
+ * seen come first; seen ones only fill a gap. Typed: two different games and words when there are two. Reading: passages with
  * questions first, then the longest texts; never a single word.
  */
 export function pickStep({ items, stage, stats = {}, rng = Math.random }) {
@@ -43,7 +44,8 @@ export function pickStep({ items, stage, stats = {}, rng = Math.random }) {
   const typed = here.filter(isTyped).map((it) => ({ it, r: rng() })).sort((a, b) => lastAt(a.it) - lastAt(b.it) || a.r - b.r).map((x) => x.it);
   const one = typed[0];
   const unseen = typed.filter((it) => lastAt(it) < 0);
-  const two = unseen.find((it) => it !== one && it.game !== one?.game) ?? typed[1];
+  const sameWord = (it) => itemWords(it).some((w) => itemWords(one).includes(w));
+  const two = unseen.find((it) => it !== one && it.game !== one.game && !sameWord(it)) ?? typed[1];
   const reading = here.filter((it) => it.game === 'read-pick' && words(it) > 1)
     .sort((a, b) => lastAt(a) - lastAt(b) || !!b.questions - !!a.questions || words(b) - words(a))
     .slice(0, READING_ITEMS);
@@ -105,7 +107,7 @@ export function createChallengeRun({ items, storage, stages, timer, now = Date.n
     if (!current) return null;
     const item = current;
     current = null;
-    const evt = learner.record(item.id, { ...result, kind: item.kind, pattern: item.pattern, stage: item.stage, probe: true });
+    const evt = learner.record(item.id, { ...result, kind: item.kind, pattern: item.pattern, stage: item.stage, words: itemWords(item), probe: true });
     passes.push({ typed: isTyped(item), ok: itemPasses(item, result) });
     if (!queue.length) closeStep();
     history.onRecord({ ...evt, stage: learner.getStage() });

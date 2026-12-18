@@ -193,6 +193,17 @@ describe('session level-up', () => {
   });
 });
 
+describe('a place and the words that rest', () => {
+  it('the other games join in while the place has only words she just played', () => {
+    const bank = [['a', 'hear-pick', 'frog'], ['b', 'scramble', 'frog'], ['c', 'riddle', 'a map']].map(([id, game, answer]) => ({ id, game, answer, stage: 1, kind: 'real' }));
+    const s = createSession({ items: bank, storage: memStorage(), stages, timer: fakeTimer(), now: () => NOON, games: ['hear-pick', 'scramble'] });
+    s.startAt(1);
+    expect(s.pool().map((it) => it.id)).toEqual(['a', 'b']);
+    s.finish(bank[0], easy);
+    expect(s.next().item.id).toBe('c');
+  });
+});
+
 describe('one-word picture picks', () => {
   const pick = (id, stage, text) => ({ id, stage, zone: stage, text, kind: 'real', game: 'read-pick' });
   const ids = (s) => s.pool().map((it) => it.id);

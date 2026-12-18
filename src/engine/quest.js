@@ -31,6 +31,7 @@ import { createLearner } from './learner.js';
 import { createHistory } from './history.js';
 import * as defaultRewards from '../lib/rewards.js';
 import { questRows } from '../lib/places.js';
+import { itemWords } from '../lib/itemwords.js';
 
 export const RUN_KEY = (id) => `quest-run:${id}`;
 /** The escape-room kit (docs/escape-quests.md): reading is the way forward through a room. */
@@ -190,6 +191,7 @@ export function createQuestRun({ quest, items, storage, stages, now = Date.now, 
         correct: !!r.correct, firstTry: !!r.firstTry, hintsUsed: r.hintsUsed | 0, typed: !!r.typed,
         tappedWords: r.tappedWords | 0, totalWords: r.totalWords | 0, kind: c.item.kind ?? 'real', pattern: c.item.pattern,
         stage: c.item.stage ?? quest.stage, // an easy story from a lower stage must not move her up (learner.record)
+        words: itemWords(c.item),
       });
       paid = Number(rewards.onItemResult(storage, evt)?.sparkles) || 0;
       // between decisions: she may have earned the next stage (90%+ over 10 items; learner.js)
