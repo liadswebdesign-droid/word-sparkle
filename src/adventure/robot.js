@@ -32,9 +32,15 @@ export function settle(w, input) {
   for (let k = 0; k < 120 && (w.me.carry || !w.me.ground); k++) play(w, { dir: k < 30 ? 0 : 1, hold: 0, ms: 100 }, input); // a mushroom throws her up again and again until she steers
 }
 
+function movesTo(s) {
+  const moves = [];
+  for (let x = s; x.from; x = x.from) moves.unshift(x.move);
+  return moves;
+}
+
 /**
  * Finds a way to goal(w, event) from here. towards(w): bigger is better (default: to the right).
- * Returns { w, ms } at the goal, or null when no way was found within `tries` moves.
+ * Returns { w, ms, moves } at the goal, or null when no way was found within `tries` moves.
  */
 export function findWay(from, goal, { towards = (w) => w.me.x, tries = 60000 } = {}) {
   const start = { w: cloneWorld(from), input: { left: false, right: false, jump: false, presses: from.me.pressed }, ms: 0 };
@@ -66,8 +72,8 @@ export function findWay(from, goal, { towards = (w) => w.me.x, tries = 60000 } =
       const w = cloneWorld(s.w);
       const input = { ...s.input };
       const e = play(w, move, input);
-      const next = { w, input, ms: s.ms + move.ms };
-      if (goal(w, e)) return next;
+      const next = { w, input, ms: s.ms + move.ms, move, from: s };
+      if (goal(w, e)) return { ...next, moves: movesTo(next) };
       if (e || w.me.carry) continue;
       put(next);
     }

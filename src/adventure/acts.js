@@ -4,8 +4,8 @@
 //
 //   act(id, word)     one motion for each need, and something extra for a few words; resolves when she may walk on
 //   silly(word)       a wrong idea comes to say hello; sillyMoves() of them, by the word
+//   fizzle()          a word nobody knows: a puff at her fingertips
 //   solve(id)         a puzzle's door opens
-//   home()            the party at the end
 import { play } from '../lib/sfx.js';
 import { takeOff } from './world.js';
 import { thingArt, windUrl } from './art.js';
@@ -42,7 +42,7 @@ export function createActs({ w, view, root, els, words, spotOf, reduced, faceFor
       view.dust(w.me.x + 150, w.me.y - 60, 6);
       return pause(350);
     },
-    sun: (id) => go(thing(id), [{ transform: 'translateY(260px) rotate(-120deg)' }, { transform: 'none' }], 1300), // it really rises
+    sun: (id) => go(thing(id), [{ transform: 'none' }, { transform: 'translateY(260px) rotate(-120deg)', offset: 0.3 }, { transform: 'none' }], 1700, { easing: 'ease-in-out' }), // it sets and rises
     giraffe: (id) => go(thing(id), [{ transform: 'none' }, { transform: 'scale(1, 1.35)' }, { transform: 'none' }], 800, { easing: SQUISH }),
     pizza: (id) => go(thing(id), [{ transform: 'none' }, { transform: 'translateY(-210px) rotate(540deg)' }, { transform: 'rotate(1080deg)' }], 1100, { easing: 'ease-in-out' }), // tossed up high
     hammer: (id) => { play('adv-boing'); return go(thing(id), [{ transform: 'none' }, { transform: 'rotate(-40deg)' }, { transform: 'rotate(20deg)' }, { transform: 'none' }], 500); },
@@ -64,12 +64,12 @@ export function createActs({ w, view, root, els, words, spotOf, reduced, faceFor
       const el = thing(id);
       const sleepy = $('[data-sleepy]');
       const happy = $('[data-happy]');
-      await go(el, [{ transform: 'none' }, { transform: move(70, -150, 'rotate(20deg)') }, { transform: move(146, -96) }], 620, { fill: 'forwards', easing: 'ease-in-out' });
+      await go(el, [{ transform: 'none' }, { transform: move(70, -150, 'rotate(20deg)') }, { transform: move(146, -58) }], 620, { fill: 'forwards', easing: 'ease-in-out' });
       for (const k of [0.78, 0.52, 0.2]) { // three big bites
         play('adv-chomp');
-        view.burst(w.level.jobs[id].x + 76, w.level.jobs[id].y - 110, 3, 'crumb');
+        view.burst(w.level.jobs[id].x + 76, w.level.jobs[id].y - 80, 3, 'crumb');
         go(sleepy, [{ transform: 'none' }, { transform: 'scale(1.04, 0.94)' }, { transform: 'none' }], 260);
-        await go(el, [{ transform: move(146, -96, `scale(${k})`) }, { transform: move(146, -96, `scale(${k})`) }], 320, { fill: 'forwards' });
+        await go(el, [{ transform: move(146, -58, `scale(${k})`) }, { transform: move(146, -58, `scale(${k})`) }], 320, { fill: 'forwards' });
       }
       $('[data-bear]')?.classList.add('is-fed'); // he rolls out of the way, behind the path
       faceFor('giggle', 1600);
@@ -80,7 +80,7 @@ export function createActs({ w, view, root, els, words, spotOf, reduced, faceFor
     },
     async light(id) {
       const dark = $('[data-dark]');
-      await go(thing(id), [{ transform: move(-110, 150) }, { transform: 'none' }], 800);
+      await go(thing(id), [{ transform: 'none' }, { transform: move(-60, 70, 'scale(0.9)') }, { transform: 'none' }], 800, { easing: 'ease-in-out' });
       play('burst');
       view.burst(w.level.jobs[id].x + 40, w.level.jobs[id].y - 270, 10);
       faceFor('wow', 1500);
@@ -100,7 +100,7 @@ export function createActs({ w, view, root, els, words, spotOf, reduced, faceFor
       await go(el, [{ transform: move(0, -70) }, { transform: 'none' }], 240, { easing: 'ease-in' });
     },
     async warm(id) {
-      await toWind(id, [[190, -190], [250, -250]]);
+      await toWind(id, [[170, -190], [236, -58]]);
       mood(id, 'happy');
       hearts(id);
       play('adv-giggle');
@@ -122,11 +122,12 @@ export function createActs({ w, view, root, els, words, spotOf, reduced, faceFor
       await windLeaves(id);
     },
     async sleep(id) {
-      await toWind(id, [[150, -200], [220, -90]]);
+      await go(thing(id), [{ transform: 'none' }, { transform: 'rotate(-5deg)' }, { transform: 'rotate(5deg)' }, { transform: 'none' }], 600);
+      play('adv-yawn');
+      await go($(`[data-wind="${id}"] .adv-wind-in`), [{ transform: 'none' }, { transform: 'scale(1.1, 1.08)' }, { transform: 'none' }], 1100, { easing: 'ease-in-out' }); // one last, huge yawn
       mood(id, 'asleep');
       $(`[data-wind="${id}"]`)?.classList.add('is-asleep');
-      play('adv-yawn');
-      await go($(`[data-wind="${id}"] .adv-wind-in`), [{ transform: 'none' }, { transform: 'translateY(70px) scale(1.04, 0.94)' }, { transform: 'translateY(62px)' }], 1300, { fill: 'forwards', easing: 'ease-in-out' });
+      await go($(`[data-wind="${id}"]`), [{ transform: 'none' }, { transform: 'translateY(94px) scale(1.04, 0.94)' }, { transform: 'translateY(84px)' }], 1300, { fill: 'forwards', easing: 'ease-in-out' });
     },
     async fly() {
       play('adv-whoosh');
@@ -141,7 +142,7 @@ export function createActs({ w, view, root, els, words, spotOf, reduced, faceFor
     play('adv-whoosh');
     const el = thing(id);
     await go(el, [{ transform: 'none' }, { transform: move(x1, y1, 'rotate(-14deg) scale(1.25)') }, { transform: move(x2, y2) }], 900, { fill: 'forwards', easing: 'ease-in-out' });
-    if (id !== 'k-tired') setTimeout(() => el?.getAnimations().forEach((a) => a.cancel()), 1600); // it stays on the ground after
+    setTimeout(() => el?.getAnimations().forEach((a) => a.cancel()), 1600); // it stays on the ground after
   }
   function mood(id, m) {
     const img = $(`[data-wind="${id}"] [data-face]`);
@@ -231,5 +232,11 @@ export function createActs({ w, view, root, els, words, spotOf, reduced, faceFor
     w.hold = false;
   }
 
-  return { act, silly, solve, stop() { live = false; } };
+  function fizzle() {
+    play('adv-puff');
+    faceFor('oops', 900);
+    view.dust(w.me.x + 74, w.me.y - 120, 5);
+  }
+
+  return { act, silly, solve, fizzle, stop() { live = false; } };
 }

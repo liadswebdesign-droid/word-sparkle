@@ -15,6 +15,7 @@ const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
 const REST = 430; // her feet are never higher on the screen than this, so there is room above her
 const PET_BACK = 118; // how far behind her the pet runs
 const PATH_STEP = 7;
+const ASIDE = 0.13; // with the keys open she stands left of the middle: what is in her way, and the ideas, are beside her
 
 export function createView({ world: w, els, input, tiles, reduced = false, onEvent }) {
   const cam = { x: 0, y: 0, look: 0, w: 1280, set: false };
@@ -130,7 +131,7 @@ export function createView({ world: w, els, input, tiles, reduced = false, onEve
 
   function camera(dt, x, y) {
     const { me } = w;
-    const wantLook = lifted !== null ? cam.w * 0.02 : me.face * cam.w * 0.07 + me.vx * 0.12;
+    const wantLook = lifted !== null ? cam.w * ASIDE : me.face * cam.w * 0.07 + me.vx * 0.12;
     cam.look += (wantLook - cam.look) * ease(lifted !== null ? 4 : 2.4, dt);
     const tx = clamp(x - cam.w * (w.mode === 'fly' ? 0.34 : 0.45) + cam.look, -300, Math.max(0, right - cam.w));
     const ty = lifted !== null ? y - lifted : w.mode === 'fly' ? 0 : Math.min(0, y - REST);

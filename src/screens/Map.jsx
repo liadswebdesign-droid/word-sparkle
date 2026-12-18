@@ -2,7 +2,8 @@
 // one shows its Play button (practice in that place, at her own stage: screen 'play' with { zone }) and its stories
 // (title read in Andika, a green check when done; tapping one starts it: screen 'quest'). Stories wait until the
 // place's zone is at or below her stage (lib/places.js); until then the place tells a short narrated clue. A place with
-// a story she has not finished wears a NEW twinkle badge. Back returns to the Hub.
+// a story she has not finished wears a NEW twinkle badge. In the sky sits the castle of the adventure (screen
+// 'adventure'): one tap and she is on her way; it is NEW until she has finished it. Back returns to the Hub.
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import content from '../gen/content.json';
 import stagesData from '../../content/stages.json';
@@ -12,6 +13,9 @@ import { say, unlockAudio } from '../lib/audio.js';
 import { createLearner } from '../engine/learner.js';
 import { readRuns, writeQuestList } from '../engine/quest.js';
 import { placeStates } from '../lib/places.js';
+import { bandOf } from '../adventure/bands.js';
+import { isFinished } from '../adventure/run.js';
+import { pieceUrl } from '../adventure/art.js';
 import { RoundButton } from '../components/RoundButton.jsx';
 import { Icon, Twinkle } from '../components/Icon.jsx';
 import { ReadingText } from '../components/reading/ReadingText.jsx';
@@ -21,6 +25,7 @@ import '../styles/map.css';
 export const meta = { id: 'map', needsProfile: true, timed: true, safeForUpdate: true };
 
 const BASE = import.meta.env.BASE_URL;
+const CASTLE = { name: 'Cloud Castle', clue: 'Something is sparkling way up in the clouds…' };
 const STAGE_NAMES = stagesData.stages.map((s) => s.name);
 
 export default function TownMap({ items = content.items }) {
@@ -43,6 +48,13 @@ export default function TownMap({ items = content.items }) {
     setOpenZone(p.zone);
     say(`${p.name}! ${p.stories ? 'Pick a story.' : p.clue}`);
   };
+  const open = bandOf(stage) !== null; // its texts begin at the first band; until then the castle tells its clue
+  const castleNew = open && !isFinished(store);
+  const tapCastle = () => {
+    unlockAudio();
+    if (open) nav.navigate('adventure');
+    else say(`${CASTLE.name}! ${CASTLE.clue}`);
+  };
   const place = places.find((p) => p.zone === openZone);
 
   return (
@@ -63,6 +75,12 @@ export default function TownMap({ items = content.items }) {
             {p.isNew && <span class="map-new" aria-hidden="true"><b>NEW</b><Twinkle size={26} /></span>}
           </div>
         ))}
+        <div class={`map-castle ${castleNew ? 'is-new' : ''}`}>
+          <img src={pieceUrl('mapCastle')} alt="" draggable={false} />
+          <button type="button" class="map-spot" onClick={tapCastle} aria-label={`${CASTLE.name}${castleNew ? ', new' : ''}`} />
+          <span class="map-label" aria-hidden="true">{CASTLE.name}</span>
+          {castleNew && <span class="map-new" aria-hidden="true"><b>NEW</b><Twinkle size={26} /></span>}
+        </div>
       </div>
       {place && (
         <QuestList place={place} onClose={() => setOpenZone(null)}

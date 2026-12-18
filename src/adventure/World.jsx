@@ -1,8 +1,8 @@
 // One scene of the adventure on the page: the sky, the ground, everything on it, her and her pet. The elements are made
 // once; view.js moves them. What she typed joins them (`made`), and stays.
 //
-//   <World scene={scene} done={[...]} made={{ spot: word }} at={x} words recipe input api={ref} onEvent reduced />
-//   api.current = { w (world.js), view, make(spotId, word), silly(word), solve(spotId), flyOn(word) }   (acts.js)
+//   <World scene={scene} done={[...]} made={{ spot: word }} start={x} face flying before words recipe input api={ref} onEvent reduced />
+//   api.current = { w (world.js), view, place(spotId, word), act(spotId, word), silly(word), solve(spotId) }   (acts.js)
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { createWorld, openSpot } from './world.js';
 import { createView, setters } from './view.js';
@@ -13,7 +13,8 @@ import { SCENE_LOOK, artUrl, farUrl, fillUrl, nearUrl, petUrl, pieceUrl, platUrl
 export const WORLD_H = 800;
 const DEPTH = 760; // how far the ground goes down: the camera looks under it when the letter keys are open
 const WIND_MOOD = { 'k-cold': 'cold', 'k-bored': 'bored', 'k-tired': 'tired' };
-const PUZZLE_DOOR = { 'c-code': 'crystaldoor' };
+const NAP = 84; // how far it sinks when it falls asleep (acts.js)
+const DOOR_OF = { gate: 'k-gate', crystaldoor: 'c-code' };
 const LOGS = ['log', 'logs', 'tree', 'trunk', 'branch', 'wood', 'stick', 'pole'];
 
 const at = (x, y) => ({ transform: `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)` });
@@ -47,17 +48,19 @@ function Part({ p, word, entry }) {
   return <span class="adv-part" style={{ left: `${-w / 2}px`, top: `${-seat * h}px` }}><Pic art={art} size={w} /></span>;
 }
 
-export function World({ scene, done, made, start, flying, before, words, recipe, input, api, onEvent, reduced }) {
+export function World({ scene, done, made, start, face: look0 = 1, flying, before, words, recipe, input, api, onEvent, reduced }) {
   const { level } = scene;
   const [things, setThings] = useState(() => Object.fromEntries(Object.entries(made).filter(([id]) => scene.spots.some((s) => s.id === id))));
   const [face, setFace] = useState('happy');
   const [size, setSize] = useState(() => [window.innerWidth, window.innerHeight]);
   const w = useMemo(() => {
     const needsOf = (id) => scene.spots.find((s) => s.id === id)?.needs;
-    return createWorld(level, {
+    const made0 = createWorld(level, {
       spots: scene.spots, done, at: start, flying, before,
       made: Object.fromEntries(Object.entries(things).map(([id, word]) => [id, { w: word, needs: needsOf(id) }])),
     });
+    made0.me.face = look0;
+    return made0;
   }, []);
   const els = useRef({ actors: [], stars: [], bounce: [], clouds: [], puffs: [], bits: [], plats: [], parts: {} }).current;
   const root = useRef(null);
@@ -104,7 +107,7 @@ export function World({ scene, done, made, start, flying, before, words, recipe,
       /** Puts the thing in the world (not free to use yet) and waits until it is on the page. */
       place: (id, word) => new Promise((r) => {
         placed.current = r;
-        if (spotOf(id).needs !== 'fly') openSpot(w, id, { w: word, needs: spotOf(id).needs });
+        openSpot(w, id, spotOf(id).needs === 'fly' ? undefined : { w: word, needs: spotOf(id).needs });
         w.hold = true;
         setThings((t) => ({ ...t, [id]: word }));
       }),
@@ -149,8 +152,8 @@ export function World({ scene, done, made, start, flying, before, words, recipe,
   }, [recipe, face, flyWord]);
 
   const look = SCENE_LOOK[scene.id];
-  const ground = useMemo(() => <Ground scene={scene} els={els} list={list} />, []);
-  const isDone = (id) => w.spots.find((s) => s.id === id)?.done;
+  const ground = useMemo(() => <Ground scene={scene} els={els} list={list} done={done} />, []);
+  const was = useMemo(() => new Set(done), []); // finished before she came: a spot she solves now is the acts' to show
   const tile = (n) => Math.ceil((width + n) / n) * n;
 
   return (
@@ -160,7 +163,7 @@ export function World({ scene, done, made, start, flying, before, words, recipe,
         <div ref={set('near')} class="adv-near" style={{ width: `${tile(look.near)}px`, backgroundImage: `url("${nearUrl(scene.id)}")`, backgroundSize: `${look.near}px 800px` }} />
         <div class="adv-mist" />
         <div ref={set('cam')} class="adv-cam">
-          {scene.spots.map((s) => WIND_MOOD[s.id] && (!isDone(s.id) || s.id === 'k-tired') && <Wind key={s.id} id={s.id} job={level.jobs[s.id]} mood={isDone(s.id) ? 'asleep' : WIND_MOOD[s.id]} />)}
+          {scene.spots.map((s) => WIND_MOOD[s.id] && (!was.has(s.id) || s.id === 'k-tired') && <Wind key={s.id} id={s.id} job={level.jobs[s.id]} mood={was.has(s.id) ? 'asleep' : WIND_MOOD[s.id]} />)}
           {ground}
           {Object.entries(things).map(([id, word]) => <Made key={id} id={id} word={word} entry={words[word]} thing={w.things[id]} job={level.jobs?.[id]} needs={spotOf(id)?.needs} els={els} />)}
           <div class="adv-visit" data-visit />
@@ -170,14 +173,14 @@ export function World({ scene, done, made, start, flying, before, words, recipe,
           {Array.from({ length: 14 }, (_, i) => <i key={i} ref={list('puffs', i)} class="adv-dust" />)}
           {Array.from({ length: 14 }, (_, i) => <i key={i} ref={list('bits', i)} class="adv-bit" />)}
         </div>
-        {level.dark && !isDone(level.dark) && <div ref={set('dark')} class="adv-dark" data-dark><i /></div>}
+        {level.dark && !was.has(level.dark) && <div ref={set('dark')} class="adv-dark" data-dark><i /></div>}
       </div>
     </div>
   );
 }
 
 const Wind = ({ id, job, mood }) => (
-  <div class={`adv-wind is-${mood}`} data-wind={id} style={{ left: `${job.x - 120}px`, top: `${job.y - 400}px` }}>
+  <div class={`adv-wind is-${mood}`} data-wind={id} style={{ left: `${job.x - 120}px`, top: `${job.y - 400 + (mood === 'asleep' ? NAP : 0)}px` }}>
     <div class="adv-wind-in">
       <img src={windUrl(mood)} data-face alt="" width="420" height="300" draggable={false} />
       {mood !== 'asleep' && <span class="adv-gusts"><i /><i /><i /></span>}
@@ -198,9 +201,9 @@ function Made({ id, word, entry, thing, job, needs, els }) {
   }
   if (needs === 'fly' || !job) return null;
   const art = thingArt(word, entry);
-  const size = needs === 'eat' ? 104 : needs === 'light' ? 150 : 128;
+  const size = needs === 'eat' ? 104 : needs === 'light' ? 150 : needs === 'sleep' ? 190 : 128;
   const h = art.src ? (size * art.h) / art.w : size;
-  const place = { eat: [-70, 0], light: [40, -210], open: [-150, 0], warm: [-150, 0], play: [-150, 0], sleep: [-150, 0] }[needs] ?? [0, 0];
+  const place = { eat: [-70, 0], light: [40, -210], open: [-150, 0], warm: [-150, 0], play: [-150, 0], sleep: [86, 0] }[needs] ?? [0, 0];
   return (
     <div data-made={id} class="adv-made" style={at(job.x + place[0], job.y + place[1])}>
       <div class="adv-made-in"><span class={`adv-part ${needs === 'light' ? 'is-lit' : ''}`} style={{ left: `${-size / 2}px`, top: `${-h + 6}px` }}><Pic art={art} size={size} /></span></div>
@@ -209,15 +212,15 @@ function Made({ id, word, entry, thing, job, needs, els }) {
 }
 
 /** Everything of the level that is there from the start. */
-function Ground({ scene, els, list }) {
+function Ground({ scene, els, list, done }) {
   const { level } = scene;
   const top = topUrl(scene.id);
   const fill = fillUrl(scene.id);
   const own = topPainted(scene.id);
   return (
     <>
-      {(level.deco ?? []).map(([x, y, what], i) => <Deco key={`d${i}`} x={x} y={y} what={what} />)}
-      {level.jobs?.['w-bear'] && <Bear job={level.jobs['w-bear']} />}
+      {(level.deco ?? []).map(([x, y, what], i) => <Deco key={`d${i}`} x={x} y={y} what={what} open={done.includes(DOOR_OF[what])} />)}
+      {level.jobs?.['w-bear'] && <Bear job={level.jobs['w-bear']} fed={done.includes('w-bear')} />}
       {(level.plats ?? []).map(([x, y, wide, look], i) => <img key={`p${i}`} ref={list('plats', i)} class="adv-plat" src={platUrl(look ?? 'wood', wide)} alt="" width={wide} height="52" style={at(x, y - 3)} draggable={false} />)}
       {(level.movers ?? []).map((m, k) => {
         const i = (level.plats?.length ?? 0) + k;
@@ -248,17 +251,17 @@ function Ground({ scene, els, list }) {
   );
 }
 
-const Bear = ({ job }) => (
-  <div class="adv-bear" data-bear style={{ left: `${job.x - 40}px`, top: `${job.y - 236}px` }}>
+const Bear = ({ job, fed }) => (
+  <div class={`adv-bear ${fed ? 'is-fed' : ''}`} data-bear style={{ left: `${job.x - 40}px`, top: `${job.y - 236}px` }}>
     <img src={pieceUrl('bear')} data-sleepy alt="" width="360" height="250" draggable={false} />
     <img src={pieceUrl('bear-happy')} data-happy alt="" width="360" height="250" draggable={false} />
   </div>
 );
 
-function Deco({ x, y, what }) {
+function Deco({ x, y, what, open }) {
   if (what === 'gate' || what === 'crystaldoor') {
     return (
-      <div class={`adv-gate is-${what}`} data-gate={what} style={{ left: `${x - 150}px`, top: `${y - 426}px` }}>
+      <div class={`adv-gate is-${what} ${open ? 'is-open' : ''}`} data-gate={what} style={{ left: `${x - 150}px`, top: `${y - 426}px` }}>
         <span class="adv-gate-hole"><img src={pieceUrl('gate')} data-door alt="" width="170" height="330" draggable={false} /></span>
         <img src={pieceUrl('arch')} alt="" width="300" height="430" draggable={false} />
       </div>
@@ -270,4 +273,15 @@ function Deco({ x, y, what }) {
   if (!pic?.[0]) return null;
   return <img class="adv-deco" data-deco={what} src={pic[0]} alt="" width={pic[1]} height={pic[2]} style={{ left: `${x - pic[1] / 2}px`, top: `${y - pic[2] + 10}px` }} draggable={false} />;
 }
-export { PUZZLE_DOOR };
+
+/** Every picture a scene shows, to load before it starts (art.js readyArt). */
+export function sceneArt({ scene, made, words, recipe }) {
+  const { level } = scene;
+  const plats = [...(level.plats ?? []).map(([, , w, look]) => platUrl(look ?? 'wood', w)), ...(level.movers ?? []).map((m) => platUrl(m.look ?? 'leaf', m.w)), ...(level.swings ?? []).map((m) => platUrl(m.look ?? 'swing', m.w))];
+  return [...new Set([
+    farUrl(scene.id), nearUrl(scene.id), topUrl(scene.id), fillUrl(scene.id), petUrl(recipe?.pet), ...plats, pieceUrl('star'), pieceUrl('cloudlet'), pieceUrl(scene.id === 'castle' ? 'drum' : 'mushroom'),
+    ...(level.water?.length ? [pieceUrl('water')] : []), ...(level.clouds?.length ? [pieceUrl('puff-soft'), pieceUrl('puff-storm')] : []), ...(level.swings?.length ? [pieceUrl(`hook-${scene.id}`)] : []),
+    ...scene.spots.flatMap((s) => (WIND_MOOD[s.id] ? [windUrl(WIND_MOOD[s.id]), windUrl('happy'), windUrl('asleep')] : s.id === 'w-bear' ? [pieceUrl('bear'), pieceUrl('bear-happy')] : s.id === 'k-gate' || s.id === 'c-code' ? [pieceUrl('gate'), pieceUrl('arch')] : [])),
+    ...Object.values(made).map((w) => words[w] && thingArt(w, words[w]).src),
+  ])].filter(Boolean);
+}

@@ -8,8 +8,8 @@
 //   run.finish(spotId, { result?, word? })  -> { paid, levelUp, done, reward }: a spot is finished (once)
 //   run.isComplete()       every spot is done; run.replay() starts the chapter again (it stays finished)
 //
-// Saved under `adventure-run:<chapter id>` in her profile: { v: 1, scene, spot, made: { spotId: word }, finished }, where
-// spot = the last finished one. Nothing she typed is kept but the spell-book word it became.
+// Saved under `adventure-run:<chapter id>` in her profile: { v: 1, scene, spot, made: { spotId: word }, finished, plays },
+// where spot = the last finished one and plays = how often she began it again (the puzzles pick their variant by it). Nothing she typed is kept but the spell-book word it became.
 import { createLearner } from '../engine/learner.js';
 import { createHistory } from '../engine/history.js';
 import * as defaultRewards from '../lib/rewards.js';
@@ -26,13 +26,14 @@ const spotsOf = (chapter) => chapter.scenes.flatMap((s) => s.spots.map((p) => ({
 
 /** Any stored value -> a valid run: an unknown scene, spot or word is dropped, never a crash. */
 export function readRun(storage, chapter, words) {
-  const fresh = { v: 1, scene: chapter.scenes[0].id, spot: null, made: {}, finished: false };
+  const fresh = { v: 1, scene: chapter.scenes[0].id, spot: null, made: {}, finished: false, plays: 0 };
   const s = storage.get(RUN_KEY(chapter.id), null);
   if (!s || typeof s !== 'object' || s.v !== 1) return fresh;
   const finished = s.finished === true;
+  const plays = Number.isInteger(s.plays) && s.plays > 0 ? s.plays : 0;
   const spots = spotsOf(chapter);
   const at = spots.findIndex((p) => p.id === s.spot);
-  if (at < 0) return { ...fresh, finished };
+  if (at < 0) return { ...fresh, finished, plays };
   const sceneNo = (id) => chapter.scenes.findIndex((x) => x.id === id);
   // she can stand in a later scene than her last spot's, when she walked on; never in one that is closed to her
   const open = at + 1 < spots.length ? sceneNo(spots[at + 1].scene) : sceneNo(spots[at].scene);
@@ -45,7 +46,7 @@ export function readRun(storage, chapter, words) {
     // a word that left the spell book must not leave her at a river without a bridge
     made[p.id] = works(w) ? w : (Object.values(p.ideas).flat().find(works) ?? Object.keys(words).find(works));
   }
-  return { v: 1, scene: chapter.scenes[scene].id, spot: spots[at].id, made, finished };
+  return { v: 1, scene: chapter.scenes[scene].id, spot: spots[at].id, made, finished, plays };
 }
 
 export function createAdventureRun({ chapter, storage, stages, words, now = Date.now, rewards = defaultRewards }) {
@@ -100,9 +101,10 @@ export function createAdventureRun({ chapter, storage, stages, words, now = Date
       save();
     },
     isFinished: () => state.finished,
+    plays: () => state.plays,
     hint: (item, attempt) => learner.hintLadder(item, attempt),
     replay() {
-      state = { ...state, scene: chapter.scenes[0].id, spot: null, made: {} };
+      state = { ...state, scene: chapter.scenes[0].id, spot: null, made: {}, plays: state.plays + 1 };
       save();
     },
   };

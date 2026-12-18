@@ -13,6 +13,7 @@
 //   sister who is home lights up at the top (tap her face, then the door, to knock); a knock on her own door rings the
 //   doorbell; a sister she let in walks her room with her (a wave button sees her out); wrapped gifts from her sister
 //   wait on the floor; her room is published for a visiting sister whenever it is saved.
+//   T5B.4 adventure: while its chapter is new to her, a paper plane lands under the top buttons; a tap starts it.
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { useNav } from '../lib/nav.js';
 import { profileStore } from '../lib/store.js';
@@ -30,6 +31,7 @@ import { SpellBook } from '../components/rewards/SpellBook.jsx';
 import { Stage } from '../components/room/Stage.jsx';
 import { Drawer } from '../components/room/Drawer.jsx';
 import { useRoom } from '../components/room/useRoom.js';
+import { PaperPlane, planeWaits } from '../components/room/PaperPlane.jsx';
 import { GiftReveal } from '../components/rewards/GiftReveal.jsx';
 import { Doorbell, Knocking, PlayInvite, SisterBadges } from '../components/family/Family.jsx';
 import { family, useFamily } from '../lib/family.js';
@@ -100,6 +102,7 @@ export default function Hub() {
     say('Coming soon!');
     setTimeout(() => setSoon((s) => (s === screenId ? null : s)), 2200);
   };
+  const plane = useMemo(() => nav.hasScreen('adventure') && planeWaits(profileStore(id)), [id]);
   const finish = () => {
     r.deselect();
     setDecorating(false);
@@ -141,6 +144,7 @@ export default function Hub() {
           <RoundButton class="hub-side-btn" label="Spell book" onClick={() => { setBooking(true); say('Spell book'); }}><RewardIcon name="book" size={36} /></RoundButton>
         </div>
       )}
+      {!decorating && !booking && plane && <PaperPlane onOpen={() => nav.navigate('adventure')} />}
       {!decorating && !booking && nav.hasScreen('play') && (
         <button type="button" class="play-btn corner-bl" aria-label="Play" onClick={() => nav.navigate(challengeWaiting(profileStore(id)) ? 'challenge' : 'play')}>
           <Twinkle size={64} />

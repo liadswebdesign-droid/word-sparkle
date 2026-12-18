@@ -69,7 +69,8 @@
 .adv-bear [data-sleepy] { animation: adv-breathe 3.2s var(--ease-in-out) infinite; }
 .adv-bear [data-happy], .adv-bear.is-fed [data-sleepy] { visibility: hidden; }
 .adv-bear.is-fed [data-happy] { visibility: visible; }
-.adv-bear.is-fed { transform: translate(70px, -26px) scale(0.86); }
+.adv-bear { transform-origin: 60% 100%; }
+.adv-bear.is-fed { transform: translate(70px, -10px) scale(0.86); }
 @keyframes adv-breathe { 50% { transform: scale(1.015, 1.035); } }
 .adv-wind { position: absolute; width: 420px; height: 300px; }
 .adv-wind-in { animation: adv-float 3.4s var(--ease-in-out) infinite; }
@@ -105,6 +106,91 @@
 .adv-pad.is-right .adv-key { width: 136px; height: 136px; color: var(--c-on-action); background: rgb(139 92 214 / 0.9); }
 .adv-key.is-down { transform: translateY(5px) scale(0.96); box-shadow: 0 2px 0 rgb(74 43 94 / 0.22); }
 
+/* ---- what opens at a spot ------------------------------------------------------------------------------------------------------- */
+.adv-panel { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.adv-panel > * { pointer-events: auto; }
+.adv-back { z-index: 7; }
+.adv-corner { pointer-events: none; }
+/* a spell: the clue on top, her letters and the keys at the bottom, the world in the middle (it keeps its taps off) */
+.adv-spell { --key-h: clamp(56px, 8.4vh, 72px); --key-gap: 8px; position: absolute; inset: 0; pointer-events: none; }
+.adv-spell > * { pointer-events: auto; }
+.adv-clue {
+  position: absolute; top: var(--sp-4); left: 104px; right: var(--sp-5); max-width: 1040px; margin: 0 auto; box-sizing: border-box; min-height: 96px;
+  display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-2) var(--sp-4); background: var(--c-cream); border-radius: var(--r-lg);
+  box-shadow: var(--sh-float); animation: adv-clue-in var(--dur-panel) var(--ease-out) both;
+}
+.adv-clue .reading-text { flex: 1; min-width: 0; max-width: none; text-align: left; line-height: 1.36; }
+.adv-hear, .adv-lamp, .adv-other { flex: none; }
+.adv-lamp { color: var(--c-gold-deep); background: var(--c-lemon-100); border-color: var(--c-gold-glow); }
+.adv-dock { position: absolute; left: var(--sp-5); right: var(--sp-5); bottom: var(--sp-4); animation: adv-dock-in var(--dur-panel) var(--ease-out) both; }
+.adv-dock::before { content: ''; position: absolute; z-index: -1; inset: 46px calc(var(--sp-5) * -1) calc(var(--sp-4) * -1); background: rgb(238 227 251 / 0.94); border-radius: 36px 36px 0 0; box-shadow: 0 -4px 0 rgb(74 43 94 / 0.06); }
+.adv-row { display: flex; align-items: center; justify-content: center; gap: var(--sp-4); margin-bottom: var(--sp-3); }
+.adv-row .typing-line { position: relative; display: flex; align-items: center; justify-content: center; width: auto; min-width: 190px; min-height: 0; max-width: 100%; box-sizing: border-box; padding: var(--sp-2) var(--sp-4) var(--sp-3); gap: var(--sp-4); background: var(--c-cream); border-radius: var(--r-lg); box-shadow: var(--sh-float); }
+.adv-panel.is-leaving { pointer-events: none; }
+.adv-panel.is-leaving > * { pointer-events: none; }
+.adv-panel.is-leaving .adv-clue { animation: adv-clue-out 240ms var(--ease-out) both; }
+.adv-panel.is-leaving .adv-dock { animation: adv-dock-out 240ms ease-in both; }
+.adv-panel.is-leaving .adv-ideas, .adv-panel.is-leaving .adv-talk, .adv-panel.is-leaving .adv-puzzle { opacity: 0; transition: opacity 200ms var(--ease-out); }
+@keyframes adv-clue-in { from { transform: translateY(-120%); } }
+@keyframes adv-clue-out { to { transform: translateY(-130%); } }
+@keyframes adv-dock-in { from { transform: translateY(105%); } }
+@keyframes adv-dock-out { to { transform: translateY(108%); } }
+/* three ideas, beside her */
+.adv-ideas { list-style: none; position: absolute; right: var(--sp-5); top: 226px; margin: 0; padding: 0; display: flex; gap: var(--sp-3); }
+.adv-ideas li { animation: adv-idea-in 420ms var(--ease-squish) both; animation-delay: calc(var(--i) * 90ms); }
+.adv-idea { display: grid; place-items: center; width: 104px; height: 104px; padding: 0; background: var(--c-cloud); border: 4px solid var(--c-lilac-200); border-radius: var(--r-lg); box-shadow: var(--sh-lip-lilac); cursor: pointer; }
+.adv-idea > * { max-width: 80px; max-height: 80px; object-fit: contain; pointer-events: none; }
+.adv-idea:active { transform: translateY(4px); }
+.adv-idea.is-picked { border-color: var(--c-gold-deep); background: var(--c-gold-glow); }
+.adv-ideas.is-waiting { opacity: 0.35; transition: opacity var(--dur-ui) var(--ease-out); }
+.adv-ideas.is-wiggling li { animation: adv-wiggle 460ms var(--ease-in-out) both; animation-delay: calc(var(--i) * 90ms); }
+@keyframes adv-idea-in { from { transform: scale(0.4) translateY(20px); opacity: 0; } }
+@keyframes adv-wiggle { 25% { transform: rotate(-7deg) scale(1.06); } 65% { transform: rotate(7deg) scale(1.06); } }
+/* somebody speaks */
+.adv-talk { position: absolute; left: 50%; top: 92px; width: min(900px, 100% - 64px); translate: -50% 0; display: flex; align-items: flex-start; justify-content: center; gap: var(--sp-6); }
+.adv-talker { flex: none; width: 170px; height: 200px; object-fit: contain; object-position: 50% 100%; animation: adv-idea-in 420ms var(--ease-squish) both; }
+.adv-talker.is-plane { width: 150px; height: 130px; margin-top: 10px; }
+.adv-talker.is-wind { width: 210px; }
+.adv-talk-side { flex: 1; min-width: 0; max-width: 620px; display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-4); }
+.adv-bubble { max-width: none; }
+.adv-bubble.quest-speech::before { bottom: auto; top: 52px; }
+.adv-talk-next { align-self: flex-end; min-height: 72px; }
+.adv-talk-next .game-next { min-height: 72px; min-width: 200px; font-size: 30px; }
+.adv-puzzle { position: absolute; inset: 0; background: rgb(244 236 252 / 0.97); }
+.adv-standin { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-6); }
+
+/* ---- the way home ----------------------------------------------------------------------------------------------------------------- */
+.adv-home { position: absolute; inset: 0; z-index: 3; overflow: hidden; background: linear-gradient(#A9D8FF, #FCE4F1 85%); animation: adv-fade 700ms var(--ease-out) both; }
+.adv-home-town { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; animation: adv-town 16s var(--ease-out) both; }
+@keyframes adv-town { from { transform: translateY(100%); } to { transform: translateY(46%); } }
+.adv-home-cloud { position: absolute; left: calc(var(--i) * 23% - 8%); top: 100%; animation: adv-cloud-up calc(7s + var(--i) * 1.3s) linear infinite; animation-delay: calc(var(--i) * -2.4s); }
+@keyframes adv-cloud-up { to { transform: translateY(-140vh); } }
+.adv-raft { position: absolute; left: 50%; bottom: 3%; width: 640px; height: 470px; margin-left: -320px; animation: adv-raft 5s var(--ease-in-out) infinite; }
+@keyframes adv-raft { 0%, 100% { transform: translateY(-7px) rotate(-1.2deg); } 50% { transform: translateY(9px) rotate(1.2deg); } }
+.adv-raft > * { position: absolute; }
+.adv-raft-wind { left: 20px; bottom: 0; width: 600px; }
+.adv-raft-unicorn { left: 66px; bottom: 208px; height: 214px; }
+.adv-raft-her { left: 240px; bottom: 208px; }
+.adv-raft-muddler { left: 392px; bottom: 198px; }
+.adv-raft-muddler > img:first-child { display: block; height: 196px; }
+.adv-raft-pet { left: 210px; bottom: 196px; height: 84px; }
+.adv-map-piece { position: absolute; left: 42px; top: -52px; width: 112px; animation: adv-map-fall 1700ms both; }
+@keyframes adv-map-fall {
+  0% { transform: translate(110px, -420px) rotate(-30deg); animation-timing-function: ease-in-out; } 30% { transform: translate(-70px, -280px) rotate(24deg); animation-timing-function: ease-in-out; }
+  58% { transform: translate(60px, -130px) rotate(-20deg); animation-timing-function: ease-in; } 82% { transform: translate(0, 8px) rotate(6deg); } 91% { transform: translate(0, -10px) rotate(-3deg); } 100% { transform: rotate(5deg); }
+}
+.adv-home ~ .quest-end { z-index: 4; }
+@keyframes adv-fade { from { opacity: 0; } }
+
+/* from scene to scene: a white cloud for a moment */
+.adv-wipe { position: absolute; inset: 0; z-index: 8; background: radial-gradient(#fff, #F6EDFF); opacity: 0; pointer-events: none; transition: opacity 360ms var(--ease-out); }
+.adv-wipe.is-on { opacity: 1; }
+/* the daily limit's heads-up stays clear of the clue, the keys and her buttons */
+.adv-play ~ .companion-note { left: var(--sp-4); top: 100px; bottom: auto; }
+.adv-play ~ .companion-note .companion-bubble { max-width: 210px; font-size: var(--fs-read-md); }
+
 @media (prefers-reduced-motion: reduce) {
+  .adv-clue, .adv-dock, .adv-ideas li, .adv-talker, .adv-home-cloud, .adv-raft, .adv-map-piece { animation: none !important; }
+  .adv-home-town { animation: none; transform: translateY(46%); }
   .adv-star.is-near, .adv-water i, .adv-wind-in, .adv-wind [data-face], .adv-gusts i, .adv-bear img, .adv-zzz { animation: none !important; }
 }

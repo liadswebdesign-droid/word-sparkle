@@ -41,6 +41,13 @@
 .map-new .twinkle { position: absolute; right: -12px; top: -12px; }
 @keyframes map-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 
+/* the castle of the adventure, on its cloud in the sky */
+.map-castle { position: absolute; left: 84.5%; top: 1.5%; width: 13.5%; display: flex; flex-direction: column; align-items: center; animation: map-float 6s var(--ease-in-out) infinite; }
+.map-castle img { display: block; width: 100%; height: auto; pointer-events: none; }
+.map-castle .map-label { margin-top: -10px; white-space: nowrap; pointer-events: none; }
+.map-castle .map-new { right: auto; left: -14px; top: 8%; }
+@keyframes map-float { 50% { transform: translateY(-6px); } }
+
 /* ---- a place's sheet: Play and its stories ------------------------------------------------------------------------------ */
 .map-sheet-wrap {
   position: absolute; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
@@ -84,5 +91,5 @@
 .map-quest-none { font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-ui-md); color: var(--c-ink-soft); text-align: center; }
 
 @media (prefers-reduced-motion: reduce) {
-  .map-new { animation: none; }
+  .map-new, .map-castle { animation: none; }
 }

@@ -177,3 +177,20 @@
 @media (max-width: 1100px) { .hub-side-btn { width: 64px; height: 64px; } .map-btn { width: 80px; height: 80px; } .hub-br { gap: var(--sp-4); } }
 .sparkle-pop { animation: shop-pop 700ms var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { .sparkle-pop { animation: none; } }
+
+/* the paper plane that brings the adventure (components/room/PaperPlane.jsx): it sails in from the left and stays in the
+   free wall under the top buttons */
+.hub-plane {
+  position: absolute; right: var(--sp-5); top: 108px; z-index: 5; width: 124px; height: 96px; padding: 0; border: 0; background: none; cursor: pointer;
+  animation: hub-plane-in 2200ms var(--ease-in-out) both; -webkit-tap-highlight-color: transparent;
+}
+.hub-plane img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; animation: hub-plane-bob 2.6s var(--ease-in-out) 2200ms infinite; filter: drop-shadow(0 6px 6px rgb(74 43 94 / 0.22)); }
+.hub-plane .twinkle { position: absolute; left: -6px; top: -4px; pointer-events: none; }
+.hub-plane:active { scale: 0.95; }
+.hub-plane:focus-visible { outline: 4px solid var(--c-wand); outline-offset: 4px; border-radius: 20px; }
+@keyframes hub-plane-in {
+  0% { transform: translate(-105vw, 190px) rotate(-8deg); } 45% { transform: translate(-46vw, -30px) rotate(10deg); }
+  72% { transform: translate(-14vw, 120px) rotate(-18deg); } 100% { transform: none; }
+}
+@keyframes hub-plane-bob { 50% { transform: translateY(-5px) rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .hub-plane, .hub-plane img { animation: none; } }
