@@ -64,6 +64,12 @@ const DRAW = {
       <circle cx="19.4" cy="23.4" r="1.3" fill="currentColor" />
     </>
   ),
+  top: (
+    <>
+      <path d="M11 5 3.5 9.5l2.7 6.3 3.3-1.4V27.5h13V14.4l3.3 1.4 2.7-6.3L21 5c-.8 2-2.6 3-5 3s-4.2-1-5-3z" fill="var(--c-sky-100)" {...LINE} />
+      <path d="M9.8 18h12.4M9.8 22.6h12.4" fill="none" {...LINE} />
+    </>
+  ),
   pants: (
     <>
       <path d="M8.5 4.5h15l2 23h-6.4L16 13l-3.1 14.5H6.5z" fill="var(--c-sky-300)" {...LINE} />

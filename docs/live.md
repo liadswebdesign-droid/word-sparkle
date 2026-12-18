@@ -96,6 +96,7 @@ area keeps showing each tablet's own local numbers (T6.1).
     expected.
   - Allow-lists: avatar parts, worn pieces (recipe.js `WEAR_SLOTS` that have art) and expressions (avatar manifest), pets, furniture and backdrops (`room.js`), giftable
     items (`shop-data.json`), and `phraseId`/`stickerId` (`live-ids.json`).
+    A new piece or slot needs its rules deployed before the app: under older rules the whole write is refused.
   - Regexes:
     - nickname: `^[A-Za-z][A-Za-z0-9 .'-]{0,11}$`
     - `hardest` item ids: `^[a-z0-9][a-z0-9-]{0,47}$`, five at most

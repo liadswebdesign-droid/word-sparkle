@@ -13,7 +13,7 @@ import { AvatarImg, thumbFile } from '../components/AvatarImg.jsx';
 import { RoundButton } from '../components/RoundButton.jsx';
 import { Icon, Twinkle } from '../components/Icon.jsx';
 import { ClosetIcon } from '../components/closet/ClosetIcon.jsx';
-import { CATEGORIES, itemsOf, lockOf, saveLook, tapItem, wear, wordOf } from '../components/closet/catalog.js';
+import { CATEGORIES, isOn, itemsOf, lockOf, saveLook, tapItem, wear, wordOf } from '../components/closet/catalog.js';
 import { ShopConfirm } from '../components/rewards/ShopConfirm.jsx';
 import { buy, getSparkles } from '../lib/rewards.js';
 import { profileStore } from '../lib/store.js';
@@ -170,9 +170,10 @@ export default function Closet() {
   const showWord = (text) => { if (text) setWord((w) => ({ n: (w?.n ?? 0) + 1, text })); };
   const warm = (item) => { warmFull(tapItem(look, cat, item)); };
   const pick = (item, lock) => {
-    showWord(wordOf(cat, item));
-    if (lock) { setAsk({ item: lock, piece: item }); return; }
     const next = tapItem(look, cat, item);
+    // The word of the tile; "no pants" under a shirt puts the jeans on, so then it says what she gets.
+    showWord(wordOf(cat, item === null && !lock ? next[cat.field] : item));
+    if (lock) { setAsk({ item: lock, piece: item }); return; }
     const apply = () => {
       setHist((h) => change(h, next));
       bounce(cat.burst);
@@ -263,7 +264,7 @@ export default function Closet() {
           {itemsOf(cat).map((item) => {
             const lock = lockOf(store, cat, item);
             return (
-              <Tile key={item ?? 'none'} cat={cat} id={item} look={look} box={box} selected={look[cat.field] === item}
+              <Tile key={item ?? 'none'} cat={cat} id={item} look={look} box={box} selected={isOn(look, cat, item)}
                 lock={lock} fresh={fresh === `${cat.field}:${item}`} onPick={pick} onWarm={warm} />
             );
           })}

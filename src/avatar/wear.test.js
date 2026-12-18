@@ -1,9 +1,9 @@
-// The separate wearable pieces (hats, glasses, vests, pants, shoes, necklaces, bracelets): recipe migration, draw
+// The separate wearable pieces (hats, glasses, vests, shirts, pants, shoes, necklaces, bracelets): recipe migration, draw
 // order, which pieces are locked, buying and gifts that are wearables.
 import { describe, expect, it } from 'vitest';
 import manifest from './manifest.json';
-import { PARTS_V2, WEAR_SLOTS, avatarLayers, defaultRecipeV2, normalizeRecipeV2, parse, serialize } from './recipe.js';
-import { CATEGORIES, itemsOf, lockOf, tapItem, wear } from '../components/closet/catalog.js';
+import { PARTS_V2, TOP_PANTS, WEAR_SLOTS, avatarLayers, defaultRecipeV2, normalizeRecipeV2, parse, serialize } from './recipe.js';
+import { CATEGORIES, isOn, itemsOf, lockOf, tapItem, wear } from '../components/closet/catalog.js';
 import { SHOP_ITEMS, canWear, grant, isOwned, pickGift, wearArt, wearItem, wearShopId } from '../lib/shop.js';
 import { buy, onQuestDone } from '../lib/rewards.js';
 import { EXPRESSIONS, exprFor } from './expr.js';
@@ -39,7 +39,7 @@ describe('recipe migration', () => {
   it('an old recipe (no piece keys) keeps working and wears nothing extra', () => {
     const old = { v: 2, skin: 'cocoa', hair: 'buns', hairColor: 'mint', outfit: 'hoodie', face: 'oops', pet: null };
     const r = normalizeRecipeV2(old);
-    expect(r).toEqual({ ...old, hat: null, glasses: null, vest: null, pants: null, shoes: null, necklace: null, bracelets: null });
+    expect(r).toEqual({ ...old, hat: null, glasses: null, vest: null, top: null, pants: null, shoes: null, necklace: null, bracelets: null });
     expect(kinds(old)).toEqual(['hair-back', 'base', 'outfit-skin', 'outfit', 'outfit-feet', 'face', 'hair-front'].filter((k) => kinds(old).includes(k)));
   });
 
@@ -65,7 +65,7 @@ describe('recipe migration', () => {
 describe('draw order', () => {
   const all = (() => {
     const r = { v: 2, skin: 'espresso', hair: 'wavy', hairColor: 'sky', outfit: 'pyjamas', face: 'happy' };
-    for (const s of WEAR_SLOTS) r[s] = PARTS_V2[s][1];
+    for (const s of WEAR_SLOTS) if (s !== 'top') r[s] = PARTS_V2[s][1]; // a shirt replaces the outfit: see 'shirts'
     return r;
   })();
 
@@ -89,6 +89,77 @@ describe('draw order', () => {
   it('wearing pants leaves full-length outfit legwear out (pyjama trousers), so the pants show', () => {
     expect(kinds(all)).not.toContain('outfit-legs');
     expect(kinds({ ...all, pants: null })).toContain('outfit-legs');
+  });
+});
+
+describe('shirts (slot top)', () => {
+  const look = { v: 2, skin: 'pearl', hair: 'wavy', hairColor: 'ginger', outfit: 'witch', face: 'happy', hat: null };
+  const OUTFIT = ['outfit', 'outfit-skin', 'outfit-legs', 'outfit-feet'];
+
+  it('a shirt is drawn instead of every outfit layer, over the pants and under vest, necklace and bracelets', () => {
+    for (const outfit of PARTS_V2.outfits) {
+      const k = kinds({ ...look, outfit, top: 'stripes', vest: 'denim', necklace: 'pearls', bracelets: 'bangles' });
+      for (const gone of OUTFIT) expect(k, `${outfit} ${gone}`).not.toContain(gone);
+      expect(k.filter((x) => ['pants', 'top', 'vest', 'necklace', 'bracelets'].includes(x))).toEqual(['pants', 'top', 'vest', 'necklace', 'bracelets']);
+    }
+    expect(kinds({ ...look, top: 'stripes' })).not.toContain('shoes'); // bare feet
+  });
+
+  it('a shirt always has pants: none or unknown ones become the jeans, her own stay', () => {
+    expect(normalizeRecipeV2({ ...look, top: 'stripes' }).pants).toBe('jeans');
+    expect(TOP_PANTS).toBe('jeans');
+    for (const pants of [null, 'kilt', 7]) expect(normalizeRecipeV2({ ...look, top: 'stripes', pants }).pants).toBe('jeans');
+    expect(normalizeRecipeV2({ ...look, top: 'stripes', pants: 'cargo' }).pants).toBe('cargo');
+    for (const top of PARTS_V2.top) expect(kinds({ ...look, top })).toEqual(expect.arrayContaining(['pants', 'top']));
+  });
+
+  it('an unknown shirt (a newer app, a damaged save) is none: the outfit is back and no pants appear', () => {
+    for (const top of ['spacesuit', 7, '', {}, undefined]) {
+      const r = normalizeRecipeV2({ ...look, top });
+      expect(r).toMatchObject({ top: null, pants: null, outfit: 'witch' });
+      expect(kinds(r)).toContain('outfit');
+    }
+  });
+
+  it('the witch outfit under a shirt brings no hat along (a live copy of her look has no empty slots)', () => {
+    const { hat, ...live } = { ...look, top: 'stripes', pants: 'jeans' };
+    expect(hat).toBeNull();
+    expect(normalizeRecipeV2(live).hat).toBeNull();
+    expect(normalizeRecipeV2({ ...live, hat: 'witch' }).hat).toBe('witch'); // put on by her: it stays
+  });
+
+  it('a v1 recipe\'s drawn `top` is not a shirt, also when the ids are the same', () => {
+    for (const top of PARTS_V2.top) expect(normalizeRecipeV2({ v: 1, skin: 'cocoa', top, bottom: 'tutu' }).top).toBeNull();
+  });
+
+  it('closet: a shirt brings the jeans, no pants goes back to them, an outfit takes the shirt off', () => {
+    const start = normalizeRecipeV2(look);
+    const shirt = tapItem(start, cat('top'), 'stripes');
+    expect(shirt).toEqual({ ...start, top: 'stripes', pants: 'jeans' });
+    const cargo = tapItem(shirt, cat('pants'), 'cargo');
+    expect(tapItem(cargo, cat('pants'), null)).toEqual(shirt);
+    expect(tapItem(cargo, cat('pants'), 'cargo')).toEqual(shirt); // tapping the worn pair off
+    expect(isOn(shirt, cat('outfit'), 'witch')).toBe(false);
+    expect(isOn(start, cat('outfit'), 'witch')).toBe(true);
+    for (const outfit of PARTS_V2.outfits) expect(tapItem(cargo, cat('outfit'), outfit)).toEqual({ ...cargo, top: null, outfit });
+    expect(tapItem(cargo, cat('top'), 'stripes')).toEqual({ ...cargo, top: null }); // the shirt off: her outfit is back
+  });
+
+  it('seated: the shirt is in her body, the pants (with their seat) in her legs', () => {
+    const r = { ...look, top: 'stripes', pants: 'leggings', shoes: 'flats' };
+    const part = (p) => avatarLayers(r, 'happy', { part: p }).map((l) => l.kind);
+    expect(part('legs')).toEqual(['base', 'pants', 'pants-seat', 'shoes']);
+    expect(part('body')).toEqual(expect.arrayContaining(['base', 'top', 'face']));
+    expect(part('body')).not.toContain('pants');
+  });
+
+  it('the pants-seat layer comes only with a shirt, for the pants that have one', () => {
+    const seats = manifest.parts.filter((p) => p.kind === 'pants-seat').map((p) => p.id);
+    expect(seats.length).toBeGreaterThan(0);
+    for (const pants of PARTS_V2.pants) {
+      expect(kinds({ ...look, pants })).not.toContain('pants-seat');
+      expect(kinds({ ...look, pants, top: 'stripes' }).includes('pants-seat'), pants).toBe(seats.includes(pants));
+    }
   });
 });
 

@@ -1,6 +1,6 @@
 // What the closet offers: the categories of the rail, the items of each, and how a tap changes the look.
 // PLAN constraint 7: the basic avatar creator is never locked. Every skin, hairstyle, hair colour, outfit and face in
-// the manifest is a basic and is always shown. The wearable pieces (hats ... bracelets) have 9 basics per slot and 3
+// the manifest is a basic and is always shown. The wearable pieces (hats, shirts ... bracelets) have 9 basics per slot and 3
 // special pieces she earns or buys (lib/shop.js): those show with a price until she owns them.
 import { PARTS_V2, WEAR_SLOTS, normalizeRecipeV2 } from '../../avatar/recipe.js';
 import { getRecipe, setRecipe } from '../../lib/profiles.js';
@@ -16,6 +16,7 @@ const WEAR_TABS = {
   hat: { say: 'Hats', crop: { y0: -0.12, y1: 0.5 }, burst: 0.05 },
   glasses: { say: 'Glasses', crop: { y0: 0.08, y1: 0.44 }, burst: 0.28 },
   vest: { say: 'Vests', crop: { y0: 0.36, y1: 0.74 }, burst: 0.52 },
+  top: { say: 'Shirts', crop: { y0: 0.37, y1: 0.73 }, burst: 0.52 },
   pants: { say: 'Pants', crop: { y0: 0.5, y1: 1 }, burst: 0.75 },
   shoes: { say: 'Shoes', crop: { y0: 0.7, y1: 1.01 }, burst: 0.92 },
   necklace: { say: 'Necklaces', crop: { y0: 0.34, y1: 0.62 }, burst: 0.45 },
@@ -34,6 +35,9 @@ export const WEAR_WORDS = {
   vest: { denim: 'denim vest', puffer: 'puffer vest', knit: 'knit vest', fluffy: 'fluffy vest', stripes: 'stripy vest',
     waistcoat: 'waistcoat', sporty: 'sporty vest', flowers: 'flower vest', plaid: 'plaid vest', sequins: 'sparkly vest',
     rainbow: 'rainbow vest', unicorn: 'unicorn vest' },
+  top: { tee: 'white tee', stripes: 'stripy tee', rainbow: 'rainbow tee', denim: 'denim shirt', checks: 'check shirt',
+    star: 'star sweater', sporty: 'sports shirt', tiedye: 'tie-dye', cat: 'cat tee', sequins: 'sparkly tee',
+    unicorn: 'unicorn sweater', galaxy: 'galaxy shirt' },
   pants: { jeans: 'jeans', leggings: 'leggings', cargo: 'cargo pants', stripes: 'stripy pants', dots: 'dotty pants',
     flares: 'flare pants', joggers: 'joggers', hearts: 'heart pants', checks: 'check pants', sequins: 'sparkly pants',
     rainbow: 'rainbow pants', galaxy: 'galaxy pants' },
@@ -46,20 +50,24 @@ export const WEAR_WORDS = {
     daisies: 'daisies', jelly: 'jelly bands', sweatband: 'sweatband', beads: 'beads', scrunchie: 'scrunchie',
     cuffs: 'cuffs', rainbow: 'rainbow bands', stars: 'star bracelet' },
 };
-const NO_WORD = { hat: 'no hat', glasses: 'no glasses', vest: 'no vest', pants: 'no pants', shoes: 'no shoes',
+const NO_WORD = { hat: 'no hat', glasses: 'no glasses', vest: 'no vest', top: 'no shirt', pants: 'no pants', shoes: 'no shoes',
   necklace: 'no necklace', bracelets: 'no bracelets' };
 
 /** The word shown when she taps tile `id` of `cat`; null for the tiles that show none (skin, hair, colours, outfits,
  *  faces: their rail word is enough). */
 export const wordOf = (cat, id) => (cat.wear ? (id == null ? NO_WORD[cat.field] : WEAR_WORDS[cat.field][id]) : null);
 
+const wearTab = (slot) => ({ id: slot, field: slot, ...WEAR_TABS[slot], items: [null, ...PARTS_V2[slot]], preview: 'avatar', wear: true });
+
+// The shirts come right after the outfits: she wears one or the other.
 export const CATEGORIES = [
   { id: 'skin', field: 'skin', say: 'Skin', items: PARTS_V2.skins, preview: 'swatch', burst: 0.42 },
   { id: 'hair', field: 'hair', say: 'Hair', items: PARTS_V2.hairs, preview: 'avatar', crop: { y0: -0.12, y1: 0.62 }, burst: 0.12 },
   { id: 'hairColor', field: 'hairColor', say: 'Hair color', items: PARTS_V2.hairColors, preview: 'swatch', burst: 0.12 },
   { id: 'outfit', field: 'outfit', say: 'Outfits', items: PARTS_V2.outfits, preview: 'avatar', tall: true, crop: { y0: -0.12, y1: 1 }, burst: 0.6 },
+  wearTab('top'),
   { id: 'face', field: 'face', say: 'Face', items: PARTS_V2.faces, preview: 'avatar', crop: { y0: -0.12, y1: 0.48 }, burst: 0.24 },
-  ...WEAR_SLOTS.map((slot) => ({ id: slot, field: slot, ...WEAR_TABS[slot], items: [null, ...PARTS_V2[slot]], preview: 'avatar', wear: true })),
+  ...WEAR_SLOTS.filter((slot) => slot !== 'top').map(wearTab),
 ];
 
 /** Every tile of a category, in manifest order (skins come in their mixed order, never a light-to-dark ramp). A
@@ -74,8 +82,12 @@ export function lockOf(storage, cat, id) {
   return wearItem(cat.field, id);
 }
 
-/** The look after tapping item `id` of `cat`: always a valid v2 recipe. */
-export const wear = (look, cat, id) => normalizeRecipeV2({ ...look, [cat.field]: id });
+/** The look after tapping item `id` of `cat`: always a valid v2 recipe (so a shirt brings pants, and "no pants" under a
+ *  shirt means the jeans). An outfit takes the shirt off. */
+export const wear = (look, cat, id) => normalizeRecipeV2({ ...look, ...(cat.field === 'outfit' && { top: null }), [cat.field]: id });
+
+/** Is tile `id` of `cat` what she has on? No outfit is while she wears a shirt. */
+export const isOn = (look, cat, id) => look[cat.field] === id && !(cat.field === 'outfit' && look.top);
 
 /** A tap on a tile: wears it, or takes a worn piece off again (wearable tabs only). */
 export const tapItem = (look, cat, id) => wear(look, cat, cat.wear && look[cat.field] === id ? null : id);
