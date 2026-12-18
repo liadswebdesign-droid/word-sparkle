@@ -6,6 +6,7 @@ import { RoundButton } from './RoundButton.jsx';
 import { Twinkle } from './Icon.jsx';
 import { say } from '../lib/audio.js';
 import { play } from '../lib/sfx.js';
+import { useSettled } from '../lib/settled.js';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -13,6 +14,7 @@ const BASE = import.meta.env.BASE_URL;
 export const LEVEL_UP_LINE = 'Wow! You are ready for harder words! Great job!';
 
 export function LevelUp({ line, onDone }) {
+  const settled = useSettled();
   useEffect(() => {
     play('sparkle');
     say(line);
@@ -24,7 +26,7 @@ export function LevelUp({ line, onDone }) {
       </div>
       <img src={`${BASE}art/char-unicorn.webp`} alt="" width="220" height="295" draggable={false} />
       <p class="game-bubble reading">{line}</p>
-      <RoundButton class="levelup-go" icon="check" label="Go on" onClick={onDone} />
+      <RoundButton class="levelup-go" icon="check" label="Go on" onClick={settled(onDone)} />
     </div>
   );
 }

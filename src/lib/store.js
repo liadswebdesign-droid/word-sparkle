@@ -9,13 +9,13 @@
 import { israelDate } from '../engine/days.js';
 
 const PREFIX = 'ws:';
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 const TOP_STAGE = 11; // the last stage in content/stages.json (store.test.js checks it)
 
 /**
  * Migrations: MIGRATIONS[n] upgrades data at version n-1 to version n. Each gets the store and runs once, in order.
  * Version 0 is "nothing stored yet or a pre-versioning build"; there is no older data to convert, so 1 only stamps.
- * Add the next one as `3: (s) => { ... }` and bump SCHEMA_VERSION.
+ * Add the next one as `4: (s) => { ... }` and bump SCHEMA_VERSION.
  */
 export const MIGRATIONS = {
   1: () => {},
@@ -28,6 +28,14 @@ export const MIGRATIONS = {
       if (l?.v !== 1 || !Number.isInteger(l.stage) || l.stage >= TOP_STAGE) continue;
       const to = l.stage + 1;
       s.set(k, { ...l, stage: to, recent: [], lastPassage: null, levelUps: [...(l.levelUps ?? []), { date: israelDate(Date.now()), to }] });
+    }
+  },
+  // 2026-12-18: still too easy. Every girl who already has a level gets the garden gates once (engine/challenge.js), the
+  // next time she taps Play in her room. Players added later start from the Muddler's test and never get it.
+  3: (s) => {
+    for (const k of s.keys()) {
+      const id = /^profile:([^:]+):learner$/.exec(k)?.[1];
+      if (id && s.get(k)?.v === 1) s.profileStore(id).set('challenge', { v: 1, state: 'waiting' });
     }
   },
 };

@@ -31,25 +31,29 @@ export function stepsDone(run, total) {
   return Math.max(0, Math.min(total, Number(run?.step) || 0));
 }
 
+/** Has she begun this quest (a step done, or ever finished)? */
+const isStarted = (run) => isQuestFinished(run) || run?.step > 0 || run?.part > 0;
+
 /** The quests of one zone, in content order. */
 export const questsOfZone = (quests, zone) => quests.filter((q) => q.game === 'quest' && q.zone === zone);
 
 /**
  * placeStates({ stage, quests, runs, stageNames? }) -> one entry per place:
  *   { zone, x, y, art, games, name, stories, isNew, clue, quests: [{ id, title, words, done, finished, total }] }
- * stories: zone <= stage. isNew: at least one of its stories is not finished yet. Before that a place lists no quests.
+ * stories: zone <= stage, or she has already begun one there: a story she has is never taken away when her stage goes
+ * quietly back (learner.js). isNew: at least one of its stories is not finished yet. Before that a place lists no quests.
  */
 export function placeStates({ stage, quests, runs = {}, stageNames = [] }) {
   const s = Number.isInteger(stage) ? stage : 0;
   return PLACES.map((p) => {
-    const stories = p.zone <= s;
-    const list = stories
-      ? questsOfZone(quests, p.zone).map((q) => {
+    const list = questsOfZone(quests, p.zone)
+      .filter((q) => p.zone <= s || isStarted(runs[q.id]))
+      .map((q) => {
         const total = q.steps.length;
         const run = runs[q.id];
         return { id: q.id, title: q.title, words: q.words, total, done: stepsDone(run, total), finished: isQuestFinished(run) };
-      })
-      : [];
+      });
+    const stories = p.zone <= s || list.length > 0;
     return {
       ...p,
       name: stageNames[p.zone] ?? `Zone ${p.zone}`,

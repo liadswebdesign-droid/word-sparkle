@@ -6,6 +6,7 @@
 //   T4.2 Rewards: the counter reads her sparkles (lib/rewards.js); the drawer also shows pieces and rooms she could
 //   still get (tick to buy); left column: garden ("words I can read") and the spell book; bottom right: map + phone.
 //   Everything she owned before is free; nothing here is needed to play.
+//   Play opens practice; once, for a girl who had a stage when the update came, the garden gates first (Challenge.jsx).
 //   Wide room (2026-12-14): the room is three screens wide and she drags empty space to pan it (components/room/
 //   camera.js, inside Stage). The buttons here are siblings of the room, so they stay fixed to the screen.
 //   T5.2 live play (lib/family.js; only on a tablet in the family with this girl linked, else none of it shows): a
@@ -20,6 +21,7 @@ import { say } from '../lib/audio.js';
 import content from '../gen/content.json';
 import { getSparkles } from '../lib/rewards.js';
 import { knownSpells } from '../lib/spells.js';
+import { challengeWaiting } from '../engine/challenge.js';
 import { RoundButton } from '../components/RoundButton.jsx';
 import { Icon, Twinkle } from '../components/Icon.jsx';
 import { RoomIcon } from '../components/room/RoomIcons.jsx';
@@ -140,7 +142,7 @@ export default function Hub() {
         </div>
       )}
       {!decorating && !booking && nav.hasScreen('play') && (
-        <button type="button" class="play-btn corner-bl" aria-label="Play" onClick={() => nav.navigate('play')}>
+        <button type="button" class="play-btn corner-bl" aria-label="Play" onClick={() => nav.navigate(challengeWaiting(profileStore(id)) ? 'challenge' : 'play')}>
           <Twinkle size={64} />
           <span>Play</span>
         </button>

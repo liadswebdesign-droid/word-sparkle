@@ -51,6 +51,16 @@ describe('places', () => {
     }
   });
 
+  it('a story she has begun stays open when her stage goes back below it; the others wait again', () => {
+    const [one, two] = questsOfZone(quests, 5);
+    const at = (runs) => placeStates({ stage: 4, quests, runs })[5];
+    expect(at({ [one.id]: { step: 0, part: 0, finished: false } })).toMatchObject({ stories: false, quests: [] });
+    for (const run of [{ step: 2 }, { step: 0, part: 1 }, { step: 0, finished: true }]) {
+      expect(at({ [two.id]: run }).stories).toBe(true);
+      expect(at({ [two.id]: run }).quests.map((q) => q.id)).toEqual([two.id]);
+    }
+  });
+
   it('NEW shows while a place has a story she has not finished', () => {
     const z1 = questsOfZone(quests, 1);
     expect(z1.length).toBe(2);

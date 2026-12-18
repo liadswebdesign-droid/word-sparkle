@@ -312,10 +312,10 @@ describe('escape steps (docs/escape-quests.md): the bun hut', () => {
 
   it('surfaces a level-up between decisions', () => {
     const storage = girl(1);
-    // 19 first-try items at stage 1 already: the next first-try decision makes 20 at 90%+
+    // 9 items at stage 1 already, one of them missed: the next first-try decision makes 9 of 10
     const learner = createLearner({ storage, stages, now: () => T0 });
-    const pool = items.filter((it) => it.zone === 1 && it.game === 'read-pick').slice(0, 19);
-    for (const it of pool) learner.record(it.id, { ...firstTry, kind: 'real' });
+    const pool = items.filter((it) => it.zone === 1 && it.game === 'read-pick').slice(0, 9);
+    for (const it of pool) learner.record(it.id, { ...firstTry, firstTry: it !== pool[0], kind: 'real' });
     const run = createQuestRun({ quest: q, items, storage, stages, now: () => T0 });
     run.answer(); // dialogue
     const res = run.answer(firstTry);
@@ -432,13 +432,31 @@ describe('room steps: go, suspect, recipe (docs/escape-quests.md "Quest formats"
   it('a level-up mid-room comes back on the step result that earned it', () => {
     const storage = girl(1);
     const learner = createLearner({ storage, stages, now: () => T0 });
-    const pool = items.filter((it) => it.zone === 1 && it.game === 'read-pick').slice(0, 19);
-    for (const it of pool) learner.record(it.id, { ...firstTry, kind: 'real' });
+    const pool = items.filter((it) => it.zone === 1 && it.game === 'read-pick').slice(0, 9);
+    for (const it of pool) learner.record(it.id, { ...firstTry, firstTry: it !== pool[0], kind: 'real' });
     const q = quest('quest-z1-pet-den');
     const run = createQuestRun({ quest: q, items, storage, stages, now: () => T0 });
     run.answer(); // dialogue
     const res = run.answer(firstTry); // the clue in the den (an explore find)
     if (typeof learner.advanceIfReady === 'function') expect(res.levelUp).toEqual({ from: 1, to: 2 });
     else expect(res.levelUp).toBeNull();
+  });
+
+  it('an easy story from a lower stage does not move her up', () => {
+    const storage = girl(6);
+    playThrough(quest('quest-z1-bun-hut'), storage);
+    playThrough(quest('quest-z2-gift-stand'), storage);
+    const L = createLearner({ storage, stages, now: () => T0 });
+    expect(L.getStage()).toBe(6);
+    expect(L.rollingRate()).toBeNull();
+  });
+
+  it('the typed mark of a minigame reaches the learner', () => {
+    const storage = girl(1);
+    const run = createQuestRun({ quest: quest('quest-z1-bun-hut'), items, storage, stages, now: () => T0 });
+    while (run.current().type !== 'minigame') run.answer(firstTry);
+    const before = storage.get('learner').recent.length;
+    run.answer({ correct: false, firstTry: false, hintsUsed: 3, typed: true });
+    expect(storage.get('learner').recent.length).toBe(before); // typed items stay out of the level window
   });
 });
