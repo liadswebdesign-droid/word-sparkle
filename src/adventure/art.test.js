@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PAINTED, thingArt } from './art.js';
+import { PAINTED, bulk, thingArt } from './art.js';
 import { WORDS } from './data.js';
 import { DRAWINGS } from './drawings.js';
 
@@ -36,5 +36,10 @@ describe('the pictures of typed words', () => {
       expect(artOf(w, { w: 690 }), w).toMatchObject({ w: 690 });
     }
     expect(artOf('ladder', { h: 400 }).h).toBe(400); // and at a wall the ladder stands
+  });
+  it('an elephant is bigger than a key, and a mouse is smaller', () => {
+    expect(bulk('elephant')).toBeGreaterThan(1.5);
+    expect(bulk('key')).toBe(1);
+    expect(bulk('mouse')).toBeLessThan(1);
   });
 });

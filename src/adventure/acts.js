@@ -8,7 +8,7 @@
 //   solve(id)         a puzzle's door opens
 import { play } from '../lib/sfx.js';
 import { takeOff } from './world.js';
-import { thingArt, windUrl } from './art.js';
+import { bulk, thingArt, windUrl } from './art.js';
 
 const OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 const SQUISH = 'cubic-bezier(0.34, 1.36, 0.64, 1)';
@@ -191,7 +191,7 @@ export function createActs({ w, view, root, els, words, spotOf, reduced, faceFor
   async function silly(word) {
     const box = $('[data-visit]');
     const art = thingArt(word, words[word]);
-    const size = 132;
+    const size = 132 * bulk(word);
     const el = document.createElement(art.src ? 'img' : 'span');
     el.className = art.src ? 'adv-pic adv-visitor' : 'adv-emoji adv-visitor';
     if (art.src) {

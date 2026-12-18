@@ -8,13 +8,14 @@ import { createWorld, openSpot } from './world.js';
 import { createView, setters } from './view.js';
 import { createActs } from './acts.js';
 import { HER_H, PETS_H, Puppet } from './Puppet.jsx';
-import { SCENE_LOOK, artUrl, farUrl, fillUrl, nearUrl, petUrl, pieceUrl, platUrl, thingArt, topPainted, topUrl, windUrl } from './art.js';
+import { SCENE_LOOK, artUrl, bulk, farUrl, fillUrl, nearUrl, petUrl, pieceUrl, platUrl, thingArt, topPainted, topUrl, windUrl } from './art.js';
 
 export const WORLD_H = 800;
 const DEPTH = 760; // how far the ground goes down: the camera looks under it when the letter keys are open
 const WIND_MOOD = { 'k-cold': 'cold', 'k-bored': 'bored', 'k-tired': 'tired' };
 const NAP = 84; // how far it sinks when it falls asleep (acts.js)
 const DOOR_OF = { gate: 'k-gate', crystaldoor: 'c-code' };
+const WORN = ['wing', 'wings', 'cape', 'jetpack']; // she flies with these on her back, not on top of them
 const LOGS = ['log', 'logs', 'tree', 'trunk', 'branch', 'wood', 'stick', 'pole'];
 
 const at = (x, y) => ({ transform: `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)` });
@@ -148,7 +149,7 @@ export function World({ scene, done, made, start, face: look0 = 1, flying, befor
     const mh = art?.src ? (mw * art.h) / art.w : mw;
     return (
       <Puppet recipe={recipe} expr={face} set={set} cloudlet={pieceUrl('cloudlet')}
-        mount={art && <span class="adv-mount-pic" style={{ left: `${-mw / 2}px`, top: `${-(art.seat ?? 0.42) * mh}px` }}><Pic art={art} size={mw} /></span>} />
+        mount={art && <span class="adv-mount-pic" style={{ left: `${-mw / 2}px`, top: `${WORN.includes(flyWord) ? -mh / 2 - 84 : -(art.seat ?? 0.42) * mh}px` }}><Pic art={art} size={mw} /></span>} />
     );
   }, [recipe, face, flyWord]);
 
@@ -202,7 +203,7 @@ function Made({ id, word, entry, thing, job, needs, els }) {
   }
   if (needs === 'fly' || !job) return null;
   const art = thingArt(word, entry);
-  const size = needs === 'eat' ? 104 : needs === 'light' ? 150 : needs === 'sleep' ? 190 : 128;
+  const size = needs === 'eat' ? 104 : needs === 'light' ? 150 : needs === 'sleep' ? 190 : 128 * bulk(word);
   const h = art.src ? (size * art.h) / art.w : size;
   const place = { eat: [-70, 0], light: [40, -210], open: [-150, 0], warm: [-150, 0], play: [-150, 0], sleep: [86, 0] }[needs] ?? [0, 0];
   return (
