@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { WORDS } from './data.js';
 import { FIXTURE } from './fixture.js';
 import { articleOf, distance, judge, named } from './spells.js';
 
@@ -33,7 +34,7 @@ describe('judge', () => {
     expect(j('the cake', 'cross')).toEqual({ is: 'known', word: 'cake' });
   });
   it('close: one letter off, two for a long word; never a word that does not work here', () => {
-    for (const [t, w] of [['brige', 'bridge'], ['bote', null], ['boatt', 'boat'], ['baot', 'boat'], ['brijj', null], ['brijje', 'bridge'], ['shipp', 'ship']]) {
+    for (const [t, w] of [['brige', 'bridge'], ['bote', 'boat'], ['boatt', 'boat'], ['baot', 'boat'], ['brijj', 'bridge'], ['brzj', null], ['brijje', 'bridge'], ['shipp', 'ship']]) {
       const r = j(t, 'cross');
       expect(r.word, t).toBe(w);
       expect(r.is, t).toBe(w ? 'close' : 'none');
@@ -46,7 +47,20 @@ describe('judge', () => {
     expect(judge('hatt', at('fly'), book).word).toBe('hat');
     expect(judge('het', at('fly'), book).word).toBe('hat');
   });
-  it('a small real word is what she means, not a slip', () => {
+  it('close: a word that sounds like hers, as she would write it', () => {
+    const says = (t, needs) => judge(t, at(needs), WORDS, isReal);
+    for (const [t, needs, w] of [['lite', 'light', 'light'], ['nite', 'sleep', 'night'], ['roap', 'climb', 'rope'], ['trane', 'play', 'train'], ['nok', 'open', 'knock'],
+      ['sox', 'warm', 'socks'], ['boks', 'climb', 'box'], ['bal', 'play', 'ball'], ['pupy', 'play', 'puppy'], ['jirafe', 'climb', 'giraffe'], ['mune', 'light', 'moon']]) {
+      expect(says(t, needs), t).toEqual({ is: 'close', word: w });
+    }
+    expect(says('suger', 'eat').is).toBe('none'); // no burger
+    expect(says('stares', 'climb').word).toBe('stairs'); // no star that comes by
+  });
+  it('a real word is what she means, not a slip, however long', () => {
+    const real = (w) => ['wind', 'planet', 'plain'].includes(w);
+    expect(judge('wind', at('fly'), WORDS, real)).toEqual({ is: 'real', word: null }); // not "So close!" to a wing
+    expect(judge('planet', at('fly'), WORDS, real)).toEqual({ is: 'real', word: null });
+    expect(judge('plain', at('fly'), WORDS, real)).toEqual({ is: 'close', word: 'plane' }); // but it sounds the same
     const book = { fig: { a: 'a fig', does: ['eat'] } };
     expect(judge('big', at('eat'), book, isReal)).toEqual({ is: 'real', word: null });
     expect(judge('gig', at('eat'), book, isReal)).toEqual({ is: 'close', word: 'fig' });

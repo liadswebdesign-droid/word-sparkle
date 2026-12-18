@@ -3,7 +3,8 @@
 //   judge(text, spot, words, isReal) -> { is, word }
 //     works   the spell book knows it and it does what the spot needs
 //     known   the spell book knows it, but it is no help here: it comes by and is silly
-//     close   almost a word that works (`word`): one letter off, two for words of 6 letters and more
+//     close   almost a word that works (`word`): it sounds the same ("bote"), or it is one letter off, two for words of
+//             6 letters and more
 //     real    a real word the book does not know     none   no word at all
 //   `word` is always a word of the spell book (null for real and none): nothing else she typed is ever said or shown.
 //
@@ -22,7 +23,7 @@ function readings(text) {
     out.push(b);
     if (b.endsWith('ies')) out.push(`${b.slice(0, -3)}y`);
     if (b.endsWith('ves')) out.push(`${b.slice(0, -3)}f`, `${b.slice(0, -3)}fe`);
-    if (b.endsWith('es')) out.push(b.slice(0, -2));
+    if (/(s|x|z|h|o)es$/.test(b)) out.push(b.slice(0, -2)); // "stares" is no star
     if (b.endsWith('s')) out.push(b.slice(0, -1));
     out.push(`${b}s`); // the book may have only the plural
   }
@@ -46,8 +47,16 @@ export function distance(a, b, max = 2) {
   return last[b.length];
 }
 
+// How a word sounds, roughly, whichever way she spells it: bote and boat are both "bOt". Capitals are the long vowels.
+const SOUNDS = [
+  [/(?<=[aeiou])se(?=s?$)/, 'ze'], [/igh/g, 'I'], [/^kn/, 'n'], [/^wr/, 'r'], [/tch/g, 'ch'], [/dge/g, 'j'], [/ph/g, 'f'], [/mb$/, 'm'], [/x/g, 'ks'], [/ck|q/g, 'k'], [/c(?=[eiy])/g, 's'], [/c(?!h)/g, 'k'],
+  [/([aeiou])([bdfgjklmnpstvz])e(?=s?$)/g, (_, v, c) => v.toUpperCase() + c],
+  [/oa|oe/g, 'O'], [/ai|ay/g, 'A'], [/ee|ea|ey$|ie$/g, 'E'], [/oo|ew|ue/g, 'U'], [/(?<=[^aeiou])y$/, (_, at) => (at > 2 ? 'E' : 'I')], [/([a-z])\1/g, '$1'],
+];
+export const soundOf = (w) => SOUNDS.reduce((s, [from, to]) => s.replace(from, to), w);
+const beginsLike = (a, b) => soundOf(a)[0]?.replace('g', 'j') === soundOf(b)[0]?.replace('g', 'j'); // jirafe, giraffe
+
 export const LONG_WORD = 6; // from this length on two letters may be off
-const SMALL_WORD = 3; // a real word this small is what she means: "big" is no slip for "fig"
 
 export function judge(text, spot, words, isReal = () => false) {
   const has = (w) => Object.hasOwn(words, w);
@@ -60,19 +69,18 @@ export function judge(text, spot, words, isReal = () => false) {
 
   const typed = read[0];
   const real = read.some((w, i) => i < read.length - 1 && isReal(w));
-  if (!(real && typed.length <= SMALL_WORD)) {
-    let best = null;
-    for (const w of Object.keys(words)) {
-      if (!does(w)) continue;
-      const allowed = w.length >= LONG_WORD ? 2 : 1;
-      const off = distance(typed, w, allowed);
-      if (off > allowed || (w.length <= 2 && off)) continue;
-      // as many letters off: the one that begins like hers, then the easier one
-      const score = off * 100 + (w[0] === typed[0] ? 0 : 50) + (words[w].stage ?? 0);
-      if (!best || score < best.score) best = { w, score };
-    }
-    if (best) return { is: 'close', word: best.w };
+  const sound = soundOf(typed);
+  let best = null;
+  for (const w of Object.keys(words)) {
+    if (!does(w)) continue;
+    const allowed = real ? 0 : w.length >= LONG_WORD ? 2 : 1; // a real word is what she means: "wind" is no slip for "wing"
+    const off = typed.length > 2 && soundOf(w) === sound ? 0 : distance(typed, w, allowed);
+    if (off > allowed || (w.length <= 2 && off) || (off === 2 && !beginsLike(w, typed))) continue;
+    // the one that sounds like hers; as many letters off: the one that begins like hers, then the easier one
+    const score = off * 100 + (w[0] === typed[0] ? 0 : 50) + (words[w].stage ?? 0);
+    if (!best || score < best.score) best = { w, score };
   }
+  if (best) return { is: 'close', word: best.w };
   return { is: real ? 'real' : 'none', word: null };
 }
 
