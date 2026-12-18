@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import content from '../../gen/content.json';
 import { isTyped } from '../../lib/typed.js';
-import { GROW_MAX, canCheck, createTyping, erase, hasGap, isAnswer, lookAgain, press, shownWord, typedWord } from './typing.js';
+import { GROW_MAX, canCheck, createTyping, erase, hasGap, isAnswer, lookAgain, nearly, press, shownWord, typedWord } from './typing.js';
 import { isChecked, soundsLike } from './homophones.js';
 
 const type = (s, letters) => [...letters].reduce(press, s);
@@ -78,5 +78,31 @@ describe('homophones (hear-pick only)', () => {
   it('every typed hear-pick answer was checked for a second spelling', () => {
     // a new answer fails here: add its sound group, or put it in "alone", in homophones.json
     expect(typed.filter((i) => i.game === 'hear-pick' && !isChecked(i.answer)).map((i) => i.answer)).toEqual([]);
+  });
+});
+
+describe('almost the word (nearly)', () => {
+  const row = (answer, typed) => nearly(answer, typed).slots.map((ch) => ch || '_').join('');
+  it('keeps her right letters in the places they belong to', () => {
+    expect(row('bridge', 'brige')).toBe('bri_ge');
+    expect(row('boat', 'bote')).toBe('bo_t');
+    expect(row('ladder', 'lader')).toMatch(/^la(d_|_d)er$/);
+    expect(row('balloon', 'baloon')).toMatch(/^ba(l_|_l)oon$/);
+    expect(row('cake', 'cakke')).toBe('cake');
+    expect(row('cat', 'xyz')).toBe('___');
+  });
+  it('they are kept, the rest is hers to fill', () => {
+    const s = nearly('bridge', 'brige');
+    expect(canCheck(s)).toBe(false); // nothing to check before her first new letter
+    expect(isAnswer(press(s, 'd'))).toBe(true);
+    expect(typedWord(erase(press(s, 'd')))).toBe(typedWord(s));
+  });
+});
+
+describe('free typing (no answer)', () => {
+  it('takes any letters up to its own length', () => {
+    const s = type(createTyping('', { grow: true, max: 16 }), 'abcdefghijklmnopqrst');
+    expect(typedWord(s)).toHaveLength(16);
+    expect(shownWord(s)).toBe(typedWord(s));
   });
 });

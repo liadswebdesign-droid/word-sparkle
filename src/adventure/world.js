@@ -100,7 +100,7 @@ export function createWorld(level, { spots = [], done = [], made = {}, at, flyin
     mode: flying ? 'fly' : 'run',
     me: {
       x, y: 0, vx: 0, vy: 0, face: 1, ground: false, on: null, // on: what carries her ('g' | platform index | thing part)
-      coyote: 0, buffer: 0, rising: false, boing: false, pressed: 0, climbing: false, bumped: 0,
+      coyote: 0, buffer: 0, rising: false, boing: false, pressed: 0, climbing: false, bumped: 0, met: -1,
       safe: { x, y: 0 }, carry: null,
     },
     seen: { x, y: 0 },
@@ -489,12 +489,17 @@ function fly(w, input) {
     for (let i = 0; i < w.clouds.length; i++) {
       const [x, y, r, kind = 'soft'] = w.clouds[i];
       const dx = me.x - x;
+      if (i === me.met) { // a cloud throws her once, then lets her through: nobody is stuck behind one
+        if (Math.abs(dx) > r + 400) me.met = -1;
+        continue;
+      }
       const dy = me.y - TALL - y;
       if (dx * dx + (dy * dy) * 1.7 > (r + 34) * (r + 34)) continue;
       const below = dy > 0;
       me.vy = below ? 330 : -430;
       me.vx = dx < 0 ? -150 : me.vx + 60;
       me.bumped = 0.55;
+      me.met = i;
       say(w, 'puff', { i, kind });
       break;
     }
