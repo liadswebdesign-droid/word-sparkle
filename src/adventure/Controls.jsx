@@ -2,7 +2,8 @@
 // answer at pointerdown, every finger by itself, and a thumb may slide from left to right without lifting. They write
 // into one `input` object that world.js reads each frame: no state, no render while she runs.
 //
-//   <Controls input={input} flying away />    away: a panel is open, the buttons rest and nothing stays pressed
+//   <Controls input={input} flying away />    away: a panel or a scene change, the buttons rest; a finger that still holds
+//                                             left or right when they wake goes on running, without a new press
 import { useEffect, useRef } from 'preact/hooks';
 
 /** One input for the life of a scene. presses counts the jump presses, so that a tap shorter than a frame still jumps. */
@@ -21,7 +22,7 @@ export function Controls({ input, flying, away }) {
   rest.current = away;
   const sky = useRef(flying);
   sky.current = flying;
-  const clear = useRef(() => {});
+  const turn = useRef(() => {}); // the buttons go to rest, or wake
 
   useEffect(() => {
     const fingers = new Map(); // pointer id -> 'left' | 'right' | 'jump'
@@ -29,6 +30,7 @@ export function Controls({ input, flying, away }) {
     const apply = () => {
       const on = { left: keys.has('left'), right: keys.has('right'), jump: keys.has('jump') };
       for (const b of fingers.values()) on[b] = true;
+      if (rest.current) on.left = on.right = on.jump = false;
       if (on.jump && !input.jump) input.presses++;
       for (const b of ['left', 'right', 'jump']) {
         if (input[b] === on[b]) continue;
@@ -36,7 +38,11 @@ export function Controls({ input, flying, away }) {
         pads.current[b]?.classList.toggle('is-down', on[b]);
       }
     };
-    clear.current = () => { fingers.clear(); keys.clear(); apply(); };
+    turn.current = () => {
+      if (rest.current) keys.clear();
+      else if (!sky.current) for (const [id, b] of fingers) if (b === 'jump') fingers.delete(id); // no jump she did not press
+      apply();
+    };
     /** Which button a finger means: the area around a pad belongs to it, so a small thumb never misses. */
     const meant = (x, y) => {
       const { innerWidth: vw, innerHeight: vh } = window;
@@ -49,7 +55,7 @@ export function Controls({ input, flying, away }) {
       return x < (l.right + r.left) / 2 ? 'left' : 'right';
     };
     const down = (e) => {
-      if (rest.current || e.button > 0 || e.target.closest?.('.round-btn')) return;
+      if (e.button > 0 || e.target.closest?.('.round-btn, .adv-panel')) return;
       const b = meant(e.clientX, e.clientY);
       if (!b) return;
       fingers.set(e.pointerId, b);
@@ -73,7 +79,7 @@ export function Controls({ input, flying, away }) {
       apply();
     };
     const keyUp = (e) => { if (keys.delete(KEYS[e.key])) apply(); };
-    const gone = () => clear.current();
+    const gone = () => { fingers.clear(); keys.clear(); apply(); };
     const stop = (e) => e.preventDefault(); // no scroll, no zoom, no long-press menu on the world
     const area = root.current.parentNode;
     area.addEventListener('pointerdown', down);
@@ -91,7 +97,7 @@ export function Controls({ input, flying, away }) {
       gone();
     };
   }, [input]);
-  useEffect(() => { if (away) clear.current(); }, [away]);
+  useEffect(() => turn.current(), [away]);
 
   const pad = (name, label, turn) => <span ref={(el) => { pads.current[name] = el; }} class="adv-key" data-pad={name} role="button" aria-label={label}><Arrow turn={turn} /></span>;
   return (

@@ -81,8 +81,9 @@ export const swingAngle = (p, t) => ((p.deg * Math.PI) / 180) * Math.sin((2 * Ma
  * @param {number} [o.at] where she stands (x); default: the start of the scene
  * @param {boolean} [o.flying] she is in the air already
  * @param {boolean} [o.before] there is a scene behind this one: she may walk back into it
+ * @param {number} [o.presses] input.presses as the scene begins: only later ones are jumps
  */
-export function createWorld(level, { spots = [], done = [], made = {}, at, flying = false, before = false, tune = TUNE } = {}) {
+export function createWorld(level, { spots = [], done = [], made = {}, at, flying = false, before = false, presses = 0, tune = TUNE } = {}) {
   const x = at ?? level.start;
   const w = {
     level, tune, before,
@@ -100,7 +101,7 @@ export function createWorld(level, { spots = [], done = [], made = {}, at, flyin
     mode: flying ? 'fly' : 'run',
     me: {
       x, y: 0, vx: 0, vy: 0, face: 1, ground: false, on: null, // on: what carries her ('g' | platform index | thing part)
-      coyote: 0, buffer: 0, rising: false, boing: false, pressed: 0, climbing: false, bumped: 0, met: -1,
+      coyote: 0, buffer: 0, rising: false, boing: false, pressed: presses, climbing: false, bumped: 0, met: -1,
       safe: { x, y: 0 }, carry: null,
     },
     seen: { x, y: 0 },

@@ -56,6 +56,7 @@ export function World({ scene, done, made, start, face: look0 = 1, flying, befor
   const w = useMemo(() => {
     const needsOf = (id) => scene.spots.find((s) => s.id === id)?.needs;
     const made0 = createWorld(level, {
+      presses: input.presses, // the jumps of the last scene are not pressed again here
       spots: scene.spots, done, at: start, flying, before,
       made: Object.fromEntries(Object.entries(things).map(([id, word]) => [id, { w: word, needs: needsOf(id) }])),
     });

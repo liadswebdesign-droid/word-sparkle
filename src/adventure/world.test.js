@@ -52,6 +52,11 @@ describe('jumping', () => {
     i.presses++;
     expect(run(w, i, 60).some((e) => e.type === 'jump')).toBe(true);
   });
+  it('the presses of the scene before do not make her hop as she comes in', () => {
+    const jumps = (o) => run(createWorld(flat(), o), { ...pad(), presses: 5 }, 400).filter((e) => e.type === 'jump').length;
+    expect(jumps({ presses: 5 })).toBe(0);
+    expect(jumps({})).toBe(1); // what happened without it
+  });
   it('one press is one jump, also when she holds on', () => {
     const w = createWorld(flat());
     const i = pad();

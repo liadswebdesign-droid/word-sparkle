@@ -259,7 +259,7 @@ export default function Adventure({ params }) {
         <World key={scene.n} scene={scene.scene} done={scene.done} made={scene.made} start={scene.start} face={scene.face} flying={scene.flying} before={scene.before}
           words={WORDS} recipe={recipe} input={input} api={api} onEvent={onEvent} reduced={reduced} />
       )}
-      {scene && <Controls key={`c${scene.n}`} input={input} flying={flying} away={busy || !!panel || !!moment || !!end} />}
+      {scene && <Controls input={input} flying={flying} away={busy || !!panel || !!moment || !!end} />}
       {home > 0 && <Home recipe={recipe} map={home > 1} />}
       <PlayerContext.Provider value={player}>
         {body && <div class={`adv-panel ${panel.leaving ? 'is-leaving' : ''}`}>{body}</div>}
