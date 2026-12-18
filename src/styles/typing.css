@@ -8,8 +8,11 @@
   grid-template-columns: clamp(150px, 15vw, 200px) minmax(0, 1fr) clamp(170px, 18vw, 230px);
   grid-template-rows: minmax(0, 1fr) auto; row-gap: var(--sp-4); padding: 96px var(--sp-5) var(--sp-4);
 }
-.game-frame.is-typing .game-companion { gap: var(--sp-2); }
-.game-frame.is-typing .game-unicorn { max-width: 124px; }
+/* the column ends under the Back button: a long line (what a wrong trap word does) gets a wider bubble, and the unicorn
+   behind it gets a little smaller, so that the line never goes up under the button */
+.game-frame.is-typing .game-companion { align-self: stretch; justify-content: flex-end; min-height: 0; gap: var(--sp-2); }
+.game-frame.is-typing .game-bubble { flex: none; margin-inline: calc(-1 * var(--sp-2)); padding-inline: var(--sp-3); }
+.game-frame.is-typing .game-unicorn { flex: 0 1 167px; min-height: 96px; width: auto; aspect-ratio: 190 / 255; }
 .game-frame.is-typing .game-stage { gap: var(--sp-4); }
 .game-frame.is-typing .game-panel { min-height: 0; padding: var(--sp-3) var(--sp-5); gap: var(--sp-3); }
 .game-frame.is-typing .game-hear-big { width: min(100%, 260px); min-height: 132px; }
