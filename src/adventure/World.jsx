@@ -8,7 +8,7 @@ import { createWorld, openSpot } from './world.js';
 import { createView, setters } from './view.js';
 import { createActs } from './acts.js';
 import { HER_H, PETS_H, Puppet } from './Puppet.jsx';
-import { SCENE_LOOK, artUrl, bulk, farUrl, fillUrl, looksLeft, nearUrl, petUrl, pieceUrl, platUrl, thingArt, topPainted, topUrl, windUrl } from './art.js';
+import { SCENE_LOOK, TILES, artUrl, bulk, farUrl, fillUrl, looksLeft, nearUrl, petUrl, pieceUrl, platUrl, thingArt, topUrl, windUrl } from './art.js';
 
 export const WORLD_H = 800;
 const DEPTH = 760; // how far the ground goes down: the camera looks under it when the letter keys are open
@@ -43,10 +43,11 @@ function Part({ p, word, entry }) {
   if (p.kind === 'step' && ['stairs', 'stair', 'staircase', 'escalator', 'steps', 'step'].includes(word)) {
     return <img class="adv-pic adv-part" src={platUrl('brick', p.w)} alt="" width={p.w} height="52" style={{ left: `${-p.w / 2}px`, top: '-3px' }} draggable={false} />;
   }
-  const art = p.kind === 'spring' && word === 'trampoline' ? { src: pieceUrl('drum'), w: 150, h: 110, seat: 0.3 } : thingArt(word, entry, p.kind === 'spring' && word === 'spring' ? { w: p.w } : {});
+  const art = thingArt(word, entry, p.kind === 'spring' && word === 'spring' ? { w: p.w } : {});
   const w = p.kind === 'ferry' ? p.w * 1.28 : p.kind === 'lift' ? 220 : p.w * 1.1;
   const h = art.src ? (w * art.h) / art.w : w;
-  const seat = art.seat ?? (p.kind === 'ferry' ? 0.45 : p.kind === 'lift' ? 0.4 : 0.14);
+  const seat = p.kind === 'lift' && h > w * 0.62 ? 0.94 // it stands on the floor and she before it; on its back it would stand in the floor
+    : art.seat ?? (p.kind === 'ferry' ? 0.45 : p.kind === 'lift' ? 0.4 : 0.14);
   return <span class="adv-part" style={{ left: `${-w / 2}px`, top: `${-seat * h}px` }}><Pic art={art} size={w} ride={p.kind === 'ferry'} /></span>;
 }
 
@@ -101,7 +102,7 @@ export function World({ scene, done, made, start, face: look0 = 1, flying, befor
 
   useLayoutEffect(() => {
     els.actors.push(...actors());
-    const v = createView({ world: w, els, input, tiles: { far: SCENE_LOOK[scene.id].far, near: SCENE_LOOK[scene.id].near }, reduced, onEvent: (e) => latest.current(e) });
+    const v = createView({ world: w, els, input, tiles: TILES, reduced, onEvent: (e) => latest.current(e) });
     view.current = v;
     v.size(width);
     const act = createActs({ w, view: v, root: root.current, els, words, spotOf, reduced, faceFor });
@@ -162,8 +163,8 @@ export function World({ scene, done, made, start, face: look0 = 1, flying, befor
   return (
     <div ref={root} class={`adv-world is-${scene.id}`} style={{ background: look.sky }}>
       <div class="adv-scale" style={{ width: `${width}px`, height: `${WORLD_H}px`, transform: `scale(${scale})` }}>
-        <div ref={set('far')} class="adv-far" style={{ width: `${tile(look.far)}px`, backgroundImage: `url("${farUrl(scene.id)}")`, backgroundSize: `${look.far}px 800px` }} />
-        <div ref={set('near')} class="adv-near" style={{ width: `${tile(look.near)}px`, backgroundImage: `url("${nearUrl(scene.id)}")`, backgroundSize: `${look.near}px 800px` }} />
+        <div ref={set('far')} class="adv-far" style={{ width: `${tile(TILES.far)}px`, backgroundImage: `url("${farUrl(scene.id)}")`, backgroundSize: `${TILES.far}px 800px` }} />
+        <div ref={set('near')} class="adv-near" style={{ width: `${tile(TILES.near)}px`, backgroundImage: `url("${nearUrl(scene.id)}")`, backgroundSize: `${TILES.near}px 800px` }} />
         <div class="adv-mist" />
         <div ref={set('cam')} class="adv-cam">
           {scene.spots.map((s) => WIND_MOOD[s.id] && (!was.has(s.id) || s.id === 'k-tired') && <Wind key={s.id} id={s.id} job={level.jobs[s.id]} mood={was.has(s.id) ? 'asleep' : WIND_MOOD[s.id]} />)}
@@ -185,7 +186,7 @@ export function World({ scene, done, made, start, face: look0 = 1, flying, befor
 const Wind = ({ id, job, mood }) => (
   <div class={`adv-wind is-${mood}`} data-wind={id} style={{ left: `${job.x - 120}px`, top: `${job.y - 400 + (mood === 'asleep' ? NAP : 0)}px` }}>
     <div class="adv-wind-in">
-      <img src={windUrl(mood)} data-face alt="" width="420" height="300" draggable={false} />
+      <img src={windUrl(mood)} data-face alt="" draggable={false} />
       {mood !== 'asleep' && <span class="adv-gusts"><i /><i /><i /></span>}
       {mood === 'asleep' && <b class="adv-zzz">z z z</b>}
     </div>
@@ -219,7 +220,6 @@ function Ground({ scene, els, list, done }) {
   const { level } = scene;
   const top = topUrl(scene.id);
   const fill = fillUrl(scene.id);
-  const own = topPainted(scene.id);
   return (
     <>
       {(level.deco ?? []).map(([x, y, what], i) => <Deco key={`d${i}`} x={x} y={y} what={what} open={done.includes(DOOR_OF[what])} />)}
@@ -245,10 +245,10 @@ function Ground({ scene, els, list, done }) {
         return <div key={`k${k}`} ref={list('plats', i)} class="adv-plat is-moving" style={at(x, y)}><img src={platUrl(scene.id === 'woods' ? 'log' : scene.id === 'cave' ? 'stone' : 'cloud', wide)} alt="" width={wide} height="52" draggable={false} /></div>;
       })}
       {(level.ground ?? []).map(([a, b, y], i) => (
-        <div key={`g${i}`} class={`adv-ground ${own ? 'is-painted' : ''}`} style={{ left: `${a}px`, top: `${y - (own ? 14 : 2)}px`, width: `${b - a}px`, height: `${DEPTH}px`, backgroundImage: `url("${top}"), url("${fill}")`, backgroundPosition: `${-(a % 160)}px 0, ${-(a % 200)}px ${own ? 20 : 0}px` }} />
+        <div key={`g${i}`} class="adv-ground" style={{ left: `${a}px`, top: `${y - 2}px`, width: `${b - a}px`, height: `${DEPTH}px`, backgroundImage: `url("${top}"), url("${fill}")`, backgroundPosition: `${-(a % 160)}px 0, ${-(a % 200)}px 0` }} />
       ))}
       {(level.bounce ?? []).map(([x, y], i) => <span key={`b${i}`} class="adv-bounce" style={{ left: `${x - 75}px`, top: `${y - 104}px` }}><img ref={list('bounce', i)} src={pieceUrl(scene.id === 'castle' ? 'drum' : 'mushroom')} alt="" width="150" height="110" draggable={false} /></span>)}
-      {(level.clouds ?? []).map(([x, y, r, kind = 'soft'], i) => <span key={`c${i}`} class={`adv-cloud is-${kind}`} style={at(x - r * 1.45, y - r)}><img ref={list('clouds', i)} src={pieceUrl(`puff-${kind}`)} alt="" width={Math.round(r * 2.9)} draggable={false} /></span>)}
+      {(level.clouds ?? []).map(([x, y, r, kind = 'soft'], i) => <span key={`c${i}`} class={`adv-cloud is-${kind}`} style={at(x - r * 1.45, y - r)}><img ref={list('clouds', i)} src={kind === 'storm' ? artUrl('adv-puff-storm') : pieceUrl('puff-soft')} alt="" width={Math.round(r * 2.9)} draggable={false} /></span>)}
       {(level.stars ?? []).map(([x, y], i) => <span key={`t${i}`} ref={list('stars', i)} class="adv-star" style={{ left: `${x - 26}px`, top: `${y - 26}px`, '--i': i % 5 }}><img src={pieceUrl('star')} alt="" width="52" height="52" draggable={false} /></span>)}
     </>
   );
@@ -256,22 +256,22 @@ function Ground({ scene, els, list, done }) {
 
 const Bear = ({ job, fed }) => (
   <div class={`adv-bear ${fed ? 'is-fed' : ''}`} data-bear style={{ left: `${job.x - 40}px`, top: `${job.y - 236}px` }}>
-    <img src={pieceUrl('bear')} data-sleepy alt="" width="360" height="250" draggable={false} />
-    <img src={pieceUrl('bear-happy')} data-happy alt="" width="360" height="250" draggable={false} />
+    <img src={artUrl('adv-bear')} data-sleepy alt="" width="360" draggable={false} />
+    <img src={artUrl('adv-bear-happy')} data-happy alt="" width="360" draggable={false} />
   </div>
 );
 
 function Deco({ x, y, what, open }) {
   if (what === 'gate' || what === 'crystaldoor') {
     return (
-      <div class={`adv-gate is-${what} ${open ? 'is-open' : ''}`} data-gate={what} style={{ left: `${x - 150}px`, top: `${y - 426}px` }}>
-        <span class="adv-gate-hole"><img src={pieceUrl('gate')} data-door alt="" width="170" height="330" draggable={false} /></span>
-        <img src={pieceUrl('arch')} alt="" width="300" height="430" draggable={false} />
+      <div class={`adv-gate is-${what} ${open ? 'is-open' : ''}`} data-gate={what} style={{ left: `${x - 236}px`, top: `${y - 428}px` }}>
+        <span class="adv-gate-hole"><img src={artUrl('adv-gate')} data-door alt="" draggable={false} /></span>
+        <img src={artUrl('adv-gate-arch')} alt="" draggable={false} />
       </div>
     );
   }
   const pic = {
-    sign: [null, 0, 0], flowers: [null, 0, 0], hollow: [artUrl('prop-pine'), 260, 260], cavedoor: [artUrl('prop-cave'), 420, 420], caveexit: [artUrl('prop-cave'), 420, 420], party: [pieceUrl('party'), 420, 130],
+    sign: [null, 0, 0], flowers: [null, 0, 0], hollow: [artUrl('prop-pine'), 260, 260], cavedoor: [artUrl('prop-cave'), 420, 420], caveexit: [artUrl('prop-cave'), 420, 420], party: [artUrl('adv-party'), 400, 280],
   }[what];
   if (!pic?.[0]) return null;
   return <img class="adv-deco" data-deco={what} src={pic[0]} alt="" width={pic[1]} height={pic[2]} style={{ left: `${x - pic[1] / 2}px`, top: `${y - pic[2] + 10}px` }} draggable={false} />;
@@ -283,8 +283,8 @@ export function sceneArt({ scene, made, words, recipe }) {
   const plats = [...(level.plats ?? []).map(([, , w, look]) => platUrl(look ?? 'wood', w)), ...(level.movers ?? []).map((m) => platUrl(m.look ?? 'leaf', m.w)), ...(level.swings ?? []).map((m) => platUrl(m.look ?? 'swing', m.w))];
   return [...new Set([
     farUrl(scene.id), nearUrl(scene.id), topUrl(scene.id), fillUrl(scene.id), petUrl(recipe?.pet), ...plats, pieceUrl('star'), pieceUrl('cloudlet'), pieceUrl(scene.id === 'castle' ? 'drum' : 'mushroom'),
-    ...(level.water?.length ? [pieceUrl('water')] : []), ...(level.clouds?.length ? [pieceUrl('puff-soft'), pieceUrl('puff-storm')] : []), ...(level.swings?.length ? [pieceUrl(`hook-${scene.id}`)] : []),
-    ...scene.spots.flatMap((s) => (WIND_MOOD[s.id] ? [windUrl(WIND_MOOD[s.id]), windUrl('happy'), windUrl('asleep')] : s.id === 'w-bear' ? [pieceUrl('bear'), pieceUrl('bear-happy')] : s.id === 'k-gate' || s.id === 'c-code' ? [pieceUrl('gate'), pieceUrl('arch')] : [])),
+    ...(level.water?.length ? [pieceUrl('water')] : []), ...(level.clouds?.length ? [pieceUrl('puff-soft'), artUrl('adv-puff-storm')] : []), ...(level.swings?.length ? [pieceUrl(`hook-${scene.id}`)] : []),
+    ...scene.spots.flatMap((s) => (WIND_MOOD[s.id] ? [windUrl(WIND_MOOD[s.id]), windUrl('happy'), windUrl('asleep')] : s.id === 'w-bear' ? [artUrl('adv-bear'), artUrl('adv-bear-happy')] : s.id === 'k-gate' || s.id === 'c-code' ? [artUrl('adv-gate'), artUrl('adv-gate-arch')] : [])),
     ...Object.values(made).map((w) => words[w] && thingArt(w, words[w]).src),
   ])].filter(Boolean);
 }

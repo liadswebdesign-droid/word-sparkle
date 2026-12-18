@@ -15,7 +15,6 @@ import { readRuns, writeQuestList } from '../engine/quest.js';
 import { placeStates } from '../lib/places.js';
 import { bandOf } from '../adventure/bands.js';
 import { isFinished } from '../adventure/run.js';
-import { pieceUrl } from '../adventure/art.js';
 import { RoundButton } from '../components/RoundButton.jsx';
 import { Icon, Twinkle } from '../components/Icon.jsx';
 import { ReadingText } from '../components/reading/ReadingText.jsx';
@@ -76,7 +75,7 @@ export default function TownMap({ items = content.items }) {
           </div>
         ))}
         <div class={`map-castle ${castleNew ? 'is-new' : ''}`}>
-          <img src={pieceUrl('mapCastle')} alt="" draggable={false} />
+          <img src={`${BASE}art/adv-map-castle.webp`} alt="" draggable={false} />
           <button type="button" class="map-spot" onClick={tapCastle} aria-label={`${CASTLE.name}${castleNew ? ', new' : ''}`} />
           <span class="map-label" aria-hidden="true">{CASTLE.name}</span>
           {castleNew && <span class="map-new" aria-hidden="true"><b>NEW</b><Twinkle size={26} /></span>}

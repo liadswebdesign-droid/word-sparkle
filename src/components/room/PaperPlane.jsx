@@ -6,7 +6,6 @@ import { play } from '../../lib/sfx.js';
 import { createLearner } from '../../engine/learner.js';
 import { bandOf } from '../../adventure/bands.js';
 import { isStarted } from '../../adventure/run.js';
-import { pieceUrl } from '../../adventure/art.js';
 import { Twinkle } from '../Icon.jsx';
 import stagesData from '../../../content/stages.json';
 
@@ -23,7 +22,7 @@ export function PaperPlane({ onOpen }) {
   }, []);
   return (
     <button type="button" class="hub-plane" aria-label="A paper plane" onClick={() => { unlockAudio(); play('adv-whoosh'); onOpen(); }}>
-      <img src={pieceUrl('plane')} alt="" draggable={false} />
+      <img src={`${import.meta.env.BASE_URL}art/adv-paper-plane.webp`} alt="" draggable={false} />
       <Twinkle size={30} />
     </button>
   );

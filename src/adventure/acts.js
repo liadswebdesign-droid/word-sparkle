@@ -159,7 +159,7 @@ export function createActs({ w, view, root, els, words, spotOf, reduced, faceFor
   async function openDoor(name) {
     play('adv-door');
     const gate = $(`[data-gate="${name}"]`);
-    await go(gate?.querySelector('[data-door]'), [{ transform: 'none' }, { transform: 'translateY(-300px)' }], 900, { easing: 'ease-in-out' });
+    await go(gate?.querySelector('[data-door]'), [{ transform: 'none' }, { transform: 'translateY(-345px)' }], 900, { easing: 'ease-in-out' });
     gate?.classList.add('is-open');
   }
 

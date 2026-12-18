@@ -10,6 +10,8 @@ import { play } from '../lib/sfx.js';
 import { platAt, step, swingAngle } from './world.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+/** x inside one tile, also left of the start (there % alone moves the background off the left edge). */
+export const wrap = (x, tile) => ((x % tile) + tile) % tile;
 /** How far to go towards a goal in dt so that the way feels the same at 60 and at 120 pictures a second. */
 const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
 const REST = 430; // her feet are never higher on the screen than this, so there is room above her
@@ -113,8 +115,8 @@ export function createView({ world: w, els, input, tiles, reduced = false, onEve
     const sx = cam.x;
     els.cam.style.transform = `translate3d(${-sx}px, ${-cam.y}px, 0)`;
     const k = reduced ? 0.04 : 1;
-    els.far.style.transform = `translate3d(${-((sx * 0.14 * k) % tiles.far)}px, ${-Math.max(0, cam.y) * 0.12}px, 0)`;
-    els.near.style.transform = `translate3d(${-((sx * 0.42 * k) % tiles.near)}px, ${-cam.y * 0.5}px, 0)`;
+    els.far.style.transform = `translate3d(${-wrap(sx * 0.14 * k, tiles.far)}px, ${-Math.max(0, cam.y) * 0.12}px, 0)`;
+    els.near.style.transform = `translate3d(${-wrap(sx * 0.42 * k, tiles.near)}px, ${-cam.y * 0.5}px, 0)`;
     if (els.dark) els.dark.style.transform = `translate3d(${x - sx}px, ${y - cam.y - 100}px, 0)`;
     puppet(dt, x, y);
     follow(dt, x, y);

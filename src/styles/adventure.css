@@ -7,7 +7,6 @@
 .adv-world { position: absolute; inset: 0; overflow: hidden; contain: strict; }
 .adv-scale { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .adv-far, .adv-near { position: absolute; left: 0; top: 0; height: 800px; background-repeat: repeat-x; will-change: transform; pointer-events: none; }
-.adv-near { opacity: 0.9; }
 /* the far ground fades at the bottom, so a gap looks like a gap */
 .adv-mist { position: absolute; left: 0; right: 0; top: 560px; height: 240px; background: linear-gradient(rgb(255 250 253 / 0), rgb(255 250 253 / 0.92) 85%); }
 .is-cave .adv-mist { background: linear-gradient(rgb(36 23 64 / 0), rgb(36 23 64 / 0.95) 85%); }
@@ -19,7 +18,6 @@
   background-repeat: repeat-x, repeat; background-size: 160px 64px, 200px 180px; background-origin: border-box;
 }
 /* a painted top has grass above its line: no border over it, and the fill starts under it */
-.adv-ground.is-painted { border: 0; border-radius: 0; background-clip: border-box; }
 .adv-plat { position: absolute; left: 0; top: 0; }
 .adv-plat.is-near.is-moving, .adv-plat.is-near.is-swing { will-change: transform; }
 .adv-plat.is-moving img { margin-top: -3px; }
@@ -65,7 +63,7 @@
 .adv-emoji { display: grid; place-items: center; line-height: 1; font-family: system-ui, sans-serif; white-space: nowrap; }
 .adv-visitor { position: absolute; width: auto; opacity: 0; }
 .adv-bear { position: absolute; width: 360px; height: 250px; transition: transform 700ms var(--ease-in-out); }
-.adv-bear img { position: absolute; inset: 0; transform-origin: 40% 100%; }
+.adv-bear img { position: absolute; left: 0; bottom: 0; height: auto; transform-origin: 40% 100%; }
 .adv-bear [data-sleepy] { animation: adv-breathe 3.2s var(--ease-in-out) infinite; }
 .adv-bear [data-happy], .adv-bear.is-fed [data-sleepy] { visibility: hidden; }
 .adv-bear.is-fed [data-happy] { visibility: visible; }
@@ -74,6 +72,7 @@
 @keyframes adv-breathe { 50% { transform: scale(1.015, 1.035); } }
 .adv-wind { position: absolute; width: 420px; height: 300px; transform-origin: 50% 100%; transition: translate 450ms var(--ease-out), scale 450ms var(--ease-out); }
 .is-lifted .adv-wind { translate: 0 86px; scale: 0.72; } /* its face stays under a long clue */
+.adv-wind [data-face] { display: block; width: 420px; height: 330px; margin-top: -30px; object-fit: contain; object-position: 50% 100%; }
 .adv-wind-in { animation: adv-float 3.4s var(--ease-in-out) infinite; }
 @keyframes adv-float { 50% { transform: translateY(-14px); } }
 .adv-wind.is-cold:not(.is-calm) [data-face] { animation: adv-shiver 260ms linear infinite; }
@@ -85,9 +84,10 @@
 .adv-wind.is-calm .adv-gusts { display: none; }
 .adv-wind.is-asleep .adv-wind-in { animation: adv-breathe 4s var(--ease-in-out) infinite; transform-origin: 50% 100%; }
 .adv-zzz { position: absolute; right: 10px; top: -10px; font-family: var(--font-ui); font-size: 40px; letter-spacing: 6px; color: var(--c-wand); animation: adv-float 2.6s var(--ease-in-out) infinite; }
-.adv-gate { position: absolute; width: 300px; height: 430px; }
-.adv-gate > img { position: absolute; inset: 0; }
-.adv-gate-hole { position: absolute; left: 65px; bottom: 4px; width: 170px; height: 330px; overflow: hidden; border-radius: 85px 85px 0 0; }
+.adv-gate { position: absolute; width: 472px; height: 432px; }
+.adv-gate img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the doors are the whole picture, seen only through the arch's opening (the same outline cuts adv-gate-arch: adv_scenes.py) */
+.adv-gate-hole { position: absolute; inset: 0; clip-path: polygon(21.6% 98.2%, 21.6% 85.6%, 20.8% 81.6%, 20.8% 51.1%, 21.6% 50.6%, 22.8% 43.3%, 24.8% 37.8%, 28.7% 30.7%, 33.8% 25.7%, 40.2% 22.5%, 44.7% 21.3%, 46.1% 22.6%, 50% 24.7%, 53.9% 22.6%, 55.3% 21.3%, 59.8% 22.5%, 66.2% 25.7%, 71.3% 30.7%, 75.2% 37.8%, 77.2% 43.3%, 78.9% 50.6%, 79.5% 51.1%, 79.5% 81.6%, 78.5% 85.6%, 78.5% 98.2%); }
 .adv-gate.is-crystaldoor { filter: hue-rotate(-35deg); }
 .adv-gate.is-open [data-door] { visibility: hidden; }
 
