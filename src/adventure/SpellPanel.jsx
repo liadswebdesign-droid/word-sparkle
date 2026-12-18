@@ -92,7 +92,7 @@ export function SpellPanel({ spot, band, words, player, show, fizzle, onDone }) 
     if (is === 'known') {
       hush();
       const said = (async () => {
-        for (const line of [named(words[word]), words[word].oops, `But ${spot.not}`]) if (line && live.current) await sayAndWait(line);
+        for (const line of [named(words[word]), words[word].oops]) if (line && live.current) await sayAndWait(line);
       })();
       await Promise.all([show(word), said]);
     } else {
@@ -102,7 +102,11 @@ export function SpellPanel({ spot, band, words, player, show, fizzle, onDone }) 
     }
     if (!live.current) return true;
     setBusy(false);
-    if (is !== 'real' || s.misses > 1) openCards();
+    if (is === 'known') {
+      helped(STEPS.LOOK);
+      setCards(true);
+      say(`But ${spot.not}`); // she may type over it
+    } else if (is === 'none' || s.misses > 1) openCards();
     return false;
   }
 
