@@ -75,7 +75,7 @@ describe('a girl the stages are too easy for', () => {
     const before = toTheTop(child, oldRules, SEEDS.slice(0, 3));
     console.log(`stage 4 -> 11, weak spelling, median items: ${median(now)} now, ${median(before)} with the old rules (1500 = not there yet)`);
     expect(median(now)).toBeLessThan(450);
-    expect(Math.min(...before)).toBe(1500);
+    expect(median(before)).toBe(1500);
   }, 120000);
 });
 

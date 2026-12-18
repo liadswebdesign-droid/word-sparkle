@@ -18,6 +18,7 @@ export const TAP_DOWN_RATIO = 1 / 3; // more than a third of a passage tapped ->
 export const PASSAGE_MIN_WORDS = 3;
 export const REST_ITEMS = 8; // a word rests this many items before it comes back, in any game
 export const READING_RUN = 3; // at most this many reading items in a row while a typed one fits
+export const TYPING_RUN = 5; // and this many typed ones while a reading item fits
 const REQUEUE_GAP = 2; // a re-queued item comes back after this many other items, or one more (see nextItem)
 const REQUEUES_A_DAY = 2; // and at most this often in a day: after that it waits for its review
 const KEY = 'learner';
@@ -211,7 +212,8 @@ export function createLearner({ storage, stages, now = Date.now, rng = Math.rand
    * Order: re-queued misses (later this session) -> confidence items when the rolling rate is under 75% ->
    * due reviews -> weak patterns -> new items -> least recently seen. Never repeats the last item if another exists, and
    * a word of the last REST_ITEMS items waits, in every game, while anything else fits (a re-queued miss may come back).
-   * After READING_RUN reading items in a row only a typed one may come, while one fits, whatever the order says.
+   * After READING_RUN reading items in a row only a typed one may come, while one fits, whatever the order says; after
+   * TYPING_RUN typed ones only a reading one.
    */
   function nextItem(pool) {
     if (!Array.isArray(pool) || pool.length === 0) return null;
@@ -222,15 +224,16 @@ export function createLearner({ storage, stages, now = Date.now, rng = Math.rand
     const stat = (x) => state.items[x.id];
     const rate = rolling();
 
-    // her turn to type (see above): days of reading reviews, the easy items and the places made long runs of tapping
+    // time for the other kind (see above): days of reviews, the easy items and the places made long runs of one
+    const typedLast = !!state.served.at(-1)?.typed;
+    const otherKind = (x) => isTyped(x) !== typedLast;
     const fits = notLast.filter((x) => !wasRecent(x));
-    const lately = state.served.slice(-READING_RUN);
-    const typingNow = lately.length === READING_RUN && !lately.some((v) => v.typed) && fits.some(isTyped);
+    const lately = state.served.slice(typedLast ? -TYPING_RUN : -READING_RUN);
+    const change = lately.length === (typedLast ? TYPING_RUN : READING_RUN) && lately.every((v) => !!v.typed === typedLast) && fits.some(otherKind);
 
     // a miss waits for one more item when it would make two of a kind in a row: a missed word next to another typed one
     // took the place of a reading item, and only those move her level
-    const typedLast = !!state.served.at(-1)?.typed;
-    const backNow = (q, x) => (q.after < state.count || isTyped(x) !== typedLast) && (!typingNow || isTyped(x));
+    const backNow = (q, x) => otherKind(x) || (q.after < state.count && !change);
     const queue = state.requeue.filter((q) => q.date === date && q.after <= state.count);
     const queued = queue.map((q) => q.id);
     const fromQueue = notLast.filter((x) => queue.some((q) => q.id === x.id && backNow(q, x)));
@@ -238,7 +241,7 @@ export function createLearner({ storage, stages, now = Date.now, rng = Math.rand
     const requeued = pick(fromQueue, 'requeue');
     if (requeued) return requeued;
 
-    const rested = typingNow ? fits.filter(isTyped) : fits;
+    const rested = change ? fits.filter(otherKind) : fits;
     const cands = rested.length ? rested : notLast;
     // items that are equal by every rule come in her own order, another one each day: not the content files' order, which
     // has the same words in the same order for every game, and not her sister's

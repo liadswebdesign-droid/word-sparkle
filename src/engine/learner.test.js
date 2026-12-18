@@ -411,6 +411,16 @@ describe('at most 3 reading items in a row while a typed one fits', () => {
     for (const x of reads.slice(0, 3)) spell.record(x.id, result(x));
     expect(spell.nextItem([...reads, frog, ship])).toMatchObject({ item: { id: 'ship' }, reason: 'requeue' });
   });
+  it('after 5 typed items a reading one comes in the same way, whatever is due', () => {
+    const c = clock();
+    const L = createLearner({ storage: memStorage(), stages, now: c.now, rng: () => 0.3 });
+    L.setStage(3);
+    const typed = words(['ship', 'frog', 'moon', 'duck', 'rain', 'cake', 'tree', 'star', 'fish', 'boat', 'milk', 'hand']);
+    for (const x of typed) L.record(x.id, result(x)); // yesterday she only typed
+    c.day(1);
+    expect(turns(L, [...typed, ...reads.slice(0, 2)], 12)).toBe('R T* T* T* T* T* R T* T* T* T* T*');
+    expect(L.nextItem(typed).item.game).toBe('scramble'); // with nothing to read, typing goes on
+  });
   it('a save from before this rule: no crash, and a typed item comes soon', () => {
     const storage = memStorage();
     createLearner({ storage, stages, now: () => NOON, rng: () => 0.3 }).record('r0', result(reads[0]));
