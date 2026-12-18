@@ -5,6 +5,7 @@ import { h, render } from 'preact';
 import content from '../gen/content.json';
 import { isTyped, typedPart, TYPED_GAMES } from '../lib/typed.js';
 import { fire, openPage } from '../components/typing/mini-dom.js';
+import { QUIET_MS } from '../components/typing/Keyboard.jsx';
 import { DIFFERENT_WORD } from './Riddle.jsx';
 import { TWO_SPELLINGS } from './HearPick.jsx';
 import { GAMES } from './index.js';
@@ -36,7 +37,7 @@ afterEach(() => {
 const wait = (ms) => vi.advanceTimersByTimeAsync(ms);
 async function open(item) {
   render(h(GAMES[item.game], { key: item.id, item, onResult: (r) => results.push(r) }), page.root);
-  await wait(50);
+  await wait(QUIET_MS);
 }
 const keyOf = (k) => page.all((el) => el.attrs['data-key'] === k)[0];
 const tap = (k) => fire(keyOf(k), 'pointerdown');
@@ -222,6 +223,18 @@ describe('quick fingers and real keys', () => {
     type(eight.answer); // no time passes between the presses
     await wait(0);
     expect(slots().replace(/\|/g, '')).toBe(eight.answer);
+  });
+  it('a hasty double tap on Next types nothing into the next word', async () => {
+    const item = byId('z4-hp-cape');
+    render(h(GAMES[item.game], { key: 'next', item, onResult: (r) => results.push(r) }), page.root);
+    await wait(QUIET_MS - 100);
+    tap('y');
+    await wait(0);
+    expect(slots().replace(/\|/g, '')).toBe('');
+    await wait(100);
+    await attempt(lettersOf(item));
+    expect(results).toHaveLength(1);
+    expect(results[0]).toMatchObject({ correct: true, hintsUsed: 0 });
   });
   it('check pressed twice counts once, wrong or right', async () => {
     await open(eight);
