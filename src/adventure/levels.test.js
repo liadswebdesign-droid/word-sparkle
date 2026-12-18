@@ -3,7 +3,7 @@ import { FIXTURE } from './fixture.js';
 import { shapeChapter } from './data.js';
 import { findWay, play, settle } from './robot.js';
 import { WAYS } from './things.js';
-import { TUNE, createWorld, openSpot, platAt, takeOff } from './world.js';
+import { TUNE, createWorld, openSpot, platAt, step, takeOff } from './world.js';
 
 const chapter = shapeChapter(FIXTURE.chapters[0]);
 const sceneOf = (id) => chapter.scenes.find((s) => s.id === id);
@@ -115,6 +115,24 @@ describe('the robot plays the levels', () => {
     }
     expect(falls).toBeGreaterThan(20); // it did miss jumps
   }, 120000);
+
+  it('the cushion over the last drum of the castle does not drop her into the gap behind it', () => {
+    const scene = sceneOf('castle');
+    for (const jump of [false, true]) { // she holds on to "right" from the drum on, and jumps off the cushion or not
+      const w = createWorld(scene.level, { spots: scene.spots, done: scene.spots.map((s) => s.id), at: 19950 });
+      const input = { left: false, right: true, jump: false, presses: 0 };
+      const i = w.plats.findIndex((p) => p.x === 20610);
+      let onIt = false;
+      let fell = false;
+      for (let t = 0; t < 5000 && w.me.x < 21200; t += 1000 / 60) {
+        step(w, input, 1000 / 60);
+        onIt ||= w.me.on === i;
+        if (jump && w.me.on === i && w.me.x > 20760 && !input.jump) { input.jump = true; input.presses++; }
+        fell ||= w.events.splice(0).some((e) => e.type === 'fall');
+      }
+      expect([onIt, fell]).toEqual([true, false]);
+    }
+  });
 
   it('she can walk back to the start of a scene', () => {
     for (const scene of chapter.scenes.filter((s) => s.mode === 'run')) {
