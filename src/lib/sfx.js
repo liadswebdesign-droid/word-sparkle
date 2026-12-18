@@ -45,6 +45,20 @@ export const SOUNDS = {
   // a soft ding-dong, the friendly doorbell: two round bell notes, the second lower and longer
   doorbell: [o(E5 * 2, E5 * 2, 0, 0.32, 0.12, 'triangle'), o(E5, E5, 0, 0.32, 0.05), o(C5 * 2, C5 * 2, 0.3, 0.48, 0.12, 'triangle'), o(C5, C5, 0.3, 0.48, 0.05)],
   gift: [air(1800, 5000, 0, 0.2, 0.06), o(C5, C5, 0.2, 0.55, 0.12, 'triangle'), o(E5, E5, 0.25, 0.5, 0.12, 'triangle'), o(G5, G5, 0.3, 0.45, 0.12, 'triangle'), o(C6, C6, 0.3, 0.45, 0.07)],
+  // the adventure (adventure/view.js, acts.js): quick and quiet, they come often
+  'adv-jump': [o(300, 560, 0, 0.13, 0.09, 'triangle')],
+  'adv-land': [o(190, 120, 0, 0.07, 0.1), air(500, 300, 0, 0.06, 0.04)],
+  'adv-boing': [o(220, 760, 0, 0.2, 0.15, 'triangle'), o(440, 900, 0.05, 0.2, 0.05)],
+  'adv-puff': [air(600, 1500, 0, 0.22, 0.09), o(330, 480, 0, 0.16, 0.08)],
+  'adv-splash': [air(900, 3200, 0, 0.32, 0.1), o(420, 900, 0.05, 0.14, 0.07), o(520, 1100, 0.17, 0.12, 0.05)],
+  'adv-whoosh': [air(400, 2200, 0, 0.45, 0.08)],
+  'adv-giggle': [o(880, 1100, 0, 0.08, 0.08), o(990, 1240, 0.11, 0.08, 0.08), o(880, 1180, 0.22, 0.08, 0.07), o(1046, 1400, 0.33, 0.1, 0.07)],
+  'adv-chomp': [air(1400, 700, 0, 0.09, 0.12), o(240, 330, 0, 0.09, 0.1, 'triangle')],
+  'adv-knock': [o(210, 170, 0, 0.07, 0.16, 'triangle'), air(900, 700, 0, 0.04, 0.06)],
+  'adv-door': [air(250, 700, 0, 0.5, 0.07), o(196, 262, 0, 0.45, 0.07, 'triangle'), o(G5, G5, 0.45, 0.3, 0.1)],
+  'adv-yawn': [o(330, 520, 0, 0.3, 0.07), o(520, 300, 0.3, 0.45, 0.07)],
+  // stars one after the other climb this scale, a soft bell each
+  ...Object.fromEntries([C5, 587.33, E5, G5, 880, C6, 1174.66, E6].map((f, i) => [`adv-star-${i}`, [o(f * 2, f * 2, 0, 0.3, 0.07), o(f, f, 0, 0.22, 0.06, 'triangle')]])),
 };
 export const SOUND_NAMES = Object.keys(SOUNDS);
 /** How long a sound lasts, in seconds (its latest voice end). */

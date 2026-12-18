@@ -1,0 +1,110 @@
+/* The adventure (screens/Adventure.jsx, adventure/*). Every class and keyframe starts with adv-. The world is moved by
+   adventure/view.js: transforms and opacity only. */
+
+.adv-play { background: var(--c-sky-100); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+
+/* ---- the world ------------------------------------------------------------------------------------------------------- */
+.adv-world { position: absolute; inset: 0; overflow: hidden; contain: strict; }
+.adv-scale { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.adv-far, .adv-near { position: absolute; left: 0; top: 0; height: 800px; background-repeat: repeat-x; will-change: transform; pointer-events: none; }
+.adv-near { opacity: 0.9; }
+/* the far ground fades at the bottom, so a gap looks like a gap */
+.adv-mist { position: absolute; left: 0; right: 0; top: 560px; height: 240px; background: linear-gradient(rgb(255 250 253 / 0), rgb(255 250 253 / 0.92) 85%); }
+.is-cave .adv-mist { background: linear-gradient(rgb(36 23 64 / 0), rgb(36 23 64 / 0.95) 85%); }
+.adv-hook { position: absolute; }
+.adv-cam { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.adv-cam img { display: block; pointer-events: none; }
+.adv-ground {
+  position: absolute; box-sizing: border-box; border: 5px solid var(--c-line); border-bottom: 0; border-radius: 22px 22px 0 0;
+  background-repeat: repeat-x, repeat; background-size: 160px 64px, 200px 180px; background-origin: border-box;
+}
+/* a painted top has grass above its line: no border over it, and the fill starts under it */
+.adv-ground.is-painted { border: 0; border-radius: 0; background-clip: border-box; }
+.adv-plat { position: absolute; left: 0; top: 0; }
+.adv-plat.is-near.is-moving, .adv-plat.is-near.is-swing { will-change: transform; }
+.adv-plat.is-moving img { margin-top: -3px; }
+.adv-plat.is-swing { width: 0; height: 0; }
+.adv-plat.is-swing i { position: absolute; top: 0; width: 6px; background: var(--c-line); border-radius: 3px; }
+.adv-plat.is-swing img { position: absolute; }
+.adv-bounce { position: absolute; }
+.adv-bounce img { transform-origin: 50% 100%; }
+.adv-star { position: absolute; }
+.adv-star.is-near { animation: adv-star 1.9s var(--ease-in-out) infinite alternate; animation-delay: calc(var(--i) * -0.31s); }
+@keyframes adv-star { from { transform: translateY(4px) rotate(-8deg); } to { transform: translateY(-6px) rotate(8deg); } }
+.adv-cloud { position: absolute; left: 0; top: 0; }
+.adv-cloud img { height: auto; }
+.adv-deco { position: absolute; }
+.adv-water { position: absolute; height: 700px; overflow: hidden; pointer-events: none; }
+.adv-water i { position: absolute; inset: 0 -120px 0 0; background-size: 120px 190px; background-repeat: repeat; opacity: 0.88; animation: adv-water 3.6s linear infinite; }
+@keyframes adv-water { to { transform: translateX(-120px); } }
+
+/* ---- her, and the pet ----------------------------------------------------------------------------------------------------- */
+.adv-her { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.adv-flip { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.adv-figure { position: absolute; left: 0; translate: -50% 0; }
+.adv-leg, .adv-leg-cut, .adv-body, .adv-hips, .adv-torso { position: absolute; inset: 0; }
+.adv-leg, .adv-body { will-change: transform; }
+.adv-her .avatar-img { transition: none; display: block; }
+.adv-shadow { position: absolute; left: -50px; top: -8px; width: 100px; height: 16px; border-radius: 50%; background: var(--sh-contact); }
+.adv-cloudlet { position: absolute; left: -105px; top: -42px; width: 210px; opacity: 0; }
+.adv-mount { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.adv-mount-pic { position: absolute; }
+.adv-pet { position: absolute; left: 0; top: 0; margin: -78px 0 0 -42px; width: auto; transform-origin: 42px 78px; will-change: transform; }
+.adv-dust, .adv-bit { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; }
+.adv-dust { width: 26px; height: 26px; margin: -13px; border-radius: 50%; background: #fff; box-shadow: inset 0 -4px 0 rgb(74 43 94 / 0.1); }
+.adv-bit { width: 18px; height: 18px; margin: -9px; border-radius: 6px; background: var(--c-lemon-100); border: 2.5px solid var(--c-line); rotate: 45deg; }
+.adv-bit.drop { rotate: 0deg; border-radius: 50%; background: var(--c-sky-300); }
+.adv-bit.crumb { border-radius: 50%; width: 13px; height: 13px; background: var(--c-peach-100); }
+.adv-bit.heart { background: #F58FB8; border-radius: 50% 50% 6px 50%; }
+
+/* ---- things, the bear, the Wind, gates ---------------------------------------------------------------------------------------- */
+.adv-made { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.adv-made-in { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.adv-part { position: absolute; max-width: none; }
+.adv-part.is-lit::before { content: ''; position: absolute; inset: -55%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 246 214 / 0.95), rgb(255 246 214 / 0)); z-index: -1; }
+.adv-emoji { display: grid; place-items: center; line-height: 1; font-family: system-ui, sans-serif; white-space: nowrap; }
+.adv-visitor { position: absolute; width: auto; opacity: 0; }
+.adv-bear { position: absolute; width: 360px; height: 250px; transition: transform 700ms var(--ease-in-out); }
+.adv-bear img { position: absolute; inset: 0; transform-origin: 40% 100%; }
+.adv-bear [data-sleepy] { animation: adv-breathe 3.2s var(--ease-in-out) infinite; }
+.adv-bear [data-happy], .adv-bear.is-fed [data-sleepy] { visibility: hidden; }
+.adv-bear.is-fed [data-happy] { visibility: visible; }
+.adv-bear.is-fed { transform: translate(70px, -26px) scale(0.86); }
+@keyframes adv-breathe { 50% { transform: scale(1.015, 1.035); } }
+.adv-wind { position: absolute; width: 420px; height: 300px; }
+.adv-wind-in { animation: adv-float 3.4s var(--ease-in-out) infinite; }
+@keyframes adv-float { 50% { transform: translateY(-14px); } }
+.adv-wind.is-cold:not(.is-calm) [data-face] { animation: adv-shiver 260ms linear infinite; }
+@keyframes adv-shiver { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.adv-gusts i { position: absolute; left: 0; top: 120px; width: 130px; height: 9px; border-radius: 5px; background: #fff; opacity: 0; animation: adv-gust 1.8s var(--ease-out) infinite; }
+.adv-gusts i:nth-child(2) { top: 170px; animation-delay: 0.5s; }
+.adv-gusts i:nth-child(3) { top: 216px; animation-delay: 1s; }
+@keyframes adv-gust { 0% { transform: translateX(20px) scaleX(0.3); opacity: 0; } 30% { opacity: 0.95; } 100% { transform: translateX(-260px) scaleX(1.2); opacity: 0; } }
+.adv-wind.is-calm .adv-gusts { display: none; }
+.adv-wind.is-asleep .adv-wind-in { animation: adv-breathe 4s var(--ease-in-out) infinite; transform-origin: 50% 100%; }
+.adv-zzz { position: absolute; right: 10px; top: -10px; font-family: var(--font-ui); font-size: 40px; letter-spacing: 6px; color: var(--c-wand); animation: adv-float 2.6s var(--ease-in-out) infinite; }
+.adv-gate { position: absolute; width: 300px; height: 430px; }
+.adv-gate > img { position: absolute; inset: 0; }
+.adv-gate-hole { position: absolute; left: 65px; bottom: 4px; width: 170px; height: 330px; overflow: hidden; border-radius: 85px 85px 0 0; }
+.adv-gate.is-crystaldoor { filter: hue-rotate(-35deg); }
+.adv-gate.is-open [data-door] { visibility: hidden; }
+
+/* the cave before she has a light: she sees as far as her own little glow */
+.adv-dark { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform, opacity; pointer-events: none; }
+.adv-dark i { position: absolute; left: -1700px; top: -1200px; width: 3400px; height: 2400px; background: radial-gradient(circle 420px at 50% 50%, rgb(28 16 54 / 0) 45%, rgb(28 16 54 / 0.93) 100%); }
+
+/* ---- buttons under her thumbs ------------------------------------------------------------------------------------------------- */
+.adv-pad { position: absolute; bottom: var(--sp-5); z-index: 6; display: flex; gap: var(--sp-4); touch-action: none; transition: opacity var(--dur-ui) var(--ease-out), transform var(--dur-ui) var(--ease-out); }
+.adv-pad.is-left { left: var(--sp-5); }
+.adv-pad.is-right { right: var(--sp-5); }
+.adv-pad.is-away { opacity: 0; transform: translateY(40px); pointer-events: none; }
+.adv-key {
+  display: grid; place-items: center; width: 112px; height: 112px; border-radius: 50%; color: var(--c-wand); background: rgb(255 255 255 / 0.86);
+  border: 5px solid var(--c-cloud); box-shadow: 0 7px 0 rgb(74 43 94 / 0.22); touch-action: none; transition: transform 70ms var(--ease-out), box-shadow 70ms var(--ease-out);
+}
+.adv-pad.is-right .adv-key { width: 136px; height: 136px; color: var(--c-on-action); background: rgb(139 92 214 / 0.9); }
+.adv-key.is-down { transform: translateY(5px) scale(0.96); box-shadow: 0 2px 0 rgb(74 43 94 / 0.22); }
+
+@media (prefers-reduced-motion: reduce) {
+  .adv-star.is-near, .adv-water i, .adv-wind-in, .adv-wind [data-face], .adv-gusts i, .adv-bear img, .adv-zzz { animation: none !important; }
+}

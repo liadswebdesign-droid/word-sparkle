@@ -13,6 +13,7 @@ export const GAMES = ['read-pick', 'hear-pick', 'trap', 'chain', 'scramble', 'hi
 export const QUEST_FORMATS = ['show', 'hunt', 'escape', 'detective', 'errand', 'recipe'];
 export const SENDERS = ['friend-1', 'friend-2', 'friend-3', 'unicorn', 'muddler'];
 const DATA_FILES = new Set(['stages.json', 'word-overrides.json', 'names.json', 'scramble-blocklist.json']);
+const NOT_ITEMS = new Set(['play', 'adventure']); // folders with their own build: play-lib.mjs, adventure-lib.mjs
 const SRC = /^(new|bank-[A-L]-[a-z0-9-]+)$/;
 const GAP = '___';
 const REAL_CONTENT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../content');
@@ -22,7 +23,7 @@ function itemFiles(dir) {
   const out = [];
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
-    if (e.isDirectory()) { if (e.name !== 'play') out.push(...itemFiles(p)); } // content/play holds the game data, not items
+    if (e.isDirectory()) { if (!NOT_ITEMS.has(e.name)) out.push(...itemFiles(p)); }
     else if (e.name.endsWith('.json')) out.push(p);
   }
   return out;
