@@ -40,7 +40,7 @@
             "5": "He is as big as a truck, so you can't lift him. No one has fed him, and he is licking his lips at your hat.",
             "8": "He is as big as a truck, so you can't roll him off the path. He slept all winter and did not get one bite. Look, he is licking his lips at your left leg!"
           },
-          "ideas": { "2": [ "ham", "plum", "milk" ], "5": [ "cupcake", "sandwich", "pancake" ], "8": [ "popcorn", "strawberry", "cheese" ] },
+          "ideas": { "2": [ "bun", "plum", "milk" ], "5": [ "cupcake", "sandwich", "pancake" ], "8": [ "popcorn", "strawberry", "cheese" ] },
           "not": "the bear is still hungry.",
           "done": "Crunch, munch, burp! The bear rolls over to make room and gives you a sleepy high five."
         },
