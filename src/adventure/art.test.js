@@ -8,7 +8,7 @@ const artOf = (w, o) => thingArt(w, WORDS[w], o);
 
 describe('the pictures of typed words', () => {
   it('a thing whose emoji shows something else is drawn, and every drawing has a word', () => {
-    for (const w of ['blanket', 'floatie', 'pole', 'spring', 'steps', 'glowstick', 'whistle', 'hammock']) expect(artOf(w).src, w).toMatch(/^data:image\/svg/);
+    for (const w of ['blanket', 'floatie', 'pole', 'ladder', 'spring', 'steps', 'glowstick', 'whistle', 'hammock']) expect(artOf(w).src, w).toMatch(/^data:image\/svg/);
     for (const w of Object.keys(DRAWINGS)) {
       expect(WORDS[w], w).toBeTruthy();
       expect(artOf(w).w).toBe(DRAWINGS[w][0]);

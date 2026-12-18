@@ -165,13 +165,15 @@ const DRAWN = {
   ladder: (_, h) => [110, h, `<path d="M18 6 V${h - 6} M92 6 V${h - 6}" stroke="${LINE}" stroke-width="20" stroke-linecap="round"/><path d="M18 6 V${h - 6} M92 6 V${h - 6}" stroke="#F0C79C" stroke-width="11" stroke-linecap="round"/>${Array.from({ length: Math.floor(h / 46) }, (_, i) => `<path d="M22 ${28 + i * 46} H88" stroke="${LINE}" stroke-width="16" stroke-linecap="round"/><path d="M22 ${28 + i * 46} H88" stroke="#E5B585" stroke-width="8" stroke-linecap="round"/>`).join('')}`, 0],
   rope: (_, h) => [60, h, `<path d="M30 4 ${Array.from({ length: Math.floor(h / 40) }, (_, i) => `q${i % 2 ? -14 : 14} 20 0 40`).join(' ')}" fill="none" stroke="${LINE}" stroke-width="19" stroke-linecap="round"/><path d="M30 4 ${Array.from({ length: Math.floor(h / 40) }, (_, i) => `q${i % 2 ? -14 : 14} 20 0 40`).join(' ')}" fill="none" stroke="#F0C79C" stroke-width="11" stroke-linecap="round"/>`, 0],
   vine: (_, h) => [90, h, `<path d="M45 4 ${Array.from({ length: Math.floor(h / 60) }, (_, i) => `q${i % 2 ? -26 : 26} 30 0 60`).join(' ')}" fill="none" stroke="${LINE}" stroke-width="18" stroke-linecap="round"/><path d="M45 4 ${Array.from({ length: Math.floor(h / 60) }, (_, i) => `q${i % 2 ? -26 : 26} 30 0 60`).join(' ')}" fill="none" stroke="#7CCB8B" stroke-width="10" stroke-linecap="round"/>${Array.from({ length: Math.floor(h / 60) }, (_, i) => `<path d="M45 ${34 + i * 60} q${i % 2 ? -34 : 34} -26 ${i % 2 ? -36 : 36} 8 q${i % 2 ? 22 : -22} 14 ${i % 2 ? 36 : -36} -8z" fill="#9BDDA6" ${out(3.5)}/>`).join('')}`, 0],
+  pole: (_, h) => [80, h, `<path d="M40 30 V${h - 8}" ${out(25)}/><path d="M40 30 V${h - 8}" stroke="#FFD98A" stroke-width="15" stroke-linecap="round"/><circle cx="40" cy="24" r="18" fill="#F7A8CF" ${out(5)}/>`, 0],
+  net: (_, h) => { const d = `${[14, 47, 80, 113].map((x) => `M${x} 8 V${h - 10}`).join(' ')} ${Array.from({ length: Math.floor((h - 20) / 40) + 1 }, (_, i) => `M14 ${12 + i * 40} H113`).join(' ')}`; return [127, h, `<path d="${d}" fill="none" ${out(13)}/><path d="${d}" fill="none" stroke="#F0C79C" stroke-width="6" stroke-linecap="round"/>`, 0]; },
   balloon: () => [200, 300, `<path d="M100 6 a88 92 0 0 1 60 158 L122 214 H78 L40 164 A88 92 0 0 1 100 6z" fill="#F58FB8" ${out(6)}/><path d="M100 6 q-40 90 -10 206 h20 q30 -116 -10 -206z" fill="#FFF1B8" ${out(4)}/><path d="M78 214 L74 246 M122 214 L126 246" ${out(4)}/><path d="M62 244 H138 L130 292 H70z" fill="#E5B585" ${out(5)}/>`, 244],
 };
 DRAWN.planks = DRAWN.plank = DRAWN.board = (w) => [w, 44, `<rect x="4" y="4" width="${w - 8}" height="28" rx="10" fill="#F0C79C" ${out(5)}/><path d="M24 18 H${w * 0.4} M${w * 0.5} 22 H${w - 30}" stroke="#D9A673" stroke-width="5" stroke-linecap="round"/>`, 4];
 DRAWN.ship = DRAWN.canoe = DRAWN.boats = DRAWN.sailboat = DRAWN.boat;
 DRAWN.vines = DRAWN.beanstalk = DRAWN.plant = DRAWN.vine;
 DRAWN.ropes = DRAWN.string = DRAWN.rope;
-DRAWN.ladders = DRAWN.net = DRAWN.ladder;
+DRAWN.ladders = DRAWN.ladder;
 DRAWN.bridges = DRAWN.bridge;
 DRAWN.hotairballoon = DRAWN.balloon;
 for (const [w, picture] of Object.entries(DRAWINGS)) DRAWN[w] ??= () => [...picture, picture[3] ?? 0.14 * picture[1]].slice(0, 4);
@@ -187,6 +189,7 @@ const LYING = {
   vine: (w) => lying(w, 48, `<path d="${wavy(w, 9)}" fill="none" ${out(18)}/><path d="${wavy(w, 9)}" fill="none" stroke="#7CCB8B" stroke-width="10" stroke-linecap="round"/>${Array.from({ length: Math.floor((w - 60) / 80) }, (_, i) => `<path d="M${44 + i * 80} 18 q4 24 26 24 q2 -22 -26 -24z" fill="#9BDDA6" ${out(3.5)}/>`).join('')}`),
   ice: (w) => lying(w, 50, `<rect x="4" y="4" width="${w - 8}" height="38" rx="10" fill="#D8EEFF" ${out(5)}/><path d="M24 14 H${w * 0.4} M${w * 0.6} 30 l16 -16 M${w * 0.6 + 30} 30 l16 -16" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`),
 };
+LYING.spring = (w) => [w, 60, `<path d="M${w * 0.2} 48 L${w * 0.34} 22 L${w * 0.46} 48 L${w * 0.58} 22 L${w * 0.7} 48 L${w * 0.82} 22" fill="none" ${out(17)}/><path d="M${w * 0.2} 48 L${w * 0.34} 22 L${w * 0.46} 48 L${w * 0.58} 22 L${w * 0.7} 48 L${w * 0.82} 22" fill="none" stroke="#B9A8E0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="6" y="4" width="${w - 12}" height="18" rx="9" fill="#F58FB8" ${out(5)}/><rect x="${w * 0.14}" y="44" width="${w * 0.72}" height="12" rx="6" fill="#8B5CD6" ${out(4)}/>`, 6];
 LYING.ropes = LYING.string = LYING.zipline = LYING.rope;
 LYING.vines = LYING.vine;
 
@@ -198,12 +201,13 @@ export function thingArt(word, entry, o = {}) {
   if (entry?.art && PAINTED.has(entry.art)) return { src: artUrl(entry.art), w: 320, h: 320 };
   const lies = o.w && LYING[word];
   const make = lies || DRAWN[word];
-  const tall = ['ladder', 'rope', 'vine'].some((k) => DRAWN[k] === make);
+  const tall = ['ladder', 'rope', 'vine', 'pole', 'net'].some((k) => DRAWN[k] === make);
   const long = !!lies || (make && [DRAWN.bridge, DRAWN.plank].includes(make));
-  if (make && !(tall && !o.h)) {
-    const key = `thing:${word}:${lies ? 'lying' : ''}${long ? Math.round(o.w ?? 300) : ''}:${tall ? Math.round(o.h) : ''}`;
+  if (make) {
+    const high = Math.round(o.h ?? 220); // in her hand or on a card a short one
+    const key = `thing:${word}:${lies ? 'lying' : ''}${long ? Math.round(o.w ?? 300) : ''}:${tall ? high : ''}`;
     return once(key, () => {
-      const [w, h, body, seat] = make(long ? Math.round(o.w ?? 300) : 300, tall ? Math.round(o.h) : 300);
+      const [w, h, body, seat] = make(long ? Math.round(o.w ?? 300) : 300, tall ? high : 300);
       return { src: svg(w, h, body), w, h, seat: seat / h };
     });
   }

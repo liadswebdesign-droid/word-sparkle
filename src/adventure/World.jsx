@@ -41,7 +41,7 @@ function Part({ p, word, entry }) {
   if (p.kind === 'step' && ['stairs', 'stair', 'staircase', 'escalator', 'steps', 'step'].includes(word)) {
     return <img class="adv-pic adv-part" src={platUrl('brick', p.w)} alt="" width={p.w} height="52" style={{ left: `${-p.w / 2}px`, top: '-3px' }} draggable={false} />;
   }
-  const art = p.kind === 'spring' && word === 'trampoline' ? { src: pieceUrl('drum'), w: 150, h: 110, seat: 0.3 } : thingArt(word, entry);
+  const art = p.kind === 'spring' && word === 'trampoline' ? { src: pieceUrl('drum'), w: 150, h: 110, seat: 0.3 } : thingArt(word, entry, p.kind === 'spring' && word === 'spring' ? { w: p.w } : {});
   const w = p.kind === 'ferry' ? p.w * 1.28 : p.kind === 'lift' ? 220 : p.w * 1.1;
   const h = art.src ? (w * art.h) / art.w : w;
   const seat = art.seat ?? (p.kind === 'ferry' ? 0.45 : p.kind === 'lift' ? 0.4 : 0.14);
