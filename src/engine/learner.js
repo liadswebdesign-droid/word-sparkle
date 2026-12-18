@@ -262,8 +262,11 @@ export function createLearner({ storage, stages, now = Date.now, rng = Math.rand
       const last = state.patterns[p]?.last ?? [];
       return last.length >= 2 ? last.filter(Boolean).length / last.length : null;
     };
+    // a weak pattern comes in between other items, never two of a game in a row: all the rhymes share one pattern, and it
+    // brought twenty of them one after the other
+    const oneKind = cands.every((x) => isTyped(x) === lastTyped);
     const weak = () => {
-      const w = cands.filter((x) => x.pattern && !isMastered(x.pattern) && patRate(x.pattern) !== null && patRate(x.pattern) < WEAK_BELOW);
+      const w = cands.filter((x) => x.game !== lastGame && (oneKind || isTyped(x) !== lastTyped) && x.pattern && !isMastered(x.pattern) && patRate(x.pattern) !== null && patRate(x.pattern) < WEAK_BELOW);
       return w.sort((a, b) => patRate(a.pattern) - patRate(b.pattern) || byRecency(a, b));
     };
     // in the 75-80% zone, give new items before more weak-pattern work, to climb back into the 80-90% band

@@ -366,6 +366,37 @@ describe('a day with many reviews', () => {
   });
 });
 
+describe('a weak pattern', () => {
+  const rhymes = ['big pig', 'fat cat', 'hen pen', 'bug mug', 'wet pet', 'hot pot', 'sad dad', 'fun sun']
+    .map((answer, i) => ({ id: 'h' + i, kind: 'real', stage: 0, game: 'hink-pink', answer, pattern: 'rhyme' }));
+  const games = (read) => {
+    const L = createLearner({ storage: memStorage(), stages, now: () => NOON, rng: () => 0.3 });
+    for (const x of rhymes.slice(0, 2)) L.record(x.id, { ...miss, pattern: 'rhyme', typed: true });
+    const out = [];
+    for (let i = 0; i < 8; i++) {
+      const { item, reason } = L.nextItem([...rhymes, ...read]);
+      out.push(`${item.game} ${reason}`);
+      const typed = item.game === 'hink-pink';
+      L.record(item.id, { ...(typed ? miss : ok), pattern: item.pattern ?? null, typed });
+    }
+    return out;
+  };
+  it('comes every other item, not twenty in a row', () => {
+    const read = Array.from({ length: 8 }, (_, i) => ({ id: 'r' + i, kind: 'real', stage: 0, game: i % 2 ? 'joke' : 'silly' }));
+    const out = games(read);
+    expect(out.filter((g) => g === 'hink-pink weak')).toHaveLength(4);
+    expect(out.some((g, i) => i > 0 && g === 'hink-pink weak' && out[i - 1] === g)).toBe(false);
+  });
+  it('comes where nothing is typed too', () => {
+    const L = createLearner({ storage: memStorage(), stages, now: () => NOON, rng: () => 0.3 });
+    for (let i = 0; i < 8; i++) L.record('k' + i, { ...ok, pattern: null }); // she reads well
+    for (const id of ['p0', 'p1']) L.record(id, { ...miss, pattern: 'a_e' });
+    L.record('j', { ...ok, pattern: null });
+    const pool = [{ id: 'j', kind: 'real', stage: 0, game: 'joke' }, { id: 's', kind: 'real', stage: 0, game: 'silly' }, { id: 'p2', kind: 'real', stage: 0, game: 'read-pick', text: 'a red cake', pattern: 'a_e' }];
+    expect(L.nextItem(pool)).toMatchObject({ item: { id: 'p2' }, reason: 'weak' });
+  });
+});
+
 describe('a save from before the 10-item window', () => {
   // the stored shape of that app: up to 20 entries in `recent`, no sinceMove and no steppedBack
   const old = (recent) => {
