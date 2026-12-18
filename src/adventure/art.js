@@ -197,6 +197,10 @@ LYING.vines = LYING.vine;
 const BULK = { elephant: 1.9, dinosaur: 2, giant: 1.9, rhino: 1.7, tractor: 1.7, whale: 1.9, giraffe: 2, truck: 1.7, firetruck: 1.7, bus: 1.8, train: 1.7, horse: 1.5, cow: 1.5, bear: 1.5, lion: 1.4, dragon: 1.45, house: 2, castle: 2, car: 1.5, robot: 1.25, superhero: 1.25, mouse: 0.6, ant: 0.5, bug: 0.55, bee: 0.6, ladybug: 0.5, pea: 0.5, pin: 0.6 };
 export const bulk = (word) => BULK[word] ?? 1;
 
+/** Pictures that look to the left. She rides to the right, so a whale or a swan is turned round under her. */
+const LOOKS_LEFT = ['🐋', '🐬', '🐢', '🐊', '🦛', '🐴', '🦒', '🐘', '🦕', '🚣', '🚁', '🦄', '🕊️', '🦅', '🦢', '🐝', '🐞', '🦌'];
+export const looksLeft = (art) => LOOKS_LEFT.includes(art?.pic);
+
 /**
  * The picture of a thing: { src, w, h, seat } or { pic } (its emoji). o.w / o.h: the length of a bridge, the height of a
  * ladder. seat: how far below its top she stands (0..1 of its height), where the drawing knows it.

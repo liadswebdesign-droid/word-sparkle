@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PAINTED, bulk, thingArt } from './art.js';
+import { PAINTED, bulk, looksLeft, thingArt } from './art.js';
 import { WORDS } from './data.js';
 import { DRAWINGS } from './drawings.js';
 
@@ -41,5 +41,11 @@ describe('the pictures of typed words', () => {
     expect(bulk('elephant')).toBeGreaterThan(1.5);
     expect(bulk('key')).toBe(1);
     expect(bulk('mouse')).toBeLessThan(1);
+  });
+
+  it('what carries her looks where she goes: a whale and a swan are turned round, a rocket is not', () => {
+    const left = (word) => looksLeft(thingArt(word, WORDS[word]));
+    expect(['whale', 'dolphin', 'turtle', 'swan', 'helicopter'].filter((w) => !left(w))).toEqual([]);
+    expect(['rocket', 'jet', 'dragon', 'boat'].filter(left)).toEqual([]);
   });
 });

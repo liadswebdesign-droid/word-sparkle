@@ -8,7 +8,7 @@ import { createWorld, openSpot } from './world.js';
 import { createView, setters } from './view.js';
 import { createActs } from './acts.js';
 import { HER_H, PETS_H, Puppet } from './Puppet.jsx';
-import { SCENE_LOOK, artUrl, bulk, farUrl, fillUrl, nearUrl, petUrl, pieceUrl, platUrl, thingArt, topPainted, topUrl, windUrl } from './art.js';
+import { SCENE_LOOK, artUrl, bulk, farUrl, fillUrl, looksLeft, nearUrl, petUrl, pieceUrl, platUrl, thingArt, topPainted, topUrl, windUrl } from './art.js';
 
 export const WORLD_H = 800;
 const DEPTH = 760; // how far the ground goes down: the camera looks under it when the letter keys are open
@@ -20,8 +20,9 @@ const LOGS = ['log', 'logs', 'tree', 'trunk', 'branch', 'wood', 'stick', 'pole']
 
 const at = (x, y) => ({ transform: `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)` });
 /** A picture in a box: the drawn one, or the emoji. (x, y) = the middle of its bottom. */
-export function Pic({ art, size, class: cls = '' }) {
-  if (!art.src) return <span class={`adv-emoji ${cls}`} style={{ fontSize: `${Math.round(size * 0.84)}px`, width: `${size}px`, height: `${size}px` }}>{art.pic}</span>;
+/** ride: she is carried by it, to the right. */
+export function Pic({ art, size, class: cls = '', ride }) {
+  if (!art.src) return <span class={`adv-emoji ${cls}`} style={{ fontSize: `${Math.round(size * 0.84)}px`, width: `${size}px`, height: `${size}px`, scale: ride && looksLeft(art) ? '-1 1' : undefined }}>{art.pic}</span>;
   return <img class={`adv-pic ${cls}`} src={art.src} alt="" width={size} height={Math.round((size * art.h) / art.w)} draggable={false} />;
 }
 
@@ -46,7 +47,7 @@ function Part({ p, word, entry }) {
   const w = p.kind === 'ferry' ? p.w * 1.28 : p.kind === 'lift' ? 220 : p.w * 1.1;
   const h = art.src ? (w * art.h) / art.w : w;
   const seat = art.seat ?? (p.kind === 'ferry' ? 0.45 : p.kind === 'lift' ? 0.4 : 0.14);
-  return <span class="adv-part" style={{ left: `${-w / 2}px`, top: `${-seat * h}px` }}><Pic art={art} size={w} /></span>;
+  return <span class="adv-part" style={{ left: `${-w / 2}px`, top: `${-seat * h}px` }}><Pic art={art} size={w} ride={p.kind === 'ferry'} /></span>;
 }
 
 export function World({ scene, done, made, start, face: look0 = 1, flying, before, words, recipe, input, api, onEvent, reduced }) {
@@ -149,7 +150,7 @@ export function World({ scene, done, made, start, face: look0 = 1, flying, befor
     const mh = art?.src ? (mw * art.h) / art.w : mw;
     return (
       <Puppet recipe={recipe} expr={face} set={set} cloudlet={pieceUrl('cloudlet')}
-        mount={art && <span class="adv-mount-pic" style={{ left: `${-mw / 2}px`, top: `${WORN.includes(flyWord) ? -mh / 2 - 84 : -(art.seat ?? 0.42) * mh}px` }}><Pic art={art} size={mw} /></span>} />
+        mount={art && <span class="adv-mount-pic" style={{ left: `${-mw / 2}px`, top: `${WORN.includes(flyWord) ? -mh / 2 - 84 : -(art.seat ?? 0.42) * mh}px` }}><Pic art={art} size={mw} ride /></span>} />
     );
   }, [recipe, face, flyWord]);
 
