@@ -1,6 +1,7 @@
 // Dev-only page (not in the build): play every mini-game with the fixtures in src/games/fixtures.json.
 //   /dev/games.html?item=fx-trap-saw            one item
-//   &do=wrong,wrong,wrong   autoplay: wrong / right picks, in order (QA screenshots of each hint step)
+//   &do=wrong,wrong,wrong   autoplay: wrong / right picks, in order (QA screenshots of each hint step); a typed item
+//                           (lib/typed.js) is typed on its keys, wrong = its last letter is another one
 //   /dev/games.html?play=1[&fresh=1]           the real Play loop over the fixtures (fake nav, dev profile)
 import { render } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
@@ -11,6 +12,7 @@ import fixtures from '../src/games/fixtures.json';
 import content from '../src/gen/content.json';
 import { GAMES } from '../src/games/index.js';
 import { PlayerContext } from '../src/games/GameFrame.jsx';
+import { isTyped, typedPart } from '../src/lib/typed.js';
 import { chainStep } from '../src/games/Chain.jsx';
 import { defaultRecipeV2 } from '../src/avatar/recipe.js';
 import { NavContext } from '../src/lib/nav.js';
@@ -43,6 +45,21 @@ function rightKey(item, round) {
   return item.answer;
 }
 
+/** Types a right or a wrong word into the open slots and presses the check key. */
+async function typeIt(item, right) {
+  const press = (k) => document.querySelector(`[data-key="${CSS.escape(k)}"]`).click();
+  await until(() => !document.querySelector('.typing-slot.is-model'));
+  const word = typedPart(item.answer).toLowerCase().replace(/ /g, '');
+  const want = right ? word : word.slice(0, -1) + 'q';
+  const here = [...document.querySelectorAll('.typing-slot')].map((e) => e.querySelector('b')?.textContent);
+  for (const [i, ch] of [...want].entries()) {
+    if (here[i]) continue;
+    press(ch);
+    await pause(60);
+  }
+  press('check');
+}
+
 async function autoplay(item, actions) {
   await until(() => frame());
   await pause(400);
@@ -50,7 +67,9 @@ async function autoplay(item, actions) {
   for (const a of actions) {
     await until(playing);
     const buttons = [...document.querySelectorAll('[data-choice]:not(:disabled)')];
-    if (item.game === 'scramble') {
+    if (isTyped(item)) {
+      await typeIt(item, a === 'right');
+    } else if (item.game === 'scramble') {
       if (a === 'right') {
         // spell the answer from the tray: at each position take the longest unused tile that matches
         const free = [...buttons];
@@ -86,6 +105,7 @@ async function autoplay(item, actions) {
 
 function OneGame({ item }) {
   const [log, setLog] = useState([]);
+  window.__results = log; // QA: what the learner would get
   const [n, setN] = useState(0);
   const Game = GAMES[item.game];
   useEffect(() => {

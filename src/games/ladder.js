@@ -20,7 +20,8 @@ export const ladderNextRound = (s) => ({ ...s, step: 0 });
 /**
  * The result the item reports (onResult): correct = she found it herself (not after the companion modelled it),
  * firstTry = no wrong pick at all, hintsUsed = the highest hint step shown (3 makes the learner re-queue it).
+ * typed: she typed the answer (lib/typed.js); the key is only there when it is true.
  */
-export function ladderResult(s, { tappedWords = 0, totalWords = 0 } = {}) {
-  return { correct: !s.modeled, firstTry: s.wrongs === 0, hintsUsed: s.worst, tappedWords, totalWords };
+export function ladderResult(s, { tappedWords = 0, totalWords = 0, typed = false } = {}) {
+  return { correct: !s.modeled, firstTry: s.wrongs === 0, hintsUsed: s.worst, tappedWords, totalWords, ...(typed && { typed: true }) };
 }

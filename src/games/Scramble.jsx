@@ -1,4 +1,5 @@
-// scramble: Scramble Tiles. The answer word's graphemes (a digraph shares one tile) are shuffled so they never spell
+// scramble: the letters of a word are mixed up, and a picture shows what it is. She types the word; the tiles are her
+// clue. An answer she cannot type (lib/typed.js) is built from the tiles instead: Scramble Tiles. The answer word's graphemes (a digraph shares one tile) are shuffled so they never spell
 // the answer, a real word or a rude word; a picture clue helps. She taps tiles into the slots left to right; a
 // placed tile taps back out. Play.jsx plays the item's `chain` next (every scramble ends in a chain).
 import { useMemo, useRef, useState } from 'preact/hooks';
@@ -8,12 +9,44 @@ import { scramble } from './shuffle.js';
 import { sayAndWait } from '../lib/audio.js';
 import { tilesOf, spansOf, trickyOf } from '../components/reading/graphemes.js';
 import { soundOut } from '../components/reading/sounds.js';
+import { isTyped } from '../lib/typed.js';
+import { useTyping } from '../components/typing/useTyping.js';
+import { Keyboard } from '../components/typing/Keyboard.jsx';
+import { TypeSlots } from '../components/typing/TypeSlots.jsx';
 
-export default function Scramble({ item, onResult, hint, onNext }) {
+export default function Scramble(props) {
+  return isTyped(props.item) ? <Type {...props} /> : <Tiles {...props} />;
+}
+
+/** The answer's tiles in order, and the same tiles shuffled. */
+function useTray(item) {
   const { isReal } = usePlayer();
+  return useMemo(() => {
+    const goal = tilesOf(item.answer, item.graphemes);
+    return { goal, tray: fromBuild(item.tiles, goal) ?? scramble(goal.map((t, i) => ({ ...t, id: i })), item.answer, { isReal }) };
+  }, [item]);
+}
+
+function Type({ item, onResult, hint, onNext }) {
+  const { tray } = useTray(item);
+  const f = useGame({ item, onResult, hint, onNext, prompt: 'The letters are mixed up. Type the word!', totalWords: 1, typed: true });
+  const t = useTyping(f, item, { grow: true });
+  return (
+    <GameFrame f={f} keys={<Keyboard t={t} waiting={f.locked} />}>
+      <div class="game-panel typing-mixed">
+        {item.picture && <span class="game-emoji game-scramble-pic" aria-hidden="true">{item.picture}</span>}
+        <div class="game-tiles" dir="ltr">
+          {tray.map((x) => <span key={x.id} class="game-tile">{x.text}</span>)}
+        </div>
+      </div>
+      <TypeSlots f={f} t={t} />
+    </GameFrame>
+  );
+}
+
+function Tiles({ item, onResult, hint, onNext }) {
   const answer = item.answer;
-  const goal = useMemo(() => tilesOf(answer, item.graphemes), [answer]);
-  const tray = useMemo(() => fromBuild(item.tiles, goal) ?? scramble(goal.map((t, i) => ({ ...t, id: i })), answer, { isReal }), [answer]);
+  const { goal, tray } = useTray(item);
   const spans = useMemo(() => spansOf(answer, item.graphemes), [answer]);
   const tricky = item.tricky ?? trickyOf(spans);
   const [placed, setPlaced] = useState([]); // tray ids, in slot order

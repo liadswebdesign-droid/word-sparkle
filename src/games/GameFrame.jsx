@@ -50,14 +50,15 @@ const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 /**
  * @param {object} o
  * @param {object} o.item
- * @param {(result) => void} o.onResult called once: { correct, firstTry, hintsUsed, tappedWords, totalWords }
+ * @param {(result) => void} o.onResult called once: { correct, firstTry, hintsUsed, tappedWords, totalWords, typed? }
  * @param {(item, attempt) => object} [o.hint] learner.hintLadder
  * @param {() => void} [o.onNext] the soft Next button
  * @param {string} [o.prompt] the narrated instruction, said at the start and from the speaker button
  * @param {(alive) => Promise} [o.sayPrompt] says the prompt instead of say(prompt) (e.g. a nonsense word by sounds)
  * @param {number} [o.totalWords] words she is asked to read (for the tapped-words ratio)
+ * @param {boolean} [o.typed] she types the answer (components/typing/)
  */
-export function useGame({ item, onResult, hint, onNext, prompt, sayPrompt, totalWords = 0 }) {
+export function useGame({ item, onResult, hint, onNext, prompt, sayPrompt, totalWords = 0, typed = false }) {
   const [ladder, setLadder] = useState(createLadder);
   const [phase, setPhaseState] = useState('play'); // play | oops | round | celebrate | done
   const phaseRef = useRef('play'); // read by the handlers, so two quick taps never both count
@@ -105,14 +106,15 @@ export function useGame({ item, onResult, hint, onNext, prompt, sayPrompt, total
     say(text);
   }
 
-  async function speakAndWait(text) {
-    setLine(text);
+  async function speakAndWait(text, shown = text) {
+    setLine(shown);
     await sayAndWait(text);
   }
 
   const hintFor = (attempt) => (hint ? hint(item, attempt) : fallbackHint(item, attempt)) ?? fallbackHint(item, attempt);
 
-  async function wrong(key, { consequence } = {}) {
+  /** shown: what the bubble says instead of the consequence (its spoken line may hold the answer she is typing). */
+  async function wrong(key, { consequence, shown } = {}) {
     if (phaseRef.current !== 'play') return;
     unlockAudio();
     runId.current++; // stop any hint sequence in progress
@@ -121,7 +123,7 @@ export function useGame({ item, onResult, hint, onNext, prompt, sayPrompt, total
     setWrongKey(key);
     setPhase('oops');
     play('oops'); // the same gentle bloop, together with the gag
-    const said = consequence ? speakAndWait(consequence) : (hush(), Promise.resolve());
+    const said = consequence ? speakAndWait(consequence, shown) : (hush(), Promise.resolve());
     await Promise.all([pause(OOPS_MS), said]);
     if (!live.current) return;
     setWrongKey(null);
@@ -161,7 +163,7 @@ export function useGame({ item, onResult, hint, onNext, prompt, sayPrompt, total
     }
     if (!reported.current) {
       reported.current = true;
-      onResult?.(ladderResult(s, { tappedWords: tapped.current.size, totalWords }));
+      onResult?.(ladderResult(s, { tappedWords: tapped.current.size, totalWords, typed }));
     }
     setPhase('celebrate');
     const kind = pickCelebration();
@@ -209,16 +211,28 @@ function avatarSize() {
 /**
  * Layout + reactions. Children are the game's own panel and choices. room: a quest room step, where the room is the
  * whole screen behind the frame (styles/quest.css .game-frame.is-room): the companion and the avatar stand in front.
+ * keys: the letter keyboard of a typed item, a row of its own under everything (styles/typing.css); Next takes its place.
  */
-export function GameFrame({ f, children, room = false }) {
+export function GameFrame({ f, children, room = false, keys = null }) {
   const { recipe } = usePlayer();
   const size = useMemo(avatarSize, []);
   const expr = f.phase === 'oops' ? 'oops' : f.phase === 'celebrate' || f.phase === 'done' ? 'giggle' : 'happy';
   const showKind = f.show?.kind;
+  const next = (
+    <div class="game-next-row">
+      {f.phase === 'done' && (
+        <button type="button" class="game-next" onClick={f.next} aria-label="Next">
+          <span>Next</span>
+          <svg width="40" height="40" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 7l9 9-9 9M8 16h13" /></svg>
+        </button>
+      )}
+    </div>
+  );
   return (
     <div
       ref={f.root}
-      class={`game-frame is-${f.phase} ${room ? 'is-room' : ''} ${showKind && !f.show.small ? `game-celebrate-${showKind}` : ''}`}
+      class={`game-frame is-${f.phase} ${room ? 'is-room' : ''} ${keys ? 'is-typing' : ''} ${showKind && !f.show.small ? `game-celebrate-${showKind}` : ''}`}
       data-step={f.step}
       onPointerDown={() => unlockAudio()}
     >
@@ -238,20 +252,14 @@ export function GameFrame({ f, children, room = false }) {
 
       <div class="game-stage">
         {children}
-        <div class="game-next-row">
-          {f.phase === 'done' && (
-            <button type="button" class="game-next" onClick={f.next} aria-label="Next">
-              <span>Next</span>
-              <svg width="40" height="40" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4"
-                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 7l9 9-9 9M8 16h13" /></svg>
-            </button>
-          )}
-        </div>
+        {!keys && next}
       </div>
 
       <div class="game-avatar" style={{ '--av-size': `${size}px` }}>
         {recipe && <AvatarImg recipe={recipe} expr={expr} size={size} title="you" />}
       </div>
+
+      {keys && <div class="typing-dock">{keys}{next}</div>}
 
       {f.show && <Celebration show={f.show} />}
     </div>

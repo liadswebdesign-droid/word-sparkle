@@ -1,0 +1,102 @@
+/* Typing the answer (components/typing/): the letter keyboard, the letter slots and the frame that holds them. Every
+   class and keyframe starts with typing-. Colours as in games.css: gold = reading magic, leaf = right and staying,
+   wand = her next letter. No red anywhere. */
+
+/* ---- The frame: companion | stage | avatar on top, the keyboard along the whole width below ------------------------ */
+.game-frame.is-typing {
+  --key-h: clamp(56px, 8.4vh, 72px); --key-gap: 8px;
+  grid-template-columns: clamp(150px, 15vw, 200px) minmax(0, 1fr) clamp(170px, 18vw, 230px);
+  grid-template-rows: minmax(0, 1fr) auto; row-gap: var(--sp-4); padding: 96px var(--sp-5) var(--sp-4);
+}
+.game-frame.is-typing .game-companion { gap: var(--sp-2); }
+.game-frame.is-typing .game-unicorn { max-width: 124px; }
+.game-frame.is-typing .game-stage { gap: var(--sp-4); }
+.game-frame.is-typing .game-panel { min-height: 0; padding: var(--sp-3) var(--sp-5); gap: var(--sp-3); }
+.game-frame.is-typing .game-hear-big { width: min(100%, 260px); min-height: 132px; }
+.typing-dock { grid-column: 1 / -1; position: relative; }
+/* Next takes the keyboard's place, so it never covers the word */
+.typing-dock .game-next-row { position: absolute; inset: 0; height: auto; pointer-events: none; }
+.typing-dock .game-next { pointer-events: auto; }
+
+/* ---- Keys ------------------------------------------------------------------------------------------------------------ */
+.typing-keys {
+  display: flex; gap: var(--sp-4); max-width: 1120px; margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none;
+  transition: opacity var(--dur-ui) var(--ease-out);
+}
+.typing-keys.is-waiting { opacity: 0.45; }
+.is-celebrate .typing-keys, .is-done .typing-keys { opacity: 0; pointer-events: none; }
+.typing-letters { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--key-gap); container-type: inline-size; }
+.typing-row { display: flex; justify-content: center; gap: var(--key-gap); }
+.typing-key {
+  position: relative; flex: none; width: calc((100cqw - 9 * var(--key-gap)) / 10); height: var(--key-h); padding: 0 0 5px;
+  display: grid; place-items: center; cursor: pointer; touch-action: none; -webkit-touch-callout: none;
+  font-family: var(--font-read); font-size: 42px; line-height: 1; color: var(--c-ink); background: var(--c-cloud);
+  border: 3px solid var(--c-lilac-200); border-radius: 16px; box-shadow: var(--sh-lip-lilac);
+  transition: transform 60ms var(--ease-out), box-shadow 60ms var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+.typing-key > * { pointer-events: none; }
+.typing-key::after { content: ''; position: absolute; inset: calc(-3px - var(--key-gap) / 2); } /* no dead gap between two keys */
+.typing-key[data-down] { transform: translateY(4px); box-shadow: 0 1px 0 var(--c-lilac-300); background: var(--c-wand-100); border-color: var(--c-wand); }
+/* the four look-alikes b d p q: each always has a soft colour of its own (a border like the others: no key may look like
+   a hint) */
+.typing-key[data-key='b']:not([data-down]) { background: var(--c-sky-100); }
+.typing-key[data-key='d']:not([data-down]) { background: var(--c-peach-100); }
+.typing-key[data-key='p']:not([data-down]) { background: var(--c-mint-100); }
+.typing-key[data-key='q']:not([data-down]) { background: var(--c-lemon-100); }
+.typing-key[data-key="'"] { font-size: 60px; padding-top: 14px; }
+.typing-side { flex: none; width: clamp(116px, 12vw, 150px); display: flex; flex-direction: column; gap: var(--key-gap); }
+.typing-side .typing-key { width: 100%; }
+.typing-key.typing-erase { color: var(--c-wand-deep); background: var(--c-lilac-100); }
+.typing-key.typing-check { flex: 1; height: auto; color: var(--c-lilac-300); background: var(--c-lilac-100); border-radius: 22px; }
+.typing-key.typing-check[data-ready] { color: var(--c-on-action); background: var(--c-leaf); border-color: var(--c-leaf); box-shadow: var(--sh-lip-leaf); animation: typing-ready 260ms var(--ease-squish); }
+.typing-key.typing-check[data-ready][data-down] { background: var(--c-leaf-deep); border-color: var(--c-leaf-deep); box-shadow: 0 1px 0 var(--c-leaf-deep); }
+
+/* ---- Her word ----------------------------------------------------------------------------------------------------------- */
+.game-frame.is-typing .typing-line { position: relative; width: auto; max-width: 100%; flex-wrap: nowrap; padding: var(--sp-3) var(--sp-4) var(--sp-4); gap: var(--sp-4); }
+.typing-line.is-muddled { animation: game-muddle 200ms var(--ease-out); }
+.typing-article { font-family: var(--font-read); font-size: 46px; line-height: 1; color: var(--c-ink); }
+.typing-words { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2) var(--sp-6); min-width: 0; }
+.typing-word { display: flex; gap: 6px; min-width: 0; max-width: 100%; }
+.typing-slot {
+  position: relative; flex: 0 1 56px; width: 56px; min-width: 0; height: 68px; display: grid; place-items: center;
+  font-family: var(--font-read); font-size: 46px; line-height: 1; color: var(--c-ink); background: var(--c-lilac-100);
+  border-radius: 12px; border: 3px solid transparent; border-bottom: 5px solid var(--c-lilac-300);
+  transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.typing-slot b { font-weight: 400; animation: typing-land 140ms var(--ease-out); }
+.typing-slot i { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; animation: typing-lift 420ms var(--ease-out) both; }
+.typing-slot.is-filled { background: var(--c-cloud); border-color: var(--c-lilac-200); border-bottom-color: var(--c-lilac-300); }
+.typing-slot.is-next { border-bottom-color: var(--c-wand); animation: typing-wait 1200ms var(--ease-in-out) infinite; }
+/* a growing row: a cursor, not a slot (an empty box after "shopping" would say that a letter is missing) */
+.typing-cursor { flex: none; align-self: center; width: 6px; height: 52px; margin: 8px 4px; border-radius: 3px; background: var(--c-wand); animation: typing-blink 1100ms steps(1) infinite; }
+.typing-cursor:only-child { margin: 8px 70px; }
+.typing-slot.is-kept { background: var(--c-leaf-100); border-color: var(--c-leaf); }
+.typing-slot.is-lit { background: var(--c-gold); border-color: var(--c-gold-deep); transform: translateY(-5px); }
+.typing-slot.is-model, .typing-slot.is-gold { background: var(--c-gold-glow); border-color: var(--c-gold-deep); }
+.typing-line.is-nudged .typing-slot:not(.is-filled) { animation: typing-nudge 420ms var(--ease-in-out) 2; }
+.game-celebrate-pop .typing-slot { animation: game-pop 420ms var(--ease-squish) both; }
+/* "sea" is right and so is "see": the other spelling, next to hers */
+.typing-also {
+  display: flex; align-items: baseline; gap: var(--sp-3); padding: var(--sp-2) var(--sp-4); border-radius: var(--r-md); background: var(--c-lemon-100);
+  font-family: var(--font-read); font-size: 40px; line-height: 1.2; color: var(--c-ink); animation: game-next-in var(--dur-panel) var(--ease-out) both;
+}
+.typing-also small { font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-ui-sm); color: var(--c-ink-soft); }
+
+/* ---- Clues --------------------------------------------------------------------------------------------------------------- */
+/* scramble: the mixed-up tiles are a clue to look at, so they lie flat (no lip) */
+.typing-mixed .game-scramble-pic { font-size: 72px; }
+.typing-mixed .game-tile { min-width: 56px; height: 64px; font-size: 40px; box-shadow: none; background: var(--c-lemon-100); border-color: transparent; }
+.typing-mixed .game-tile:nth-child(odd) { rotate: -5deg; }
+.typing-mixed .game-tile:nth-child(even) { rotate: 4deg; }
+/* riddle and hink-pink, hint 2: cards to read, flat like paper */
+.typing-cards { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
+.typing-card.reading-text { padding: 2px var(--sp-4) 4px; font-size: var(--fs-read-md); background: var(--c-lemon-100); border-radius: var(--r-sm); box-shadow: 0 0 0 3px var(--c-cloud), var(--sh-soft); white-space: nowrap; }
+.typing-card:nth-child(odd) { rotate: -1.5deg; }
+.typing-card:nth-child(even) { rotate: 1deg; }
+
+@keyframes typing-ready { 0% { transform: scale(0.94); } 60% { transform: scale(1.05); } 100% { transform: scale(1); } }
+@keyframes typing-land { from { transform: translateY(8px) scale(0.8); } to { transform: none; } }
+@keyframes typing-lift { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-46px) rotate(14deg); } }
+@keyframes typing-wait { 50% { background: var(--c-wand-100); } }
+@keyframes typing-blink { 60%, 100% { opacity: 0.15; } }
+@keyframes typing-nudge { 0%, 100% { transform: none; } 50% { transform: translateY(-6px); } }

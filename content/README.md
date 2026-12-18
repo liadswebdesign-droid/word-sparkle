@@ -80,6 +80,13 @@ companion and are NOT tagged (any words allowed); everything the child reads is 
 
 Emoji fields (`pictures`, `picture`) must hold emoji, never words. An unknown `game` fails the build.
 
+**Typed answers.** In `hear-pick`, `scramble`, `trap`, `riddle` and `hink-pink` she types the answer on the app's own
+letter keyboard when it is one word of two letters or more, or a pair for `hink-pink` (`src/lib/typed.js`); the table
+above describes the tap version, which plays the rest: single letters, nonsense, placement probes and phrases. `choices`
+is still needed: hint 2 of `riddle` and `hink-pink` shows it as cards to read, and `trap` finds its `oops` line by it. A
+new `hear-pick` answer must be looked up for homophones in `src/components/typing/homophones.json` (a test fails until
+it is there).
+
 ## Quest steps (T4.1, 2026-12-14)
 
 A quest's `steps` are played in order by `src/engine/quest.js` (screen `src/screens/Quest.jsx`). Each step is either an

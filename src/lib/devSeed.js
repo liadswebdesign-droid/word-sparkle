@@ -3,12 +3,16 @@
 //   &pin=0             leave the PIN unset (first-launch setup); default sets PIN 1234
 //   &screen=hub        open this screen id (default profiles); &player=2 picks the player (1-based)
 //   &over=1            that player's time is used up today
+//   &stage=N           her reading stage; &quest=ID&step=N opens that quest at its step N (0 = the first)
 //   &unlock=1          open a needsParent screen without the PIN pad; &sparkles=N sets her sparkles
 import { store, profileStore } from './store.js';
 import { addProfile, setRecipe } from './profiles.js';
 import { setPin } from './pin.js';
 import { getSettings } from './settings.js';
 import { israelDay } from '../engine/timer.js';
+import { createLearner } from '../engine/learner.js';
+import { RUN_KEY } from '../engine/quest.js';
+import stagesData from '../../content/stages.json';
 
 const LOOKS = [
   { skin: 'cocoa', hair: 'braids', hairColor: 'licorice', outfit: 'witch' },
@@ -35,6 +39,9 @@ export async function devStart(q) {
     profileStore(profileId).set('time', { day: israelDay(Date.now()), usedMs: limit * 60000, extraMin: 0, warnedFor: limit, limitedFor: limit });
   }
   if (profileId && q.get('sparkles')) profileStore(profileId).set('sparkles', Number(q.get('sparkles')));
-  const screen = q.get('screen') || 'profiles';
-  return { stack: [{ id: screen, params: {} }], profileId, parentUnlocked: q.get('unlock') === '1' };
+  if (profileId && q.get('stage')) createLearner({ storage: profileStore(profileId), stages: stagesData.stages }).setStage(Number(q.get('stage')));
+  const questId = q.get('quest');
+  if (profileId && questId && q.get('step')) profileStore(profileId).set(RUN_KEY(questId), { v: 1, step: Number(q.get('step')) });
+  const screen = q.get('screen') || (questId ? 'quest' : 'profiles');
+  return { stack: [{ id: screen, params: questId ? { questId } : {} }], profileId, parentUnlocked: q.get('unlock') === '1' };
 }
