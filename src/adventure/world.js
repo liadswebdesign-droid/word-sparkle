@@ -37,6 +37,7 @@ export const TUNE = Object.freeze({
 });
 export const HALF = 26; // half her width where she bumps into a wall
 const FOOT = 16; // how far over an edge her foot still holds
+const BOW = 44; // and on a boat she stops this far before its end
 const STEP_UP = 16; // a kerb this low is no wall
 const DEEP = 930; // below this she has fallen
 const CARRY_S = 1.15; // the little cloud's way back
@@ -304,13 +305,13 @@ function run(w, input) {
   }
 }
 
-/** On a boat she runs no further than its end while there is only water ahead; a jump still takes her off it. */
+/** On a boat she runs no further than its bow while there is only water ahead; a jump still takes her off it. */
 function atTheBow(w) {
   const { me } = w;
-  const { x, w: wide } = me.on;
-  const end = clamp(me.x, x - wide / 2, x + wide / 2);
+  const { x, w: wide, to } = me.on;
+  const end = clamp(me.x, x - wide / 2, x + wide / 2 - (to - x > 4 ? BOW : 0)); // there: on to the bank
   if (end === me.x || groundNear(w, me.x, me.y) !== null) return;
-  me.x = end;
+  me.x = Math.abs(end - me.x) < 3 ? end : me.x + 3 * Math.sign(end - me.x); // a jump to the very end: back in small steps
   me.vx = 0;
 }
 

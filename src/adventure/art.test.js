@@ -30,4 +30,11 @@ describe('the pictures of typed words', () => {
     expect(thingArt('blanket', entry).src).toMatch(/adv-blanket\.webp$/);
     PAINTED.delete('adv-blanket');
   });
+  it('what lies over the river is as long as the river, and is itself', () => {
+    for (const w of ['bridge', 'plank', 'ladder', 'rainbow', 'straw', 'rope', 'vine', 'ice']) {
+      expect(WORDS[w].does, w).toContain('cross');
+      expect(artOf(w, { w: 690 }), w).toMatchObject({ w: 690 });
+    }
+    expect(artOf('ladder', { h: 400 }).h).toBe(400); // and at a wall the ladder stands
+  });
 });

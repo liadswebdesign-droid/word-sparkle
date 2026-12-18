@@ -207,6 +207,14 @@ describe('a boat and a lift', () => {
     const seen = run(w, i, 2500, () => { if (w.me.on?.kind === 'ferry' && !i.jump) press(i); });
     expect(seen.some((e) => e.type === 'fall')).toBe(true);
   });
+  it('on the way over she stands on the picture of the boat, not on its last pixel', () => {
+    const w = createWorld(river, { spots: [{ id: 'r', x: 900 }], done: ['r'], made: { r: { w: 'boat', needs: 'cross' } }, at: 900 });
+    let left = Infinity; // of the deck before her
+    run(w, { ...pad(), right: true }, 9000, () => { const b = w.me.on; if (b?.kind === 'ferry' && b.to - b.x > 4) left = Math.min(left, b.x + b.w / 2 - w.me.x); });
+    expect(left).toBeGreaterThan(40);
+    expect(left).toBeLessThan(60);
+    expect(w.me.x).toBeGreaterThan(1700);
+  });
   it('she walks up the steps she made, hop by hop, without the jump button', () => {
     const wall = flat({ ground: [[0, 1000, 620], [1000, 4000, 190]], jobs: { c: { x: 1000, y: 620, top: 190 } } });
     for (const word of ['stairs', 'box', 'hill']) {
