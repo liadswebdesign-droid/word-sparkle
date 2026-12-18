@@ -86,10 +86,10 @@
 .closet-done:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--c-leaf-deep); }
 
 /* ---- Category rail: icons only; the name is spoken on tap ---------------------------------------------------- */
-.closet-rail { /* 12 sections: 56 px buttons (the minimum target) so the rail fits 768 px without scrolling */
-  align-self: start; max-height: calc(100% - 2 * var(--sp-3));
-  margin: var(--sp-3) 0 var(--sp-3) var(--sp-2); padding: var(--sp-2) var(--sp-3);
-  display: flex; flex-direction: column; gap: 4px; overflow-y: auto;
+.closet-rail { /* 13 sections: 56 px buttons (the minimum target); the gaps close up so the rail fits 768 px without scrolling */
+  align-self: start; max-height: calc(100% - 2 * var(--sp-1));
+  margin: var(--sp-1) 0 var(--sp-1) var(--sp-2); padding: var(--sp-2) var(--sp-3);
+  display: flex; flex-direction: column; gap: clamp(0px, calc((100vh - 752px) / 12), 4px); overflow-y: auto;
   background: var(--c-cloud); border-radius: var(--r-lg); box-shadow: var(--sh-soft);
 }
 .rail-btn {

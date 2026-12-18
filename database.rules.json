@@ -88,6 +88,9 @@
               "vest": {
                 ".validate": "newData.isString() && newData.val().matches(/^(denim|puffer|knit|fluffy|stripes|waistcoat|sporty|flowers|plaid|sequins|rainbow|unicorn)$/)"
               },
+              "top": {
+                ".validate": "newData.isString() && newData.val().matches(/^(tee|stripes|rainbow|denim|checks|star|sporty|tiedye|cat|sequins|unicorn|galaxy)$/)"
+              },
               "pants": {
                 ".validate": "newData.isString() && newData.val().matches(/^(jeans|leggings|cargo|stripes|dots|flares|joggers|hearts|checks|sequins|rainbow|galaxy)$/)"
               },
@@ -109,7 +112,7 @@
             },
             "owned": {
               "$item": {
-                ".validate": "newData.val() === true && $item.matches(/^(nightlight-lantern|rug-mint|beanbag-bun|toy-chest-gift|pet-bed-pond|vanity-star|wardrobe-gig|beanbag-sky|bookshelf-magic|plant-blossom|egg-chair-picnic|desk-lemon|bakery|magic-school|wear-hat-crown|wear-hat-unicorn|wear-hat-tiara|wear-glasses-heartshades|wear-glasses-butterfly|wear-glasses-starshades|wear-vest-sequins|wear-vest-rainbow|wear-vest-unicorn|wear-pants-sequins|wear-pants-rainbow|wear-pants-galaxy|wear-shoes-skates|wear-shoes-glitter|wear-shoes-lightup|wear-necklace-gem|wear-necklace-crystal|wear-necklace-medal|wear-bracelets-cuffs|wear-bracelets-rainbow|wear-bracelets-stars)$/)"
+                ".validate": "newData.val() === true && $item.matches(/^(nightlight-lantern|rug-mint|beanbag-bun|toy-chest-gift|pet-bed-pond|vanity-star|wardrobe-gig|beanbag-sky|bookshelf-magic|plant-blossom|egg-chair-picnic|desk-lemon|bakery|magic-school|wear-hat-crown|wear-hat-unicorn|wear-hat-tiara|wear-glasses-heartshades|wear-glasses-butterfly|wear-glasses-starshades|wear-vest-sequins|wear-vest-rainbow|wear-vest-unicorn|wear-pants-sequins|wear-pants-rainbow|wear-pants-galaxy|wear-shoes-skates|wear-shoes-glitter|wear-shoes-lightup|wear-necklace-gem|wear-necklace-crystal|wear-necklace-medal|wear-bracelets-cuffs|wear-bracelets-rainbow|wear-bracelets-stars|wear-top-sequins|wear-top-unicorn|wear-top-galaxy)$/)"
               }
             },
             "t": {
@@ -211,6 +214,9 @@
                 },
                 "vest": {
                   ".validate": "newData.isString() && newData.val().matches(/^(denim|puffer|knit|fluffy|stripes|waistcoat|sporty|flowers|plaid|sequins|rainbow|unicorn)$/)"
+                },
+                "top": {
+                  ".validate": "newData.isString() && newData.val().matches(/^(tee|stripes|rainbow|denim|checks|star|sporty|tiedye|cat|sequins|unicorn|galaxy)$/)"
                 },
                 "pants": {
                   ".validate": "newData.isString() && newData.val().matches(/^(jeans|leggings|cargo|stripes|dots|flares|joggers|hearts|checks|sequins|rainbow|galaxy)$/)"
@@ -415,7 +421,7 @@
                 ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() >= now - 300000"
               },
               "itemId": {
-                ".validate": "newData.isString() && newData.val().matches(/^(nightlight-lantern|rug-mint|beanbag-bun|toy-chest-gift|pet-bed-pond|vanity-star|wardrobe-gig|beanbag-sky|bookshelf-magic|plant-blossom|egg-chair-picnic|desk-lemon|bakery|magic-school|wear-hat-crown|wear-hat-unicorn|wear-hat-tiara|wear-glasses-heartshades|wear-glasses-butterfly|wear-glasses-starshades|wear-vest-sequins|wear-vest-rainbow|wear-vest-unicorn|wear-pants-sequins|wear-pants-rainbow|wear-pants-galaxy|wear-shoes-skates|wear-shoes-glitter|wear-shoes-lightup|wear-necklace-gem|wear-necklace-crystal|wear-necklace-medal|wear-bracelets-cuffs|wear-bracelets-rainbow|wear-bracelets-stars)$/)"
+                ".validate": "newData.isString() && newData.val().matches(/^(nightlight-lantern|rug-mint|beanbag-bun|toy-chest-gift|pet-bed-pond|vanity-star|wardrobe-gig|beanbag-sky|bookshelf-magic|plant-blossom|egg-chair-picnic|desk-lemon|bakery|magic-school|wear-hat-crown|wear-hat-unicorn|wear-hat-tiara|wear-glasses-heartshades|wear-glasses-butterfly|wear-glasses-starshades|wear-vest-sequins|wear-vest-rainbow|wear-vest-unicorn|wear-pants-sequins|wear-pants-rainbow|wear-pants-galaxy|wear-shoes-skates|wear-shoes-glitter|wear-shoes-lightup|wear-necklace-gem|wear-necklace-crystal|wear-necklace-medal|wear-bracelets-cuffs|wear-bracelets-rainbow|wear-bracelets-stars|wear-top-sequins|wear-top-unicorn|wear-top-galaxy)$/)"
               },
               "$other": {
                 ".validate": false

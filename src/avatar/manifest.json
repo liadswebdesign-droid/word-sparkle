@@ -8,7 +8,9 @@
   "base",
   "outfit-skin",
   "pants",
+  "pants-seat",
   "outfit",
+  "top",
   "outfit-legs",
   "outfit-feet",
   "shoes",
@@ -1953,6 +1955,96 @@
    "id": "stars",
    "kind": "bracelets",
    "file": "avatar/bracelets-stars.webp"
+  },
+  {
+   "id": "tee",
+   "kind": "top",
+   "file": "avatar/top-tee.webp"
+  },
+  {
+   "id": "stripes",
+   "kind": "top",
+   "file": "avatar/top-stripes.webp"
+  },
+  {
+   "id": "rainbow",
+   "kind": "top",
+   "file": "avatar/top-rainbow.webp"
+  },
+  {
+   "id": "denim",
+   "kind": "top",
+   "file": "avatar/top-denim.webp"
+  },
+  {
+   "id": "checks",
+   "kind": "top",
+   "file": "avatar/top-checks.webp"
+  },
+  {
+   "id": "star",
+   "kind": "top",
+   "file": "avatar/top-star.webp"
+  },
+  {
+   "id": "sporty",
+   "kind": "top",
+   "file": "avatar/top-sporty.webp"
+  },
+  {
+   "id": "tiedye",
+   "kind": "top",
+   "file": "avatar/top-tiedye.webp"
+  },
+  {
+   "id": "cat",
+   "kind": "top",
+   "file": "avatar/top-cat.webp"
+  },
+  {
+   "id": "sequins",
+   "kind": "top",
+   "file": "avatar/top-sequins.webp"
+  },
+  {
+   "id": "unicorn",
+   "kind": "top",
+   "file": "avatar/top-unicorn.webp"
+  },
+  {
+   "id": "galaxy",
+   "kind": "top",
+   "file": "avatar/top-galaxy.webp"
+  },
+  {
+   "id": "leggings",
+   "kind": "pants-seat",
+   "file": "avatar/pants-seat-leggings.webp"
+  },
+  {
+   "id": "stripes",
+   "kind": "pants-seat",
+   "file": "avatar/pants-seat-stripes.webp"
+  },
+  {
+   "id": "dots",
+   "kind": "pants-seat",
+   "file": "avatar/pants-seat-dots.webp"
+  },
+  {
+   "id": "hearts",
+   "kind": "pants-seat",
+   "file": "avatar/pants-seat-hearts.webp"
+  },
+  {
+   "id": "sequins",
+   "kind": "pants-seat",
+   "file": "avatar/pants-seat-sequins.webp"
+  },
+  {
+   "id": "galaxy",
+   "kind": "pants-seat",
+   "file": "avatar/pants-seat-galaxy.webp"
   }
  ]
 }

@@ -8,7 +8,7 @@ const PUBLIC = fileURLToPath(new URL('../../public/', import.meta.url));
 
 describe('route-C recipe (v2)', () => {
   const full = { v: 2, skin: 'espresso', hair: 'braids', hairColor: 'mint', outfit: 'witch', face: 'giggle',
-    hat: 'witch', glasses: null, vest: null, pants: null, shoes: null, necklace: null, bracelets: null, pet: 'kitten' };
+    hat: 'witch', glasses: null, vest: null, top: null, pants: null, shoes: null, necklace: null, bracelets: null, pet: 'kitten' };
 
   it('round-trips through serialize and parse unchanged', () => {
     for (const r of [full, defaultRecipeV2]) expect(parse(serialize(r))).toEqual(normalizeRecipeV2(r));

@@ -25,8 +25,8 @@ export const unownedItems = (storage) => SHOP_ITEMS.filter((it) => !isOwned(stor
 export const ownedItems = (storage) => ownedIds(storage).map(shopItem);
 
 /**
- * Wearables (kind 'wear', the closet's hats, glasses, vests, pants, shoes, necklaces and bracelets). Every slot has 12
- * pieces: the first 9 are basics, free from the start like every other avatar part; the last 3 are special pieces
+ * Wearables (kind 'wear', the closet's hats, glasses, vests, shirts, pants, shoes, necklaces and bracelets). Every slot
+ * has 12 pieces: the first 9 are basics, free from the start like every other avatar part; the last 3 are special pieces
  * that she earns as a story gift or buys with sparkles (two-tap confirm, like the furniture shop). Each special piece
  * is one entry in shop-data.json: id "wear-<slot>-<piece>", slot, piece (= the recipe id and manifest id), label,
  * zone, price 3-5. The closet shows a special piece she does not own with a price badge; wearing it needs it owned.

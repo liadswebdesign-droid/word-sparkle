@@ -35,6 +35,9 @@
     {"id": "wear-necklace-medal", "kind": "wear", "slot": "necklace", "piece": "medal", "label": "Gold medal", "zone": 0, "price": 5},
     {"id": "wear-bracelets-cuffs", "kind": "wear", "slot": "bracelets", "piece": "cuffs", "label": "Jewel cuffs", "zone": 1, "price": 3},
     {"id": "wear-bracelets-rainbow", "kind": "wear", "slot": "bracelets", "piece": "rainbow", "label": "Rainbow stack", "zone": 2, "price": 4},
-    {"id": "wear-bracelets-stars", "kind": "wear", "slot": "bracelets", "piece": "stars", "label": "Star charms", "zone": 3, "price": 5}
+    {"id": "wear-bracelets-stars", "kind": "wear", "slot": "bracelets", "piece": "stars", "label": "Star charms", "zone": 3, "price": 5},
+    {"id": "wear-top-sequins", "kind": "wear", "slot": "top", "piece": "sequins", "label": "Sparkly tee", "zone": 4, "price": 3},
+    {"id": "wear-top-unicorn", "kind": "wear", "slot": "top", "piece": "unicorn", "label": "Unicorn sweater", "zone": 5, "price": 4},
+    {"id": "wear-top-galaxy", "kind": "wear", "slot": "top", "piece": "galaxy", "label": "Galaxy shirt", "zone": 0, "price": 5}
   ]
 }
