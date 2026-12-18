@@ -202,6 +202,15 @@ describe('a place and the words that rest', () => {
     s.finish(bank[0], easy);
     expect(s.next().item.id).toBe('c');
   });
+  it('typed items of the other games join in while none of its own fits, so she is never left with only tapping', () => {
+    const jokes = Array.from({ length: 12 }, (_, i) => ({ id: 'j' + i, game: 'joke', stage: 1, kind: 'meaning' }));
+    const typed = [['r', 'riddle', 'a map'], ['s1', 'scramble', 'frog'], ['s2', 'scramble', 'ship']].map(([id, game, answer]) => ({ id, game, answer, stage: 1, kind: 'real' }));
+    const s = createSession({ items: [...jokes, ...typed, { id: 'p', game: 'read-pick', text: 'a red hat', stage: 1, kind: 'real' }], storage: memStorage(), stages, timer: fakeTimer(), now: () => NOON, games: ['joke', 'riddle'] });
+    s.startAt(1);
+    expect(s.pool().map((it) => it.id)).not.toContain('s1'); // it has a riddle of its own
+    s.finish(typed[0], { ...easy, typed: true });
+    expect(s.pool().map((it) => it.id)).toEqual([...jokes.map((it) => it.id), 'r', 's1', 's2']); // and no other tapping game
+  });
 });
 
 describe('one-word picture picks', () => {

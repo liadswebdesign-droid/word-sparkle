@@ -191,8 +191,12 @@ describe('what she says back', () => {
     await overGag();
     expect(step()).toBe(1);
   });
+  it('no consequence in the content says the answer', () => {
+    const says = typed.filter((i) => i.game === 'trap' && Object.values(i.oops).some((line) => new RegExp(`\\b${i.answer}s?\\b`, 'i').test(line)));
+    expect(says.map((i) => i.id)).toEqual([]);
+  });
   it('a consequence that says the answer does not print it', async () => {
-    const witch = byId('z6-tr-witch-kitten');
+    const witch = { ...byId('z6-tr-witch-kitten'), oops: { which: 'Which what? The kitten looks all around for its witch.' } };
     await open(witch);
     type('which');
     tap('check');

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { PLACES, placeStates, questRows, stepsDone, questsOfZone } from './places.js';
 import { PLAYABLE } from './session.js';
+import { isTyped, TYPED_GAMES } from './typed.js';
 import content from '../gen/content.json';
 import stagesData from '../../content/stages.json';
 
@@ -16,6 +17,16 @@ describe('places', () => {
       }
     }
     for (const p of PLACES) expect(p.games.every((g) => PLAYABLE.includes(g))).toBe(true);
+  });
+
+  it('no place has only tapping games, and she can type in each of them from stage 1 up', () => {
+    for (const p of PLACES) {
+      expect(p.games.some((g) => TYPED_GAMES.includes(g)), p.art).toBe(true);
+      for (const { stage } of stagesData.stages.slice(1)) {
+        const typed = content.items.filter((it) => it.stage <= stage && p.games.includes(it.game) && isTyped(it));
+        expect(typed.length, `${p.art} at stage ${stage}`).toBeGreaterThanOrEqual(3);
+      }
+    }
   });
 
   it('one place per zone 0-5, each on the map art with a clue', () => {

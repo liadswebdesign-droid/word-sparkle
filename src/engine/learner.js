@@ -17,7 +17,10 @@ export const TAP_DOWN_RATIO = 1 / 3; // more than a third of a passage tapped ->
 // shortcut: a "passage" is any record with 3+ words; switch to an explicit kind if content needs 2-word passages.
 export const PASSAGE_MIN_WORDS = 3;
 export const REST_ITEMS = 8; // a word rests this many items before it comes back, in any game
-const REQUEUE_GAP = 2; // a re-queued item comes back after at least this many other items
+export const READING_RUN = 3; // at most this many reading items in a row while a typed one fits
+export const TYPING_RUN = 5; // and this many typed ones while a reading item fits
+const REQUEUE_GAP = 2; // a re-queued item comes back after this many other items, or one more (see nextItem)
+const REQUEUES_A_DAY = 2; // and at most this often in a day: after that it waits for its review
 const KEY = 'learner';
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const fresh = () => ({ v: 1, stage: 0, count: 0, lastId: null, items: {}, patterns: {}, recent: [], sinceMove: 0, steppedBack: false, served: [], lastPassage: null, requeue: [], levelUps: [] });
@@ -39,7 +42,7 @@ export function createLearner({ storage, stages, now = Date.now, rng = Math.rand
   // only new items move her stage, so the first item after the update never does.
   state.recent = (Array.isArray(state.recent) ? state.recent : []).slice(-ROLLING);
   state.sinceMove ??= 0;
-  state.served ??= []; // [{ id, words, date }] of the last REST_ITEMS items
+  state.served ??= []; // [{ id, words, date, typed }] of the last REST_ITEMS items
   state.seed ??= Math.floor(rng() * 0x7fffffff); // her own order of new items
   let confidenceAt = -2; // state.count when nextItem last gave a confidence item
   const save = () => storage.set(KEY, clone(state));
@@ -111,8 +114,12 @@ export function createLearner({ storage, stages, now = Date.now, rng = Math.rand
       it.step = 0;
       it.due = addDays(date, REVIEW_OFFSETS[0]);
       state.requeue = state.requeue.filter((q) => q.id !== itemId);
-      // the companion had to read it (hint 3) or it was never read: once more later this session (BP-D)
-      if (!r.correct || hintsUsed >= 3) state.requeue.push({ id: itemId, date, after: state.count + REQUEUE_GAP });
+      // the companion had to read it (hint 3) or it was never read: again later this session (BP-D)
+      const back = it.back?.date === date ? it.back.times : 0;
+      if ((!r.correct || hintsUsed >= 3) && back < REQUEUES_A_DAY) {
+        it.back = { date, times: back + 1 };
+        state.requeue.push({ id: itemId, date, after: state.count + 1 + REQUEUE_GAP }); // + 1: this item itself
+      }
     }
 
     if (r.pattern) {
@@ -136,7 +143,7 @@ export function createLearner({ storage, stages, now = Date.now, rng = Math.rand
     const total = r.totalWords | 0;
     if (!r.probe && total >= PASSAGE_MIN_WORDS) state.lastPassage = { itemId, tapped: Math.max(0, r.tappedWords | 0), total, date };
     state.lastId = itemId;
-    state.served = [...state.served, { id: itemId, words: r.words ?? [], date }].slice(-REST_ITEMS);
+    state.served = [...state.served, { id: itemId, words: r.words ?? [], date, typed: !!r.typed }].slice(-REST_ITEMS);
     state.count++;
     save();
     return {
@@ -205,6 +212,8 @@ export function createLearner({ storage, stages, now = Date.now, rng = Math.rand
    * Order: re-queued misses (later this session) -> confidence items when the rolling rate is under 75% ->
    * due reviews -> weak patterns -> new items -> least recently seen. Never repeats the last item if another exists, and
    * a word of the last REST_ITEMS items waits, in every game, while anything else fits (a re-queued miss may come back).
+   * After READING_RUN reading items in a row only a typed one may come, while one fits, whatever the order says; after
+   * TYPING_RUN typed ones only a reading one.
    */
   function nextItem(pool) {
     if (!Array.isArray(pool) || pool.length === 0) return null;
@@ -215,13 +224,24 @@ export function createLearner({ storage, stages, now = Date.now, rng = Math.rand
     const stat = (x) => state.items[x.id];
     const rate = rolling();
 
-    const queued = state.requeue.filter((q) => q.date === date && q.after <= state.count).map((q) => q.id);
-    const fromQueue = notLast.filter((x) => queued.includes(x.id));
+    // time for the other kind (see above): days of reviews, the easy items and the places made long runs of one
+    const typedLast = !!state.served.at(-1)?.typed;
+    const otherKind = (x) => isTyped(x) !== typedLast;
+    const fits = notLast.filter((x) => !wasRecent(x));
+    const lately = state.served.slice(typedLast ? -TYPING_RUN : -READING_RUN);
+    const change = lately.length === (typedLast ? TYPING_RUN : READING_RUN) && lately.every((v) => !!v.typed === typedLast) && fits.some(otherKind);
+
+    // a miss waits for one more item when it would make two of a kind in a row: a missed word next to another typed one
+    // took the place of a reading item, and only those move her level
+    const backNow = (q, x) => otherKind(x) || (q.after < state.count && !change);
+    const queue = state.requeue.filter((q) => q.date === date && q.after <= state.count);
+    const queued = queue.map((q) => q.id);
+    const fromQueue = notLast.filter((x) => queue.some((q) => q.id === x.id && backNow(q, x)));
     fromQueue.sort((a, b) => queued.indexOf(a.id) - queued.indexOf(b.id));
     const requeued = pick(fromQueue, 'requeue');
     if (requeued) return requeued;
 
-    const rested = notLast.filter((x) => !wasRecent(x));
+    const rested = change ? fits.filter(otherKind) : fits;
     const cands = rested.length ? rested : notLast;
     // items that are equal by every rule come in her own order, another one each day: not the content files' order, which
     // has the same words in the same order for every game, and not her sister's

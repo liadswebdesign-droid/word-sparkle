@@ -16,7 +16,7 @@
 export const PLACES = [
   { zone: 0, x: 27, y: 75, w: 20, h: 34, art: 'book tower', games: ['read-pick', 'chain', 'riddle'], clue: 'Something is glowing in the book tower…' },
   { zone: 1, x: 27.5, y: 22, w: 19, h: 27, art: 'bun hut', games: ['read-pick', 'hear-pick', 'scramble'], clue: 'Something smells yummy in the bun hut…' },
-  { zone: 2, x: 50, y: 51, w: 24, h: 30, nameBelow: true, art: 'frog pond', games: ['read-pick', 'joke', 'silly'], clue: 'Something is croaking by the frog pond…' },
+  { zone: 2, x: 50, y: 51, w: 24, h: 30, nameBelow: true, art: 'frog pond', games: ['read-pick', 'joke', 'silly', 'riddle', 'hink-pink'], clue: 'Something is croaking by the frog pond…' },
   { zone: 3, x: 85.5, y: 50, w: 21, h: 26, art: 'stage', games: ['hear-pick', 'hink-pink', 'chain'], clue: 'Someone is singing a mixed-up song on the stage…' },
   { zone: 4, x: 51.5, y: 15, w: 23, h: 28, art: 'magic school', games: ['read-pick', 'scramble', 'trap'], clue: 'Something goes zap, zap at the magic school…' },
   { zone: 5, x: 71.5, y: 78, w: 23, h: 29, art: 'island shop', games: ['read-pick', 'riddle', 'trap'], clue: 'Snip, snip! Someone is snipping things on the island…' },
