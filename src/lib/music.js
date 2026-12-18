@@ -32,6 +32,7 @@ export const TRACK_FOR = {
   placement: 'quest',
   challenge: 'quest',
   quest: 'quest',
+  adventure: 'quest',
   play: 'quest',
   together: 'quest',
 };

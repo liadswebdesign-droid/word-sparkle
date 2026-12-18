@@ -5,23 +5,44 @@
 //   s = erase(s)                     the last letter she typed comes out; a letter that stayed after a try does not
 //   typedWord(s)                     'big pig': what stands in the slots, the space put back
 //   s = lookAgain(s)                 after a wrong try: right letters in the right place stay, the others come out
+//   s = nearly('bridge', 'brige')    she typed almost this word: its slots, with her right letters in their places
 //
 // grow: the row shows only what she typed (hear-pick, scramble, trap), until lookAgain() opens all its slots.
+// createTyping('', { grow: true, max }) has no answer: she types any word she likes (the adventure's spells).
 import { typedPart } from '../../lib/typed.js';
 
 export const GROW_MAX = 12; // a growing row takes no more letters than this: it must fit the screen
 
 const same = (a, b) => !!a && a.toLowerCase() === b.toLowerCase();
 
-export function createTyping(answer, { grow = false } = {}) {
+export function createTyping(answer, { grow = false, max = GROW_MAX } = {}) {
   const word = typedPart(answer);
   const goal = [...word.replace(/ /g, '')];
-  return { word, goal, grow, slots: grow ? [] : goal.map(() => ''), kept: goal.map(() => false) };
+  return { word, goal, grow, max, slots: grow ? [] : goal.map(() => ''), kept: goal.map(() => false) };
+}
+
+/** Her letters that the word has in the same order stay, wherever she put them ("brige" keeps b r i _ g e). */
+export function nearly(answer, typed) {
+  const s = createTyping(answer);
+  const a = s.goal.map((ch) => ch.toLowerCase());
+  const b = [...typed.toLowerCase()];
+  const len = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0)); // longest common part from (i, j) on
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) len[i][j] = a[i] === b[j] ? len[i + 1][j + 1] + 1 : Math.max(len[i + 1][j], len[i][j + 1]);
+  for (let i = 0, j = 0; i < a.length && j < b.length;) {
+    if (a[i] === b[j]) {
+      s.slots[i] = a[i];
+      s.kept[i] = true;
+      i++;
+      j++;
+    } else if (len[i + 1][j] >= len[i][j + 1]) i++;
+    else j++;
+  }
+  return s;
 }
 
 export function press(s, ch) {
   const at = s.slots.indexOf('');
-  if (at < 0 && (!s.grow || s.slots.length >= GROW_MAX)) return s;
+  if (at < 0 && (!s.grow || s.slots.length >= (s.max ?? GROW_MAX))) return s;
   const slots = [...s.slots];
   slots[at < 0 ? slots.length : at] = ch.toLowerCase();
   return { ...s, slots };

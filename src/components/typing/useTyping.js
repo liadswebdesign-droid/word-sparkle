@@ -13,7 +13,7 @@ import { play } from '../../lib/sfx.js';
 import { useHintSteps } from '../../games/parts.jsx';
 import { spansOf } from '../reading/graphemes.js';
 import { soundOut } from '../reading/sounds.js';
-import { canCheck, createTyping, erase, groupsOf, hasGap, isAnswer, lookAgain, press, shownWord, typedWord } from './typing.js';
+import { canCheck, createTyping, erase, groupsOf, hasGap, isAnswer, lookAgain, nearly, press, shownWord, typedWord } from './typing.js';
 
 export const TYPE_IT = 'Now you type it!';
 export const FILL_IT = 'Fill in all the letters!';
@@ -32,10 +32,11 @@ const pause = (ms) => new Promise((r) => setTimeout(r, ms));
  * @param {(word: string) => object} [o.onWrong] f.wrong's options for this try ({ consequence, shown })
  * @param {string} [o.praise] narrated after the praise
  * @param {(alive) => any} [o.afterSounds] more of hint 2, after the sounds
+ * @param {string} [o.start] she typed almost this word already: her right letters stand in their places
  */
-export function useTyping(f, item, { grow = false, alsoRight, onWrong, praise, afterSounds } = {}) {
+export function useTyping(f, item, { grow = false, alsoRight, onWrong, praise, afterSounds, start } = {}) {
   const now = useRef(null); // the truth: two keys pressed between two renders must both count
-  now.current ??= createTyping(item.answer, { grow });
+  now.current ??= start ? nearly(item.answer, start) : createTyping(item.answer, { grow });
   const [s, draw] = useState(now.current);
   const set = (next) => {
     if (next === now.current) return false;
@@ -123,6 +124,48 @@ export function useTyping(f, item, { grow = false, alsoRight, onWrong, praise, a
     word: shownWord(s),
     ready: canCheck(s),
     apostrophe: s.word.includes("'"),
+    press: (ch) => key((x) => press(x, ch)),
+    erase: () => key(erase),
+    check,
+  };
+}
+
+/**
+ * Free typing (the adventure's spells): no answer waits behind the row, she types any word. Same result as useTyping, so
+ * the same Keyboard and TypeSlots draw it. onWord(letters) gets what she checked and says when the row is free again: it
+ * may return a promise. While it runs no key counts; then the letters float out.
+ */
+export function useFreeTyping(onWord, { max } = {}) {
+  const now = useRef(null);
+  now.current ??= createTyping('', { grow: true, max });
+  const [s, draw] = useState(now.current);
+  const [lifted, setLifted] = useState(null);
+  const busy = useRef(false);
+  const live = useRef(true);
+  const slotsRef = useRef(null);
+  useEffect(() => () => { live.current = false; }, []);
+  const set = (next) => {
+    if (next === now.current) return false;
+    now.current = next;
+    draw(next);
+    return true;
+  };
+  const key = (step) => { if (!busy.current && set(step(now.current))) play('tap'); };
+  async function check() {
+    if (busy.current || !canCheck(now.current)) return;
+    busy.current = true;
+    const keep = await onWord(typedWord(now.current));
+    if (!live.current) return;
+    if (!keep) {
+      setLifted(now.current.slots);
+      set(createTyping('', { grow: true, max }));
+      setTimeout(() => live.current && setLifted(null), LIFT_MS);
+    }
+    busy.current = false;
+  }
+  return {
+    s, lit: null, model: false, lifted, nudge: 0, slotsRef, groups: [s.slots.length],
+    word: typedWord(s), ready: canCheck(s), apostrophe: false,
     press: (ch) => key((x) => press(x, ch)),
     erase: () => key(erase),
     check,
