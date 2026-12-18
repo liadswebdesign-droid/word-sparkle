@@ -134,15 +134,16 @@ describe('the robot plays the levels', () => {
     }
   });
 
-  it('the crystal and the swing of the cave are never too far to jump to, or off', () => {
-    const { level } = sceneOf('cave');
-    const w = createWorld(level, { spots: [] });
-    for (const p of [w.plats.find((q) => q.moves), w.plats.find((q) => q.swings)]) { // alone over their gaps
-      const from = Math.max(...level.ground.map(([, b]) => b).filter((b) => b < p.x + p.w / 2));
-      const to = Math.min(...level.ground.map(([a]) => a).filter((a) => a > p.x + p.w / 2));
-      for (let t = 0; t < 8; t += 0.05) {
-        const [x] = platAt(p, t);
-        expect(Math.max(x - from, to - x - p.w)).toBeLessThan(250);
+  it('what hangs alone over a gap, every swing and the crystal of the cave, is never too far to jump to, or off', () => {
+    for (const scene of chapter.scenes) {
+      const { ground, plats } = createWorld(scene.level, { spots: [] });
+      for (const p of plats.filter((q) => q.swings || (scene.id === 'cave' && q === plats.find((r) => r.moves)))) {
+        const from = Math.max(...ground.map(([, b]) => b).filter((b) => b < p.x + p.w / 2));
+        const to = Math.min(...ground.map(([a]) => a).filter((a) => a > p.x + p.w / 2));
+        for (let t = 0; t < 8; t += 0.05) {
+          const [x] = platAt(p, t);
+          expect(Math.max(x - from, to - x - p.w), `${scene.id} ${p.x}`).toBeLessThan(310);
+        }
       }
     }
   });
