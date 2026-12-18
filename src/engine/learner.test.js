@@ -340,7 +340,7 @@ describe('the order of new items', () => {
     for (let i = 0; i < 6; i++) {
       const { item } = L.nextItem([...typed, ...read]);
       kinds.push(typed.includes(item) ? 'T' : 'R');
-      L.record(item.id, { ...ok, pattern: null });
+      L.record(item.id, { ...ok, pattern: null, typed: typed.includes(item) });
     }
     expect(['TRTRTR', 'RTRTRT']).toContain(kinds.join(''));
   });
@@ -352,7 +352,7 @@ describe('a day with many reviews', () => {
     const L = createLearner({ storage: memStorage(), stages, now: c.now, rng: () => 0.3 });
     const typed = ['cat', 'dog', 'sun', 'bed', 'pig'].map((w) => ({ id: w, kind: 'real', stage: 0, game: 'hear-pick', answer: w }));
     const read = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, kind: 'real', stage: 0, game: 'joke' }));
-    const play = (x) => L.record(x.id, { ...ok, pattern: null });
+    const play = (x) => L.record(x.id, { ...ok, pattern: null, typed: typed.includes(x) });
     [...read, ...typed].forEach(play); // one kind after the other, as the app did before typing
     c.day(1);
     const kinds = [];
@@ -363,6 +363,61 @@ describe('a day with many reviews', () => {
       play(n.item);
     }
     expect(kinds.join('')).toBe('RTRTRTRTRT');
+  });
+});
+
+describe('at most 3 reading items in a row while a typed one fits', () => {
+  const reads = Array.from({ length: 12 }, (_, i) => ({ id: 'r' + i, kind: 'real', stage: 3, game: 'joke' }));
+  const words = (list) => list.map((w) => ({ id: w, kind: 'real', stage: 3, game: 'scramble', answer: w }));
+  const result = (x, more) => ({ ...ok, pattern: null, stage: x.stage, typed: x.game === 'scramble', words: x.answer ? [x.answer] : [], ...more });
+  /** T = typed, R = reading, * = a review, e = an easy one, + = a miss that comes back. */
+  const turns = (L, pool, n, more) => {
+    let out = '';
+    for (let i = 0; i < n; i++) {
+      const { item, reason } = L.nextItem(pool);
+      out += (item.game === 'scramble' ? 'T' : 'R') + ({ review: '*', confidence: 'e', requeue: '+' }[reason] ?? '') + ' ';
+      L.record(item.id, result(item, more));
+    }
+    return out.trim();
+  };
+  const day2 = () => { // yesterday she only read; today all of it is due
+    const c = clock();
+    const L = createLearner({ storage: memStorage(), stages, now: c.now, rng: () => 0.3 });
+    L.setStage(3);
+    for (const x of reads) L.record(x.id, result(x));
+    c.day(1);
+    return L;
+  };
+  it('a new typed item comes between the reviews', () => {
+    expect(turns(day2(), [...reads, ...words(['ship', 'frog', 'moon'])], 12)).toBe('T R* R* R* T R* R* R* T R* R* R*');
+  });
+  it('with no typed item left to fit, the reviews go on', () => {
+    expect(turns(day2(), [...reads, ...words(['ship'])], 6)).toBe('T R* R* R* R* R*'); // the word ship still rests
+  });
+  it('a missed reading item waits for it too; a missed typed item is one', () => {
+    const start = () => {
+      const L = createLearner({ storage: memStorage(), stages, now: () => NOON, rng: () => 0.3 });
+      L.setStage(3);
+      return L;
+    };
+    const hard = { correct: false, firstTry: false, hintsUsed: 3 };
+    const read = start();
+    read.record('r0', result(reads[0], hard));
+    for (const x of reads.slice(1, 3)) read.record(x.id, result(x));
+    expect(turns(read, [...reads, ...words(['ship', 'frog'])], 2)).toBe('T R+');
+    const spell = start();
+    const [ship, frog] = words(['ship', 'frog']);
+    spell.record('ship', result(ship, hard));
+    for (const x of reads.slice(0, 3)) spell.record(x.id, result(x));
+    expect(spell.nextItem([...reads, frog, ship])).toMatchObject({ item: { id: 'ship' }, reason: 'requeue' });
+  });
+  it('a save from before this rule: no crash, and a typed item comes soon', () => {
+    const storage = memStorage();
+    createLearner({ storage, stages, now: () => NOON, rng: () => 0.3 }).record('r0', result(reads[0]));
+    const save = storage.get('learner');
+    storage.set('learner', { ...save, served: ['r1', 'r2', 'r3'].map((id) => ({ id, words: [], date: '2026-12-13' })) });
+    const L = createLearner({ storage, stages, now: () => NOON });
+    expect(L.nextItem([...reads, ...words(['ship'])]).item.id).toBe('ship');
   });
 });
 
@@ -456,6 +511,45 @@ describe('hint ladder (BP-D)', () => {
     L2.record('b', ok);
     expect(L2.nextItem(pool)).toMatchObject({ item: { id: 'ship' }, reason: 'requeue' });
     expect(L2.dueDate('ship')).toBe('2026-12-14');
+  });
+});
+
+describe('a miss that comes back', () => {
+  const hard = { correct: false, firstTry: false, hintsUsed: 3, kind: 'real' };
+  const pool = ['ship', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o'].map((id) => ({ id, kind: 'real', stage: 0, game: 'joke' }));
+  /** How many other items came before each return, and how often she missed ship. */
+  const gaps = (L, n, missed) => {
+    const out = [];
+    let since = 0;
+    for (let i = 0; i < n; i++) {
+      const { item } = L.nextItem(pool);
+      if (item.id === 'ship') out.push(since);
+      since = item.id === 'ship' ? 0 : since + 1;
+      L.record(item.id, item.id === 'ship' ? missed : { ...ok, pattern: null });
+    }
+    return out;
+  };
+  it('after 2 other items, and at most twice a day: then it waits for its review', () => {
+    const c = clock();
+    const L = createLearner({ storage: memStorage(), stages, now: c.now, rng: () => 0.3 });
+    L.record('ship', hard);
+    expect(gaps(L, 14, hard)).toEqual([2, 2]);
+    expect(L.isDue('ship')).toBe(false);
+    c.day(1);
+    expect(L.isDue('ship')).toBe(true);
+    L.record('ship', hard); // a new day, two more
+    expect(gaps(L, 10, hard)).toEqual([2, 2]);
+  });
+  it('a right answer ends it', () => {
+    const L = createLearner({ storage: memStorage(), stages, now: () => NOON, rng: () => 0.3 });
+    L.record('ship', hard);
+    expect(gaps(L, 14, ok)).toEqual([2]);
+  });
+  it('the count lives through a reload', () => {
+    const storage = memStorage();
+    const L = () => createLearner({ storage, stages, now: () => NOON, rng: () => 0.3 });
+    for (let i = 0; i < 3; i++) L().record('ship', hard);
+    expect(L().isDue('ship')).toBe(false);
   });
 });
 

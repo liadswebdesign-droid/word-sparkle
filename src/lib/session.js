@@ -11,6 +11,7 @@ import { createLearner, PASSAGE_MIN_WORDS } from '../engine/learner.js';
 import { createHistory } from '../engine/history.js';
 import { onItemResult } from './rewards.js';
 import { itemWords } from './itemwords.js';
+import { isTyped } from './typed.js';
 
 export const NO_BABY_WORDS_FROM = 3; // from this stage up, "read one word, tap its picture" is too easy to be practice
 
@@ -52,7 +53,10 @@ export function createSession({ items, storage, stages, timer, games = null, now
     // (learner.wasRecent); after that every game joins in, so a place never falls back to the easy items of lower stages
     const seen = storage.get('learner')?.items ?? {};
     const here = all.filter((it) => games.includes(it.game));
-    return here.some((it) => it.stage === c && !seen[it.id] && !learner.wasRecent(it)) ? here : all;
+    if (!here.some((it) => it.stage === c && !seen[it.id] && !learner.wasRecent(it))) return all;
+    // a place has few typed items of its own at the first stages: while none of them fits, the typed ones of the other
+    // games join in, or she would only tap there
+    return here.some((it) => isTyped(it) && !learner.wasRecent(it)) ? here : all.filter((it) => games.includes(it.game) || isTyped(it));
   };
 
   const real = new Set();
