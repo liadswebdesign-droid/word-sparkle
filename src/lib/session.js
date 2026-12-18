@@ -11,12 +11,16 @@ import { createLearner, PASSAGE_MIN_WORDS } from '../engine/learner.js';
 import { createHistory } from '../engine/history.js';
 import { onItemResult } from './rewards.js';
 
+export const NO_BABY_WORDS_FROM = 3; // from this stage up, "read one word, tap its picture" is too easy to be practice
+
 /** Content `game` values this loop plays (message and quest belong to the phone and quests). */
 export const PLAYABLE = ['read-pick', 'hear-pick', 'trap', 'chain', 'scramble', 'hink-pink', 'joke', 'riddle', 'silly'];
 export const START_STAGE = 1; // where a girl starts when there is no placement screen yet
 
 const lower = (w) => String(w).toLowerCase().replace(/[^a-z']/g, '');
 const wordsOf = (text) => String(text ?? '').split(/\s+/).map(lower).filter(Boolean);
+/** "Read one word, tap its picture": the easiest item there is. */
+export const isOneWordPick = (it) => it.game === 'read-pick' && wordsOf(it.text).length === 1;
 
 /**
  * @param {object} o
@@ -38,7 +42,10 @@ export function createSession({ items, storage, stages, timer, games = null, now
   const pool = () => {
     const c = cap();
     // placement probes (placement: true) belong to the placement check only
-    const all = items.filter((it) => PLAYABLE.includes(it.game) && !it.placement && Number.isInteger(it.stage) && it.stage <= c);
+    const open = items.filter((it) => PLAYABLE.includes(it.game) && !it.placement && Number.isInteger(it.stage) && it.stage <= c);
+    // one-word read-picks leave the pool as she grows, unless one is due for review or there is nothing else to play
+    const grown = c < NO_BABY_WORDS_FROM ? open : open.filter((it) => !isOneWordPick(it) || learner.isDue(it.id));
+    const all = grown.length ? grown : open;
     if (!games) return all;
     // a place plays its own games while they still hold something new at her stage; after that every game joins in, so
     // a place never falls back to the easy items of lower stages
@@ -74,15 +81,18 @@ export function createSession({ items, storage, stages, timer, games = null, now
 
   function finish(item, result) {
     const evt = learner.record(item.id, { ...result, kind: item.kind, pattern: item.pattern, stage: item.stage });
-    history.onRecord(evt);
     // sparkles: only a newly mastered item pays (lib/rewards.js); never a tap, a try or the clock
     const { sparkles } = onItemResult(storage, evt);
     // the passage she just read had more than a third of its words tapped: quietly ease the rest of the session
     if ((result.totalWords | 0) >= PASSAGE_MIN_WORDS && learner.levelSignal() === 'down') drop++;
     if (item.game === 'scramble' && item.chain) followUp = item.chain;
-    // 90%+ first try over 20 items at her stage: she moves up now, between items; the next next() uses the new pool
+    // 90%+ over 10 items at her stage: she moves up now, between items; the next next() uses the new pool. With 5
+    // misses she goes quietly back one stage instead: that already eases the session, so one 'down' of this session is paid off.
+    const before = learner.getStage();
     const levelUp = learner.advanceIfReady();
     if (levelUp) drop = 0;
+    else if (learner.getStage() < before) drop = Math.max(0, drop - 1);
+    history.onRecord({ ...evt, stage: learner.getStage() }); // the day's record shows the stage she ends up at
     return { ...evt, sparkles, levelUp };
   }
 

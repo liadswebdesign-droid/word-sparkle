@@ -145,7 +145,7 @@ export default function Placement() {
   );
 }
 
-function Muddler({ giggling }) {
+export function Muddler({ giggling }) {
   return (
     <div class={`placement-muddler ${giggling ? 'placement-giggling' : ''}`}>
       {giggling && <span class="placement-hee" aria-hidden="true">hee hee!</span>}
@@ -154,7 +154,7 @@ function Muddler({ giggling }) {
   );
 }
 
-function Unicorn({ line }) {
+export function Unicorn({ line }) {
   return (
     <div class="placement-unicorn">
       {line && <p class="placement-bubble">{line}</p>}

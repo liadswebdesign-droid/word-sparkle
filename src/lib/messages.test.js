@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { inbox, unreadCount, markRead, replyTo, PER_DAY, CHARACTERS } from './messages.js';
 import { profileStore, removeProfileData } from './store.js';
+import { createLearner } from '../engine/learner.js';
+import stagesJson from '../../content/stages.json';
 
 // Fixture follows content/README.md "Game items" (message) exactly.
 const msg = (id, zone, extra = {}) => ({
@@ -39,6 +41,18 @@ describe('unlock pacing', () => {
   it('keeps delivered messages forever (nothing expires)', () => {
     inbox('a', 5, D1_NOON, M);
     expect(ids(inbox('a', 5, Date.UTC(2027, 5, 1), M))).toContain('m0');
+  });
+});
+
+describe('the level window', () => {
+  it('a reply to an easy message from a lower stage does not count toward it', () => {
+    const learner = createLearner({ storage: profileStore('a'), stages: stagesJson.stages });
+    learner.setStage(4);
+    const reply = { choices: ['Yes', 'No'], answer: 'Yes' };
+    replyTo('a', msg('w1', 1, { reply }), 'Yes', { learner });
+    expect(learner.rollingRate()).toBeNull();
+    replyTo('a', msg('w4', 4, { reply }), 'Yes', { learner });
+    expect(learner.rollingRate()).toBe(1);
   });
 });
 

@@ -187,13 +187,14 @@ export function createQuestRun({ quest, items, storage, stages, now = Date.now, 
     if (c.type !== 'dialogue') {
       const r = result ?? {};
       evt = learner.record(c.item.id, {
-        correct: !!r.correct, firstTry: !!r.firstTry, hintsUsed: r.hintsUsed | 0,
+        correct: !!r.correct, firstTry: !!r.firstTry, hintsUsed: r.hintsUsed | 0, typed: !!r.typed,
         tappedWords: r.tappedWords | 0, totalWords: r.totalWords | 0, kind: c.item.kind ?? 'real', pattern: c.item.pattern,
+        stage: c.item.stage ?? quest.stage, // an easy story from a lower stage must not move her up (learner.record)
       });
-      history.onRecord(evt);
       paid = Number(rewards.onItemResult(storage, evt)?.sparkles) || 0;
-      // between decisions: she may have earned the next stage (90%+ first try over 20 items; learner.js)
+      // between decisions: she may have earned the next stage (90%+ over 10 items; learner.js)
       levelUp = learner.advanceIfReady?.() ?? null;
+      history.onRecord({ ...evt, stage: learner.getStage() });
     }
     if (c.parts > 1 && c.part < c.parts - 1) {
       // the next part of the same step (a find, a recipe line, a hunt leg): the step goes on

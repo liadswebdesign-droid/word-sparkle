@@ -157,18 +157,68 @@ describe('session level signal', () => {
 });
 
 describe('session level-up', () => {
-  it('20 first-try items at her stage level her up once; the next pool is the new stage', () => {
+  const ship = items.find((it) => it.id === 'fx-rp-ship');
+  const { stage } = ship;
+  const missed = { correct: true, firstTry: false, hintsUsed: 1, tappedWords: 0, totalWords: 1 };
+  const today = '2026-12-13';
+
+  it('9 of 10 at her stage level her up once', () => {
     const { s } = make();
-    s.startAt(1);
-    const it1 = items.find((it) => it.id === 'fx-rp-ship');
-    const stage = it1.stage;
-    s.learner.setStage(stage);
+    s.startAt(stage);
     const ups = [];
-    for (let i = 0; i < 20; i++) {
-      const e = s.finish({ ...it1, id: 'lv' + i }, easy);
-      if (e.levelUp) ups.push(e.levelUp);
+    for (let i = 0; i < 12; i++) {
+      const e = s.finish({ ...ship, id: 'lv' + i }, i === 0 ? missed : easy);
+      if (e.levelUp) ups.push([i, e.levelUp]);
     }
-    expect(ups).toEqual([{ from: stage, to: stage + 1 }]);
+    expect(ups).toEqual([[9, { from: stage, to: stage + 1 }]]);
     expect(s.learner.getStage()).toBe(stage + 1);
+  });
+
+  it('the day shows the stage she ends at, also when the last item moved her', () => {
+    const { s } = make();
+    s.startAt(stage);
+    for (let i = 0; i < 10; i++) s.finish({ ...ship, id: 'lv' + i }, easy);
+    expect(s.history.day(today).stage).toBe(stage + 2);
+  });
+
+  it('5 misses take her back one stage with no level-up, and the session is not eased twice for it', () => {
+    const { s } = make();
+    s.startAt(stage);
+    for (let i = 0; i < 4; i++) expect(s.finish({ ...ship, id: 'lv' + i }, missed).levelUp).toBeNull();
+    // the fifth also has most of its words tapped
+    expect(s.finish({ ...ship, id: 'lv4' }, { ...missed, tappedWords: 4, totalWords: 6 }).levelUp).toBeNull();
+    expect(s.learner.getStage()).toBe(stage - 1);
+    expect(s.cap()).toBe(stage - 1);
+    expect(s.history.day(today).stage).toBe(stage - 1);
+  });
+});
+
+describe('one-word picture picks', () => {
+  const pick = (id, stage, text) => ({ id, stage, zone: stage, text, kind: 'real', game: 'read-pick' });
+  const ids = (s) => s.pool().map((it) => it.id);
+  const session = (bank, now = () => NOON) => createSession({ items: bank, storage: memStorage(), stages, timer: fakeTimer(), now });
+
+  it('leave the pool from stage 3 up; longer texts and other games stay', () => {
+    const s = session([pick('cat', 1, 'cat'), pick('ship', 3, 'Ship!'), pick('red', 3, 'a red ship'), { ...pick('hear', 3), game: 'hear-pick' }]);
+    s.startAt(2);
+    expect(ids(s)).toEqual(['cat']);
+    s.startAt(3);
+    expect(ids(s)).toEqual(['red', 'hear']);
+  });
+  it('come back when due for review, or once more the same day after a hard miss', () => {
+    const bank = [pick('cat', 1, 'cat'), pick('dog', 1, 'dog'), pick('red', 3, 'a red ship')];
+    let t = NOON;
+    const s = session(bank, () => t);
+    s.startAt(3);
+    s.finish(bank[0], easy); // due tomorrow
+    s.finish(bank[1], { correct: false, firstTry: false, hintsUsed: 3 }); // again later today
+    expect(ids(s)).toEqual(['dog', 'red']);
+    t += 86400000;
+    expect(ids(s)).toEqual(['cat', 'dog', 'red']);
+  });
+  it('stay when there is nothing else', () => {
+    const s = session([pick('cat', 1, 'cat'), pick('ship', 3, 'ship')]);
+    s.startAt(3);
+    expect(ids(s)).toEqual(['cat', 'ship']);
   });
 });

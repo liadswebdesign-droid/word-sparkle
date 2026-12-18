@@ -40,14 +40,26 @@ export default function Play({ params, items = content.items }) {
 
   const pendingUp = useRef(null); // a level-up earned on the item in front of her: celebrated when she taps Next
   const [moment, setMoment] = useState(null); // { line } while the level-up celebration shows
+  const celebrating = useRef(false); // the same, read by the handlers, so a double tap never starts the next item twice
 
   const advance = () => {
+    if (celebrating.current) return; // a second quick tap on Next: the next item waits until the celebration is over
     if (pendingUp.current) {
       pendingUp.current = null;
+      celebrating.current = true;
       s.leave();
       setMoment({ line: LEVEL_UP_LINE });
       return;
     }
+    show();
+  };
+  const endMoment = () => {
+    if (!celebrating.current) return;
+    celebrating.current = false;
+    setMoment(null);
+    show();
+  };
+  const show = () => {
     s.leave();
     const n = s.next();
     if (n.stop === 'rest') {
@@ -94,12 +106,12 @@ export default function Play({ params, items = content.items }) {
         </span>
       </div>
       <PlayerContext.Provider value={player}>
-        {Game && (
+        {Game && !moment && (
           <Game key={`${cur.item.id}:${cur.n}`} item={cur.item} onResult={onResult} hint={s.hint} onNext={advance} />
         )}
       </PlayerContext.Provider>
       {cur?.stop === 'empty' && <Empty />}
-      {moment && <LevelUp line={moment.line} onDone={() => { setMoment(null); advance(); }} />}
+      {moment && <LevelUp line={moment.line} onDone={endMoment} />}
     </main>
   );
 }

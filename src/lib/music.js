@@ -30,6 +30,7 @@ export const TRACK_FOR = {
   closet: 'calm',
   phone: 'calm',
   placement: 'quest',
+  challenge: 'quest',
   quest: 'quest',
   play: 'quest',
   together: 'quest',

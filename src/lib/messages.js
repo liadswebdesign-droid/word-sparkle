@@ -90,7 +90,7 @@ export function replyTo(profileId, msg, choice, { firstTry = true, tappedWords =
   if (choice !== msg.reply.answer) return { correct: false, reward: 0 };
   const ps = profileStore(profileId);
   const evt = (learner || createLearner({ storage: ps, stages: stagesJson.stages, now })).record(msg.id, {
-    correct: true, firstTry, hintsUsed: 0, tappedWords, totalWords, kind: 'real', pattern: msg.pattern,
+    correct: true, firstTry, hintsUsed: 0, tappedWords, totalWords, kind: 'real', pattern: msg.pattern, stage: stageOfMessage(msg),
   });
   (history || createHistory({ storage: ps, now })).onRecord(evt);
   st.replied[msg.id] = choice;
