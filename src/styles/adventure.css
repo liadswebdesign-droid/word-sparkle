@@ -72,7 +72,8 @@
 .adv-bear { transform-origin: 60% 100%; }
 .adv-bear.is-fed { transform: translate(70px, -10px) scale(0.86); }
 @keyframes adv-breathe { 50% { transform: scale(1.015, 1.035); } }
-.adv-wind { position: absolute; width: 420px; height: 300px; }
+.adv-wind { position: absolute; width: 420px; height: 300px; transform-origin: 50% 100%; transition: translate 450ms var(--ease-out), scale 450ms var(--ease-out); }
+.is-lifted .adv-wind { translate: 0 86px; scale: 0.72; } /* its face stays under a long clue */
 .adv-wind-in { animation: adv-float 3.4s var(--ease-in-out) infinite; }
 @keyframes adv-float { 50% { transform: translateY(-14px); } }
 .adv-wind.is-cold:not(.is-calm) [data-face] { animation: adv-shiver 260ms linear infinite; }
@@ -168,12 +169,12 @@
 .adv-raft { position: absolute; left: 50%; bottom: 3%; width: 640px; height: 470px; margin-left: -320px; animation: adv-raft 5s var(--ease-in-out) infinite; }
 @keyframes adv-raft { 0%, 100% { transform: translateY(-7px) rotate(-1.2deg); } 50% { transform: translateY(9px) rotate(1.2deg); } }
 .adv-raft > * { position: absolute; }
-.adv-raft-wind { left: 20px; bottom: 0; width: 600px; }
-.adv-raft-unicorn { left: 66px; bottom: 208px; height: 214px; }
-.adv-raft-her { left: 240px; bottom: 208px; }
-.adv-raft-muddler { left: 392px; bottom: 198px; }
-.adv-raft-muddler > img:first-child { display: block; height: 196px; }
-.adv-raft-pet { left: 210px; bottom: 196px; height: 84px; }
+.adv-raft-wind { left: 70px; bottom: 0; width: 500px; }
+.adv-raft-unicorn { left: 88px; bottom: 218px; width: 138px; }
+.adv-raft-her { left: 205px; bottom: 206px; }
+.adv-raft-muddler { left: 408px; bottom: 206px; width: 138px; }
+.adv-raft-muddler > img:first-child { width: 100%; }
+.adv-raft-pet { left: 332px; bottom: 312px; width: 84px; }
 .adv-map-piece { position: absolute; left: 42px; top: -52px; width: 112px; animation: adv-map-fall 1700ms both; }
 @keyframes adv-map-fall {
   0% { transform: translate(110px, -420px) rotate(-30deg); animation-timing-function: ease-in-out; } 30% { transform: translate(-70px, -280px) rotate(24deg); animation-timing-function: ease-in-out; }

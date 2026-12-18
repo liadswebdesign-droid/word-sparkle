@@ -250,7 +250,7 @@ export function createView({ world: w, els, input, tiles, reduced = false, onEve
     cam,
     start() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } },
     stop() { cancelAnimationFrame(raf); raf = 0; },
-    lift(y) { lifted = y; },
+    lift(y) { lifted = y; els.cam.classList.toggle('is-lifted', y !== null); },
     size(width) { cam.w = width; },
     jump() { cam.set = false; },
     dust, burst, tick,
