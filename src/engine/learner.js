@@ -253,7 +253,9 @@ export function createLearner({ storage, stages, now = Date.now, rng = Math.rand
     }
     if (!choice) {
       const due = cands.filter((x) => stat(x)?.due && stat(x).due <= date);
-      due.sort((a, b) => (stat(a).due < stat(b).due ? -1 : stat(a).due > stat(b).due ? 1 : byRecency(a, b)));
+      // typing and reading take turns here too: days of reviews came back as twenty of one kind in a row
+      due.sort((a, b) => (isTyped(a) === lastTyped) - (isTyped(b) === lastTyped)
+        || (stat(a).due < stat(b).due ? -1 : stat(a).due > stat(b).due ? 1 : byRecency(a, b)));
       choice = pick(due, 'review');
     }
     const patRate = (p) => {

@@ -346,6 +346,26 @@ describe('the order of new items', () => {
   });
 });
 
+describe('a day with many reviews', () => {
+  it('typing and reading take turns, whatever order they were first played in', () => {
+    const c = clock();
+    const L = createLearner({ storage: memStorage(), stages, now: c.now, rng: () => 0.3 });
+    const typed = ['cat', 'dog', 'sun', 'bed', 'pig'].map((w) => ({ id: w, kind: 'real', stage: 0, game: 'hear-pick', answer: w }));
+    const read = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, kind: 'real', stage: 0, game: 'joke' }));
+    const play = (x) => L.record(x.id, { ...ok, pattern: null });
+    [...read, ...typed].forEach(play); // one kind after the other, as the app did before typing
+    c.day(1);
+    const kinds = [];
+    for (let i = 0; i < 10; i++) {
+      const n = L.nextItem([...read, ...typed]);
+      expect(n.reason).toBe('review');
+      kinds.push(typed.includes(n.item) ? 'T' : 'R');
+      play(n.item);
+    }
+    expect(kinds.join('')).toBe('RTRTRTRTRT');
+  });
+});
+
 describe('a save from before the 10-item window', () => {
   // the stored shape of that app: up to 20 entries in `recent`, no sinceMove and no steppedBack
   const old = (recent) => {
