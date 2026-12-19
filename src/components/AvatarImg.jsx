@@ -10,26 +10,20 @@
 // `part`: 'body' = all of her but her legs, 'legs' = only the layers her legs are in (recipe.js avatarLayers); the
 // caller clips the legs picture to the leg it wants.
 import { useRef, useState } from 'preact/hooks';
-import { AVATAR_CANVAS, LEGS, avatarLayers } from '../avatar/recipe.js';
+import { bodyCut } from '../avatar/body-cut.js';
+import { AVATAR_CANVAS, avatarLayers } from '../avatar/recipe.js';
 import '../avatar/avatar-img.css';
 
 const BASE = import.meta.env.BASE_URL;
 export const thumbFile = (file) => file.replace('avatar/', 'avatar/thumb/');
 export { EXPRESSIONS, exprFor } from '../avatar/expr.js';
 
-// `part` 'body': a few layers also hold a piece of her standing legs, which is cut away (canvas px).
-const clip = (...points) => ({ clipPath: `polygon(${points.map(([x, y]) => `${((100 * x) / AVATAR_CANVAS.width).toFixed(2)}% ${((100 * y) / AVATAR_CANVAS.height).toFixed(2)}%`).join(', ')})` });
-const [W, H] = [AVATAR_CANVAS.width, AVATAR_CANVAS.height];
-const BASE_BODY = clip([0, 0], [W, 0], [W, H], [LEGS.right, H], [LEGS.right, LEGS.top], [LEGS.left, LEGS.top], [LEGS.left, H], [0, H]);
-const upTo = (y) => clip([0, 0], [W, 0], [W, y], [0, y]);
-const OUTFIT_BODY = {
-  'avatar/outfit-popstar.webp': clip([0, 0], [W, 0], [W, H], [263, H], [263, 507], [246, 518], [246, H], [0, H]), // the line between her legs
-  'avatar/outfit-pyjamas.webp': upTo(526), // the outline where the jacket layer ends and the trousers layer takes over
-};
-const ANY_OUTFIT_BODY = upTo(620); // the longest hem is at 602; a stray dot lies lower
+const clips = new Map(); // a cut as CSS, made once
 const bodyClip = (kind, file) => {
-  if (kind === 'base' || kind === 'outfit-skin') return BASE_BODY;
-  return kind === 'outfit' ? OUTFIT_BODY[file] || ANY_OUTFIT_BODY : undefined;
+  const cut = bodyCut(kind, file);
+  if (!cut) return undefined;
+  if (!clips.has(cut)) clips.set(cut, { clipPath: `polygon(${cut.map(([x, y]) => `${((100 * x) / AVATAR_CANVAS.width).toFixed(2)}% ${((100 * y) / AVATAR_CANVAS.height).toFixed(2)}%`).join(', ')})` });
+  return clips.get(cut);
 };
 
 export function AvatarImg({ recipe, expr, size = 600, lazy = false, thumb = false, blink = false, part, class: cls = '', title }) {

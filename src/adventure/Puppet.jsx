@@ -2,9 +2,10 @@
 //   legs    two copies of her legs' picture, each cut to one leg, turned about its hip (view.js moves them)
 //   hips    the piece between the legs' tops and her clothes: trousers and tights have their seat in the legs' picture,
 //           and it stays with the body, so nothing opens between a shirt and its pants when a leg swings
-//   body    all the rest of her, over the legs
+//   body    all the rest of her, over the legs: a canvas that can look left, at us and right (turn.js)
 import { AvatarImg } from '../components/AvatarImg.jsx';
 import { AVATAR_CANVAS, LEGS } from '../avatar/recipe.js';
+import { TurnBody } from './TurnBody.jsx';
 
 export const HER_H = 212; // her picture's height in world px
 const { width: W, height: H } = AVATAR_CANVAS;
@@ -35,13 +36,13 @@ export const Puppet = ({ recipe, expr, set, mount, cloudlet }) => (
   <div ref={set('her')} class="adv-her">
     <span ref={set('shadow')} class="adv-shadow" />
     {mount && <div ref={set('mount')} class="adv-mount">{mount}</div>}
-    <div ref={set('flip')} class="adv-flip">
+    <div ref={set('squash')} class="adv-squash">
       <div class="adv-figure" style={{ width: `${Math.round((HER_H * W) / H)}px`, height: `${HER_H}px`, bottom: `${-(HER_H * (H - SOLE)) / H}px` }} aria-hidden="true">
         <Leg recipe={recipe} side={1} set={set('legR')} />
         <Leg recipe={recipe} side={-1} set={set('legL')} />
         <div ref={set('body')} class="adv-body" style={{ transformOrigin: `${share(LEGS.mid, W)} ${share(HIP.y, H)}` }}>
           <div class="adv-hips" style={{ clipPath: `inset(${share(380, H)} ${share(W - LEGS.right, W)} ${share(H - HIPS_END, H)} ${share(LEGS.left, W)})` }}><AvatarImg recipe={recipe} part="legs" size={HER_H} thumb title="" /></div>
-          <div class="adv-torso"><AvatarImg recipe={recipe} expr={expr} part="body" size={HER_H} thumb title="" /></div>
+          <TurnBody recipe={recipe} expr={expr} size={HER_H} api={set('turn')} />
         </div>
       </div>
     </div>

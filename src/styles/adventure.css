@@ -38,10 +38,12 @@
 
 /* ---- her, and the pet ----------------------------------------------------------------------------------------------------- */
 .adv-her { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
-.adv-flip { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+.adv-squash { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
 .adv-figure { position: absolute; left: 0; translate: -50% 0; }
 .adv-leg, .adv-leg-cut, .adv-body, .adv-hips, .adv-torso { position: absolute; inset: 0; }
 .adv-leg, .adv-body { will-change: transform; }
+.adv-turn { position: absolute; display: block; }
+.adv-turn:not(.is-ready) { visibility: hidden; }
 .adv-her .avatar-img { transition: none; display: block; }
 .adv-shadow { position: absolute; left: -50px; top: -8px; width: 100px; height: 16px; border-radius: 50%; background: var(--sh-contact); }
 .adv-cloudlet { position: absolute; left: -105px; top: -42px; width: 210px; opacity: 0; }

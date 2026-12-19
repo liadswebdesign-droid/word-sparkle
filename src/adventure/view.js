@@ -19,9 +19,12 @@ const PET_BACK = 118; // how far behind her the pet runs
 const PATH_STEP = 7;
 const ASIDE = 0.13; // with the keys open she stands left of the middle: what is in her way, and the ideas, are beside her
 
+/** A picture that is mirrored to turn: a small squeeze, then the other side. It never gets thin: that looks like a paper card. */
+export const mirrored = (f) => Math.sign(f || 1) * (0.84 + 0.16 * Math.min(1, Math.abs(f)));
+
 export function createView({ world: w, els, input, tiles, reduced = false, onEvent }) {
   const cam = { x: 0, y: 0, look: 0, w: 1280, set: false };
-  const her = { phase: 0, flip: w.me.face, lean: 0, sq: 1, sqv: 0, bob: 0, legL: 0, legR: 0, liftL: 0, liftR: 0, turn: 0 };
+  const her = { phase: 0, look: w.me.face, lean: 0, sq: 1, sqv: 0, bob: 0, legL: 0, legR: 0, liftL: 0, liftR: 0 };
   const pet = { x: w.me.x - PET_BACK, y: w.me.y, flip: 1, phase: 0, air: 0 };
   const path = [{ x: pet.x, y: pet.y, g: true }, { x: w.me.x, y: w.me.y, g: true }];
   let raf = 0;
@@ -198,7 +201,7 @@ export function createView({ world: w, els, input, tiles, reduced = false, onEve
     her.liftR += (liftR - her.liftR) * e;
     her.lean += (lean - her.lean) * ease(16, dt);
     her.bob += (bob - her.bob) * ease(30, dt);
-    her.flip += (me.face - her.flip) * ease(26, dt);
+    her.look += (me.face - her.look) * ease(16, dt); // -1 left, 0 at us, 1 right: she turns by way of us, never as thin as paper
     // squash and stretch: a spring that is kicked when she jumps and lands
     her.sqv += (-(her.sq - 1) * 420 - her.sqv * 22) * dt;
     her.sq = clamp(her.sq + her.sqv * dt, 0.72, 1.24);
@@ -206,10 +209,12 @@ export function createView({ world: w, els, input, tiles, reduced = false, onEve
     const stretch = me.ground || me.carry ? 0 : clamp(Math.abs(me.vy) / 9000, 0, 0.07);
     const sy = sq + stretch;
     els.her.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    els.flip.style.transform = `scale(${(her.flip / Math.sqrt(sy)).toFixed(4)}, ${sy.toFixed(4)})`;
-    els.body.style.transform = `translateY(${her.bob.toFixed(2)}px) rotate(${her.lean.toFixed(2)}deg)`;
-    els.legL.style.transform = `translateY(${(her.bob * 0.4).toFixed(2)}px) rotate(${her.legL.toFixed(2)}deg) translateY(${(-her.liftL).toFixed(2)}px)`;
-    els.legR.style.transform = `translateY(${(her.bob * 0.4).toFixed(2)}px) rotate(${her.legR.toFixed(2)}deg) translateY(${(-her.liftR).toFixed(2)}px)`;
+    const { look } = her;
+    els.squash.style.transform = `scale(${(1 / Math.sqrt(sy)).toFixed(4)}, ${sy.toFixed(4)})`;
+    els.turn?.show(look);
+    els.body.style.transform = `translateY(${her.bob.toFixed(2)}px) rotate(${(her.lean * look).toFixed(2)}deg)`;
+    els.legL.style.transform = `translateY(${(her.bob * 0.4).toFixed(2)}px) rotate(${(her.legL * look).toFixed(2)}deg) translateY(${(-her.liftL).toFixed(2)}px)`;
+    els.legR.style.transform = `translateY(${(her.bob * 0.4).toFixed(2)}px) rotate(${(her.legR * look).toFixed(2)}deg) translateY(${(-her.liftR).toFixed(2)}px)`;
     els.shadow.style.opacity = me.ground ? 1 : 0;
     els.cloudlet.style.opacity = me.carry ? 1 : 0;
     if (els.mount) els.mount.style.transform = `rotate(${clamp(me.vy * 0.035, -11, 11).toFixed(2)}deg)`;
@@ -245,7 +250,7 @@ export function createView({ world: w, els, input, tiles, reduced = false, onEve
     pet.phase += v * dt * 0.05;
     const hop = v > 40 && to.g && !fly ? Math.abs(Math.sin(pet.phase)) * 13 : 0;
     pet.air += (hop - pet.air) * ease(30, dt);
-    els.pet.style.transform = `translate3d(${pet.x}px, ${pet.y - pet.air}px, 0) scaleX(${pet.flip.toFixed(3)})`;
+    els.pet.style.transform = `translate3d(${pet.x}px, ${pet.y - pet.air}px, 0) scaleX(${mirrored(pet.flip).toFixed(3)})`;
   }
 
   return {
